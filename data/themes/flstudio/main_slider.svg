@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Cap of the vertical sliders (master volume / pitch). Generated colors: edit palette.ini. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="10" viewBox="0 0 26 10">
+	<defs>
+		<linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#57a64a"/>
+			<stop offset="0.5" stop-color="#66c566"/>
+			<stop offset="1" stop-color="#57a64a"/>
+		</linearGradient>
+	</defs>
+	<rect x="1" y="0" width="24" height="9" fill="#000000"/>
+	<rect x="2" y="1" width="22" height="7" fill="#2c3032"/>
+	<rect x="3" y="1" width="20" height="1" fill="#45494b"/>
+	<rect x="2" y="4" width="22" height="1" fill="url(#line)"/>
+</svg>
