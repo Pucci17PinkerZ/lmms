@@ -110,6 +110,7 @@ SET(LMMS_SRCS
 	gui/widgets/FloatModelEditorBase.cpp
 	gui/widgets/Graph.cpp
 	gui/widgets/GroupBox.cpp
+	gui/widgets/HintBar.cpp
 	gui/widgets/Knob.cpp
 	gui/widgets/LcdFloatSpinBox.cpp
 	gui/widgets/LcdSpinBox.cpp

@@ -46,6 +46,7 @@
 #include "FileBrowser.h"
 #include "FileDialog.h"
 #include "FlLayout.h"
+#include "HintBar.h"
 #include "Metronome.h"
 #include "MixerView.h"
 #include "GuiApplication.h"
@@ -277,6 +278,11 @@ MainWindow::~MainWindow()
 void MainWindow::finalize()
 {
 	resetWindowTitle();
+
+	// FL-style hint bar, just after the song editor's tempo/time/CPU widgets
+	// (already added at this point). Column 100 is the toolbar's stretch column:
+	// aligned left there, the bar sits next to the CPU meter on any width.
+	m_toolBarLayout->addWidget(new HintBar(m_toolBar), 0, 100, 2, 1, Qt::AlignLeft | Qt::AlignVCenter);
 	setWindowIcon( embed::getIconPixmap( "icon_small" ) );
 
 	auto addAction = [this](QMenu* menu, std::string_view icon, const QString& text,
