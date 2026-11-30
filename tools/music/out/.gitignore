@@ -1,0 +1,3 @@
+# Rendered audio is generated, not versioned (the .mmp projects are).
+*.wav
+stems/
