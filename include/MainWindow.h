@@ -165,6 +165,8 @@ public slots:
 	void togglePianoRollWin();
 	void toggleControllerRack();
 	void toggleFullscreen();
+	void arrangeFlLayout();
+	void onF5Pressed();
 
 	void updatePlayPauseIcons();
 
@@ -176,6 +178,7 @@ public slots:
 
 private slots:
 	void onExportProjectMidi();
+	void onProjectLoadedLayout();
 
 protected:
 	void closeEvent( QCloseEvent * _ce ) override;

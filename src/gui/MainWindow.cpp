@@ -34,6 +34,7 @@
 #include <QMessageBox>
 #include <QShortcut>
 #include <QSplitter>
+#include <QTimer>
 
 #include "AboutDialog.h"
 #include "AutomationEditor.h"
@@ -44,6 +45,7 @@
 #include "ExportProjectDialog.h"
 #include "FileBrowser.h"
 #include "FileDialog.h"
+#include "FlLayout.h"
 #include "Metronome.h"
 #include "MixerView.h"
 #include "GuiApplication.h"
@@ -229,6 +231,17 @@ MainWindow::MainWindow() :
 
 	maximized = isMaximized();
 	new QShortcut(QKeySequence(Qt::Key_F11), this, SLOT(toggleFullscreen()));
+	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_L), this, SLOT(arrangeFlLayout()));
+
+	// FL Studio window keys: F5 playlist, F6 pattern editor (channel rack),
+	// F7 piano roll, F9 mixer. Ctrl+1..7 still work.
+	new QShortcut(QKeySequence(Qt::Key_F5), this, SLOT(onF5Pressed()));
+	new QShortcut(QKeySequence(Qt::Key_F6), this, SLOT(togglePatternEditorWin()));
+	new QShortcut(QKeySequence(Qt::Key_F7), this, SLOT(togglePianoRollWin()));
+	new QShortcut(QKeySequence(Qt::Key_F9), this, SLOT(toggleMixerWin()));
+
+	// New projects open in the FL layout (saved projects keep their own layout).
+	connect(Engine::getSong(), SIGNAL(projectLoaded()), SLOT(onProjectLoadedLayout()));
 
 	if (ConfigManager::inst()->value("tooltips", "disabled").toInt())
 	{
@@ -1043,15 +1056,15 @@ void MainWindow::updateViewMenu()
 	// Not that it's straight visible <-> invisible, more like
 	// not on top -> top <-> invisible
 	m_viewMenu->addAction(embed::getIconPixmap( "songeditor" ),
-			      tr( "Song Editor" ) + "\tCtrl+1",
+			      tr( "Song Editor" ) + "\tF5 / Ctrl+1",
 			      this, SLOT(toggleSongEditorWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap("pattern_track"),
-					tr("Pattern Editor") + "\tCtrl+2",
+					tr("Pattern Editor") + "\tF6 / Ctrl+2",
 					this, SLOT(togglePatternEditorWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap( "piano" ),
-			      tr( "Piano Roll" ) + "\tCtrl+3",
+			      tr( "Piano Roll" ) + "\tF7 / Ctrl+3",
 			      this, SLOT(togglePianoRollWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap( "automation" ),
@@ -1060,7 +1073,7 @@ void MainWindow::updateViewMenu()
 			      SLOT(toggleAutomationEditorWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap( "mixer" ),
-			      tr( "Mixer" ) + "\tCtrl+5",
+			      tr( "Mixer" ) + "\tF9 / Ctrl+5",
 			      this, SLOT(toggleMixerWin())
 		);
 	m_viewMenu->addAction(embed::getIconPixmap( "controller" ),
@@ -1073,7 +1086,10 @@ void MainWindow::updateViewMenu()
 		);
 
 	m_viewMenu->addSeparator();
-	
+
+	m_viewMenu->addAction(tr("FL layout") + "\tCtrl+Shift+L",
+				this, SLOT(arrangeFlLayout())
+		);
 	m_viewMenu->addAction(embed::getIconPixmap( "fullscreen" ),
 				tr( "Fullscreen" ) + "\tF11",
 				this, SLOT(toggleFullscreen())
@@ -1161,6 +1177,47 @@ void MainWindow::updateConfig( QAction * _who )
 void MainWindow::onToggleMetronome()
 {
 	Engine::getSong()->metronome().setActive(m_metronomeToggle->isChecked());
+}
+
+
+
+
+void MainWindow::arrangeFlLayout()
+{
+	gui::applyFlLayout(m_workspace);
+}
+
+
+
+
+void MainWindow::onF5Pressed()
+{
+	// F5 keeps its old job (refresh) when the file browser has the focus.
+	for (QWidget* w = QApplication::focusWidget(); w; w = w->parentWidget())
+	{
+		if (qobject_cast<FileBrowser*>(w))
+		{
+			QMetaObject::invokeMethod(w, "reloadTree");
+			return;
+		}
+	}
+	toggleSongEditorWin();
+}
+
+
+
+
+void MainWindow::onProjectLoadedLayout()
+{
+	// Wait for the event loop: the project file name is cleared just after
+	// projectLoaded() for templates, and the window may still be resizing.
+	QTimer::singleShot(0, this, [this]()
+	{
+		if (Engine::getSong()->projectFileName().isEmpty())
+		{
+			arrangeFlLayout();
+		}
+	});
 }
 
 

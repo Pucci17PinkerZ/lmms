@@ -24,6 +24,7 @@ SET(LMMS_SRCS
 	gui/LmmsStyle.cpp
 	gui/Lv2ViewBase.cpp
 	gui/MainApplication.cpp
+	gui/FlLayout.cpp
 	gui/MainWindow.cpp
 	gui/MicrotunerConfig.cpp
 	gui/MidiCCRackView.cpp
