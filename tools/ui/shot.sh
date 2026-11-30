@@ -7,7 +7,20 @@ OUT="$1"; PROJECT="${2:-}"; THEME="${3:-$PWD/data/themes/flstudio}"
 export DISPLAY=:99 LMMS_THEME_PATH="$THEME"
 pgrep -x Xvfb >/dev/null || { Xvfb :99 -screen 0 1600x1000x24 -nolisten tcp >/dev/null 2>&1 & sleep 2; }
 pkill -x lmms; sleep 1
-(./build/lmms $PROJECT > /tmp/lmms-shot.log 2>&1 &)
+# Fresh config + working dir for every shot: no recovery prompt, no first-run
+# dialog, and the user's real LMMS data is never touched.
+WORK=$(mktemp -d /tmp/lmms-shot.XXXXXX)
+mkdir -p "$WORK/work"
+cat > "$WORK/lmmsrc.xml" <<XML
+<?xml version="1.0"?>
+<!DOCTYPE lmms-config-file>
+<lmms version="1.3.0" configversion="3">
+  <app configured="1"/>
+  <paths workingdir="$WORK/work/" theme="$THEME/" backgroundtheme=""/>
+  <audioengine audiodev="Dummy (no sound output)" mididev="Dummy MIDI"/>
+</lmms>
+XML
+(./build/lmms -c "$WORK/lmmsrc.xml" $PROJECT > "$WORK/lmms.log" 2>&1 &)
 sleep 8
 id=$(xdotool search --name "LMMS" | tail -1)
 xdotool windowsize "$id" 1600 1000; sleep 1

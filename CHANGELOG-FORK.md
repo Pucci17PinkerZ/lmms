@@ -3,6 +3,25 @@
 Versions du fork, indépendantes de la version LMMS (1.3.0-alpha).
 Tags git : `fl-v<version>`.
 
+## fl-v0.4.0 — 2026-11-30
+
+**Boucle 2 : recherches d'un autre type** (études HCI, accessibilité, manuel FL)
+- **Hint bar** façon FL dans la barre du haut : nom + valeur en direct du contrôle
+  survolé (marche aussi tooltips coupées). Style `lmms--gui--HintBar`.
+- **Daltonisme** : `lint_theme.py` simule protan / deutan / tritan (Machado 2009) sur
+  les paires critiques, et vérifie le contraste 3:1 des notes et du playhead sur leur
+  fond. Notes sélectionnées et playhead d'enregistrement passés en rose-magenta
+  (avant : rouge sur vert, indistinguables pour ~8 % des hommes).
+- Méthode : passe "Accessibilité" + tableau des sources de la boucle 2
+  (`doc/fork/UI-METHOD.md`).
+- `tools/ui/shot.sh` : config LMMS temporaire à chaque capture (plus de fenêtre de
+  récupération ni de réglages, données réelles jamais touchées).
+
+**Audit** (revue indépendante) : statut "automatisé" mis en cache (évite un parcours
+du projet à chaque changement de valeur pendant la lecture), valeur effacée quand
+elle n'est plus suivie, garde `qApp` au destructeur, lint signale une paire de
+couleurs absente. Tests 8/8, thème `default` OK.
+
 ## fl-v0.3.0 — 2026-11-30
 
 **Méthode qualité UI** (recherche : unslop, taste-skill, frontend-design d'Anthropic)

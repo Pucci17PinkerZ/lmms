@@ -28,11 +28,17 @@ from heydamir/unslop (CC BY 4.0) for a native Qt DAW.
    List each problem in one line with where it is.
 2. Re-read the direction (UI-METHOD.md §1). Decide: heavy change / polish / say
    it is fine.
-3. Apply passes in order: spacing, color, icons, text, type, layout, details, motion.
+3. Apply passes in order: spacing, color, icons, text, type, layout, details, motion,
+   accessibility (never color alone; check the lint `cvd` lines).
 4. Gate: `build_theme.py ... && build_theme.py ... --check && lint_theme.py ...`
    (0 FAIL), `cmake --build build -j12`, screenshots (new project, demo project,
    piano roll, mixer, menu, `--palette palettes/midnight.ini`).
 5. Template check, then report what changed and what is left.
+
+## Research rounds
+
+Round 1: design skills (unslop...). Round 2: HCI studies, accessibility, FL manual.
+Next rounds: vary the source type again (user tests, performance, other DAWs' docs).
 
 ## Testing notes
 

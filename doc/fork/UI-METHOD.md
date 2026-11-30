@@ -11,13 +11,22 @@ Sources étudiées (2026-11-30) et ce qu'on en garde :
 
 Méthode inspirée de unslop par Damir Sokolovsky (CC BY 4.0), réécrite pour Qt.
 
+### Boucle 2 : autres types de sources (2026-11-30)
+
+| Source | Type | Gardé |
+|---|---|---|
+| Mycroft, Reiss, Stockman, *ICMEM 2015* / *SMC 2016* | étude HCI (mixage) | une valeur se lit mieux en longueur/position qu'en angle : les niveaux restent sur des faders, et toute valeur doit être lisible en texte (hint bar) |
+| Okabe-Ito, guides data-viz accessibles, Allen & Heath SQ (mètres éditables) | accessibilité | ne jamais coder une info par la seule couleur ; rouge/vert -> magenta + écart de luminosité ; tester en simulation (protan/deutan/tritan) |
+| Manuel FL Studio (Hint Bar, toolbar panels) | produit | **hint bar** : nom + valeur du contrôle survolé, même tooltips coupées -> devient la signature avec le LCD |
+
+
 ## 1. Direction (5 lignes, à relire avant chaque passe)
 
 - **Produit** : DAW pour faire des beats (rap, boom bap, trap), sessions longues.
 - **Caractère** : dense, chaud, tactile. (Interdits : clean, modern, sleek, minimal, premium.)
 - **Monde** : un studio la nuit, du matériel en rack, une console : graphite, LEDs, afficheurs.
 - **Moments** (là où va la couleur) : steps, notes, vu-mètres, playhead, LCD. Le reste (chrome) reste neutre.
-- **Signature** (un seul détail) : le LCD vert 7 segments.
+- **Signature** : le LCD vert 7 segments, et la hint bar qui parle dans le même vert.
 
 ## 2. Les passes (dans cet ordre, chacune sur tout l'écran)
 
@@ -34,6 +43,9 @@ Méthode inspirée de unslop par Damir Sokolovsky (CC BY 4.0), réécrite pour Q
 7. **Détails** : rayons 2 px (contrôles), états hover / pressed / checked / focus tous
    définis et dans la palette.
 8. **Mouvement** : rien qui boucle sauf ce qui est vivant (vu-mètres, playhead, REC).
+9. **Accessibilité** : une info = couleur + autre indice (position, texte, forme).
+   Paires critiques testées en daltonisme simulé (lint `cvd`). Une valeur réglable doit
+   pouvoir se lire en texte (hint bar), pas seulement par un angle de knob.
 
 ## 3. Outils (le "gate")
 
@@ -45,7 +57,8 @@ tools/ui/shot.sh /tmp/out.png [projet.mmp]                       # capture headl
 ```
 
 `lint_theme.py` : contraste (toutes les palettes), dégradés bicolores, couleurs en dur
-dans le chrome, grille 2 px, nombre de tailles de police, couleurs de palette inutilisées.
+dans le chrome, grille 2 px, nombre de tailles de police, couleurs de palette inutilisées,
+daltonisme simulé (protan / deutan / tritan, Machado 2009) sur les paires critiques.
 Exception justifiée : commentaire `/* lint-ok: raison */` sur la ligne.
 
 ## 4. Checklist de fin (avant commit)
