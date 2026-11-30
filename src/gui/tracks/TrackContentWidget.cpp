@@ -24,6 +24,8 @@
 
 #include "TrackContentWidget.h"
 
+#include <algorithm>
+
 #include <QApplication>
 #include <QContextMenuEvent>
 #include <QMenu>
@@ -75,7 +77,8 @@ TrackContentWidget::TrackContentWidget( TrackView * parent ) :
 	m_fineGridWidth(1),
 	m_horizontalWidth(1),
 	m_embossWidth(0),
-	m_embossOffset(0)
+	m_embossOffset(0),
+	m_barsPerShade(BARS_PER_GROUP)
 {
 	setAcceptDrops( true );
 
@@ -123,7 +126,7 @@ void TrackContentWidget::updateBackground()
 		fineGridResolution *= scaleFactor;
 	}
 
-	int w = ppb * BARS_PER_GROUP;
+	int w = ppb * std::max(1, m_barsPerShade);
 	int h = height();
 	m_background = QPixmap( w * 2, height() );
 	QPainter pmp( &m_background );
@@ -811,5 +814,13 @@ void TrackContentWidget::setEmbossWidth(int c)
 //! \brief CSS theming qproperty access method
 void TrackContentWidget::setEmbossOffset(int c)
 { m_embossOffset = c; }
+
+//! \brief CSS theming qproperty access method
+int TrackContentWidget::barsPerShade() const
+{ return m_barsPerShade; }
+
+//! \brief CSS theming qproperty access method
+void TrackContentWidget::setBarsPerShade(int c)
+{ m_barsPerShade = c; }
 
 } // namespace lmms::gui

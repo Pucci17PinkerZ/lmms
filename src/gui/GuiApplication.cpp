@@ -24,6 +24,8 @@
 
 #include "GuiApplication.h"
 
+#include <cstdlib>
+
 #include "lmmsversion.h"
 
 #include "LmmsStyle.h"
@@ -103,6 +105,11 @@ GuiApplication::GuiApplication()
 		ConfigManager::inst()->createWorkingDir();
 	}
 	// Init style and palette
+	// LMMS_THEME_PATH (dev/testing) wins for icons too, like it does for style.css.
+	if (const char* themePath = std::getenv("LMMS_THEME_PATH"))
+	{
+		QDir::addSearchPath("artwork", QString::fromLocal8Bit(themePath));
+	}
 	QDir::addSearchPath("artwork", ConfigManager::inst()->themeDir());
 	QDir::addSearchPath("artwork", ConfigManager::inst()->defaultThemeDir());
 	QDir::addSearchPath("artwork", ":/artwork");

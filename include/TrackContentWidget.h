@@ -63,6 +63,9 @@ class TrackContentWidget : public QWidget, public JournallingObject
 
 	Q_PROPERTY(int embossOffset READ embossOffset WRITE setEmbossOffset)
 
+	// how many bars share one background shade (alternating dark/light bands)
+	Q_PROPERTY(int barsPerShade READ barsPerShade WRITE setBarsPerShade)
+
 public:
 	TrackContentWidget( TrackView * parent );
 	~TrackContentWidget() override = default;
@@ -99,6 +102,7 @@ public:
 	int embossWidth() const;
 
 	int embossOffset() const;
+	int barsPerShade() const;
 
 	void setDarkerColor(const QBrush & c);
 	void setLighterColor(const QBrush & c);
@@ -113,6 +117,7 @@ public:
 	void setEmbossWidth(int c);
 
 	void setEmbossOffset(int c);
+	void setBarsPerShade(int c);
 
 public slots:
 	void update();
@@ -177,6 +182,7 @@ private:
 	int m_embossWidth;
 
 	int m_embossOffset;
+	int m_barsPerShade;
 } ;
 
 
