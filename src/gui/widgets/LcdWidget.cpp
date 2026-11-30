@@ -102,12 +102,14 @@ struct SevenSegShapes
 // - a small gap between segments, so each segment reads on its own.
 SevenSegShapes buildSevenSeg(const QRectF& c)
 {
-	const qreal padX = qMax<qreal>(1.0, c.width() * 0.14);
-	const qreal padY = qMax<qreal>(1.0, c.height() * 0.08);
+	// Small cells (the 6x11 mini LCDs): less padding and gap, or segments vanish.
+	const bool small = c.width() < 8;
+	const qreal padX = small ? 0.5 : qMax<qreal>(1.0, c.width() * 0.14);
+	const qreal padY = small ? 0.5 : qMax<qreal>(1.0, c.height() * 0.08);
 	const QRectF r = c.adjusted(padX, padY, -padX, -padY);
 
-	const qreal th = qMax<qreal>(1.5, qMin(r.width() * 0.28, r.height() * 0.16));
-	const qreal gap = qMax<qreal>(0.5, th * 0.2);
+	const qreal th = qMax<qreal>(small ? 1.2 : 1.5, qMin(r.width() * 0.28, r.height() * 0.16));
+	const qreal gap = small ? 0.3 : qMax<qreal>(0.5, th * 0.2);
 
 	const qreal left = r.left();
 	const qreal right = r.right() - th;
@@ -117,9 +119,10 @@ SevenSegShapes buildSevenSeg(const QRectF& c)
 
 	// Horizontal segments sit between the vertical ones.
 	const qreal hx = left + th / 2.0 + gap;
-	const qreal hlen = r.width() - th - 2.0 * gap;
+	// Lengths never shorter than one thickness (no self-crossing polygons).
+	const qreal hlen = qMax(th, r.width() - th - 2.0 * gap);
 	// Vertical segments sit between the horizontal ones.
-	const qreal vlen = (r.height() - th) / 2.0 - 2.0 * gap;
+	const qreal vlen = qMax(th, (r.height() - th) / 2.0 - 2.0 * gap);
 	const qreal vTop = top + th / 2.0 + gap;
 	const qreal vBot = mid + th / 2.0 + gap;
 

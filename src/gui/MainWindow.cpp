@@ -231,7 +231,7 @@ MainWindow::MainWindow() :
 
 	maximized = isMaximized();
 	new QShortcut(QKeySequence(Qt::Key_F11), this, SLOT(toggleFullscreen()));
-	new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_L), this, SLOT(arrangeFlLayout()));
+	new QShortcut(keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_L), this, SLOT(arrangeFlLayout()));
 
 	// FL Studio window keys: F5 playlist, F6 pattern editor (channel rack),
 	// F7 piano roll, F9 mixer. Ctrl+1..7 still work.
@@ -1197,6 +1197,7 @@ void MainWindow::onF5Pressed()
 	{
 		if (qobject_cast<FileBrowser*>(w))
 		{
+			// reloadTree is a private slot of FileBrowser: call it by name.
 			QMetaObject::invokeMethod(w, "reloadTree");
 			return;
 		}
@@ -1209,14 +1210,45 @@ void MainWindow::onF5Pressed()
 
 void MainWindow::onProjectLoadedLayout()
 {
-	// Wait for the event loop: the project file name is cleared just after
-	// projectLoaded() for templates, and the window may still be resizing.
-	QTimer::singleShot(0, this, [this]()
+	// The song still has the loaded file name here. Templates get it cleared
+	// just after projectLoaded(); real projects keep it.
+	const QString loaded = Engine::getSong()->projectFileName();
+
+	// Crash recovery also loads "as a template": keep the restored windows.
+	if (loaded == ConfigManager::inst()->recoveryFile()) { return; }
+
+	applyLayoutWhenNewProject(loaded, 0);
+}
+
+
+
+
+void MainWindow::applyLayoutWhenNewProject(const QString& loaded, int tries)
+{
+	QTimer::singleShot(tries == 0 ? 0 : 50, this, [this, loaded, tries]()
 	{
-		if (Engine::getSong()->projectFileName().isEmpty())
+		Song* song = Engine::getSong();
+		// Still loading (e.g. an error dialog is open): try again a bit later.
+		if (song->isLoadingProject() && tries < 200)
 		{
-			arrangeFlLayout();
+			applyLayoutWhenNewProject(loaded, tries + 1);
+			return;
 		}
+		if (!song->projectFileName().isEmpty()) { return; } // a real project file
+
+		arrangeFlLayout();
+
+		// The window may still be maximizing at startup: if the workspace
+		// size changes in the next moment, arrange once more.
+		const QSize sizeNow = m_workspace->viewport()->size();
+		QTimer::singleShot(600, this, [this, sizeNow]()
+		{
+			if (m_workspace->viewport()->size() != sizeNow
+				&& Engine::getSong()->projectFileName().isEmpty())
+			{
+				arrangeFlLayout();
+			}
+		});
 	});
 }
 

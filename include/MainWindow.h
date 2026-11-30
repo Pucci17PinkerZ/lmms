@@ -180,6 +180,11 @@ private slots:
 	void onExportProjectMidi();
 	void onProjectLoadedLayout();
 
+private:
+	void applyLayoutWhenNewProject(const QString& loaded, int tries);
+
+private slots:
+
 protected:
 	void closeEvent( QCloseEvent * _ce ) override;
 	void keyPressEvent( QKeyEvent * _ke ) override;

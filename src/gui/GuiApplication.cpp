@@ -106,7 +106,7 @@ GuiApplication::GuiApplication()
 	}
 	// Init style and palette
 	// LMMS_THEME_PATH (dev/testing) wins for icons too, like it does for style.css.
-	if (const char* themePath = std::getenv("LMMS_THEME_PATH"))
+	if (const char* themePath = std::getenv("LMMS_THEME_PATH"); themePath && *themePath)
 	{
 		QDir::addSearchPath("artwork", QString::fromLocal8Bit(themePath));
 	}

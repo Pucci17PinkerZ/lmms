@@ -126,7 +126,8 @@ void TrackContentWidget::updateBackground()
 		fineGridResolution *= scaleFactor;
 	}
 
-	int w = ppb * std::max(1, m_barsPerShade);
+	// 1..16 bars per shade (bigger tiles could pass Qt's 32767 px pixmap limit)
+	int w = ppb * std::clamp(m_barsPerShade, 1, 16);
 	int h = height();
 	m_background = QPixmap( w * 2, height() );
 	QPainter pmp( &m_background );

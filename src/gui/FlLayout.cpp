@@ -82,7 +82,9 @@ FlLayoutRects computeFlLayout(const QSize& area, int patternWidth, int mixerHeig
 	const int topHeight = std::max(100, h - mixer - Gap);
 
 	FlLayoutRects r;
-	r.mixer = QRect(0, topHeight + Gap, w, std::max(100, h - topHeight - Gap));
+	// On a tiny workspace keep the mixer inside it (100 px minimum otherwise).
+	const int mixerRoom = h - topHeight - Gap;
+	r.mixer = QRect(0, topHeight + Gap, w, mixerRoom > 0 ? mixerRoom : 100);
 
 	if (w - patternWidth - Gap >= PlaylistMin)
 	{
