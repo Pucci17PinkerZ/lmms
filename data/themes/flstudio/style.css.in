@@ -42,14 +42,14 @@ QMdiArea {
 
 lmms--gui--FileBrowser QCheckBox
 {
-	font-size: 8pt;
+	font-size: 11px;
 	color: white;
 }
 
 lmms--gui--Knob {
-	qproperty-lineActiveColor: rgb(210, 210, 210);
-	qproperty-lineInactiveColor: rgb(120, 120, 120);
-	qproperty-arcInactiveColor: rgba(120, 120, 120, 70);
+	qproperty-lineActiveColor: {{text}};
+	qproperty-lineInactiveColor: {{text_dim}};
+	qproperty-arcInactiveColor: rgba({{bevel_light:rgb}}, 120);
 	qproperty-faceColor: rgb({{bg_dark:rgb}});
 	qproperty-ringColor: rgb({{bevel_light:rgb}});
 	qproperty-valueArcColor: rgb({{accent:rgb}});
@@ -142,8 +142,8 @@ QMenu::separator {
 
 QMenu::item {
 	color: {{text}};
-	padding: 2px 35px 2px 23px;
-	margin: 3px 0px 3px 0px;
+	padding: 4px 36px 4px 24px;
+	margin: 0px;
 }
 
 QMenu::item:selected {
@@ -154,11 +154,11 @@ QMenu::item:selected {
 QMenu::item:disabled {
 	color: {{bevel_light}};
 	background-color: {{bg}};
-	padding: 4px 32px 4px 20px;
+	padding: 4px 36px 4px 24px;
 }
 
 QMenu::icon {
-	margin: 3px;
+	margin: 4px;
 }
 
 QMenu::indicator {
@@ -183,7 +183,7 @@ QMenu::indicator:selected {
 lmms--gui--PositionLine {
 	qproperty-tailGradient: true;
 	qproperty-lineColor: rgb(255, 255, 255);
-	qproperty-recordingColor: rgb(255, 71, 87);
+	qproperty-recordingColor: {{record}};
 }
 
 lmms--gui--PianoRoll {
@@ -191,8 +191,8 @@ lmms--gui--PianoRoll {
 	qproperty-backgroundShade: rgba(0, 0, 0, 40);
 	qproperty-noteModeColor: {{accent_glow}};
 	qproperty-noteColor: {{accent_glow}};
-	qproperty-stepNoteColor: #9b1313;
-	qproperty-currentStepNoteColor: rgb(245, 3, 139);
+	qproperty-stepNoteColor: {{tab_selected}};
+	qproperty-currentStepNoteColor: {{accent_glow}};
 	qproperty-noteTextColor: #ffffff;
 	qproperty-noteOpacity: 235;
 	qproperty-noteBorders: true; /* boolean property, set false to have borderless notes */
@@ -203,7 +203,7 @@ lmms--gui--PianoRoll {
 	qproperty-ghostNoteBorders: false;
 	qproperty-barColor: {{accent}};
 	qproperty-markedSemitoneColor: rgba({{accent:rgb}}, 40);
-	qproperty-knifeCutLine: rgba(255, 0, 0, 255);
+	qproperty-knifeCutLine: {{record}};
 	/* Piano keys */
 	qproperty-whiteKeyWidth: 64;
 	qproperty-whiteKeyActiveTextColor: #000;
@@ -211,12 +211,12 @@ lmms--gui--PianoRoll {
 	qproperty-whiteKeyActiveBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {{accent}}, stop:1 {{accent_glow}});
 	qproperty-whiteKeyInactiveTextColor: #000;
 	qproperty-whiteKeyInactiveTextShadow: #fff;
-	qproperty-whiteKeyInactiveBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #d6d6d6, stop:1 #e3e3e3);
-	qproperty-whiteKeyDisabledBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #a0a0a0, stop:1 #b0b0b0);
+	qproperty-whiteKeyInactiveBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {{key_white_shade}}, stop:1 {{key_white}});
+	qproperty-whiteKeyDisabledBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {{text_dim}}, stop:1 {{text_dim}});
 	qproperty-blackKeyWidth: 48;
 	qproperty-blackKeyActiveBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {{accent}}, stop:1 {{accent_glow}});
 	qproperty-blackKeyInactiveBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {{bevel_dark}}, stop:1 {{bg_dark}});
-	qproperty-blackKeyDisabledBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #606060, stop:1 #505050);
+	qproperty-blackKeyDisabledBackground: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {{bevel_light}}, stop:1 {{bg_light}});
 
 	/* Grid colors */
 	qproperty-lineColor: rgba({{grid_bar:rgb}}, 120);
@@ -367,16 +367,16 @@ QScrollBar::left-arrow:horizontal, QScrollBar::right-arrow:horizontal,
 QScrollBar::up-arrow:vertical, QScrollBar::down-arrow:vertical {
 	border: none;
 	background-color: none;
-	width: 5px;
-	height: 5px;
+	width: 5px; /* lint-ok: arrow image is 5 px */
+	height: 5px; /* lint-ok: arrow image is 5 px */
 }
 
 QScrollBar::left-arrow:horizontal, QScrollBar::right-arrow:horizontal {
-	margin-top: 3px;
+	margin-top: 3px; /* lint-ok: centers the 5 px arrow */
 }
 
 QScrollBar::up-arrow:vertical, QScrollBar::down-arrow:vertical {
-	margin-left: 3px;
+	margin-left: 3px; /* lint-ok: centers the 5 px arrow */
 }
 
 QScrollBar::left-arrow:horizontal { background-image: url("resources:sbarrow_left.png");}
@@ -636,7 +636,7 @@ QToolBar {
 
 QToolBar::separator {
 	border: none;
-	width: 5px;
+	width: 4px;
 }
 
 /* all tool buttons */
@@ -682,14 +682,14 @@ QToolButton:checked {
 /* buttons with combined menu */
 
 QToolButton[popupMode="1"] {
-	margin-right: 13px;
+	margin-right: 12px;
 	border-top-right-radius: 0;
 	border-bottom-right-radius: 0;
 }
 
 QToolButton::menu-button {
 	subcontrol-origin: margin;
-	width: 13px;
+	width: 12px;
 	padding: 0;
 	border-top-left-radius: 0;
 	border-bottom-left-radius: 0;
@@ -769,7 +769,7 @@ lmms--gui--PluginDescWidget {
 	border-radius: 2px;
 	background-color: qlineargradient(spread:reflect, x1:0, y1:0, x2:0, y2:1, stop:0 {{bg_editor}}, stop:1 {{bevel_dark}});
 	color: {{text}};
-	font-weight: bold;
+	font-weight: 600;
 	margin: 0px;
 }
 
@@ -798,8 +798,8 @@ lmms--gui--MixerChannelView {
 	qproperty-backgroundActive: {{bg_light}};
 	qproperty-strokeOuterActive: {{bg}};
 	qproperty-strokeOuterInactive: {{bg}};
-	qproperty-strokeInnerActive: #0C0D0F;
-	qproperty-strokeInnerInactive: #0C0D0F;
+	qproperty-strokeInnerActive: {{bevel_dark}};
+	qproperty-strokeInnerInactive: {{bevel_dark}};
 }
 
 lmms--gui--MixerChannelView QGraphicsView {
@@ -809,7 +809,7 @@ lmms--gui--MixerChannelView QGraphicsView {
 
 lmms--gui--PeakIndicator {
 	background-color: {{bevel_dark}};
-	font-size: 7pt;
+	font-size: 9px;
 }
 
 /* persistent peak markers for fx peak meters */
@@ -821,7 +821,7 @@ lmms--gui--Fader {
 
 lmms--gui--TimeLineWidget {
 	/* font-size only supports px and pt. */
-	font-size: 7pt;
+	font-size: 9px;
 	/* lengths also support em. This will make sure that the height
 	   will always change in the same proportion as the font size
 	   defined above.
@@ -837,14 +837,14 @@ lmms--gui--TimeLineWidget {
 	qproperty-inactiveLoopColor: {{bg_light}};
 	qproperty-inactiveLoopBrush: {{bg_light}};
 	qproperty-inactiveLoopInnerColor: {{bg_light}};
-	qproperty-inactiveLoopHandleColor: rgba( 192, 192, 192, 100 );
+	qproperty-inactiveLoopHandleColor: rgba({{text:rgb}}, 100);
 
 	/* Properties for the loop indicator rectangle in active state.
 	   See above for detailed description. */
 	qproperty-activeLoopColor: {{accent}};
 	qproperty-activeLoopBrush: {{accent}};
 	qproperty-activeLoopInnerColor: {{accent}};
-	qproperty-activeLoopHandleColor: rgba( 192, 192, 192, 200 );
+	qproperty-activeLoopHandleColor: rgba({{text:rgb}}, 200);
 
 	/* Vertical padding for the loop indicator rectangle.
 	   A value of zero draws the rectangle at the full height of the widget. */
@@ -852,8 +852,8 @@ lmms--gui--TimeLineWidget {
 	/* Width of loop marker handles (when handle mode is active) */
 	qproperty-loopHandleWidth: 8;
 
-	qproperty-barLineColor: rgb( 192, 192, 192 );
-	qproperty-barNumberColor: rgb( 192, 192, 192 );
+	qproperty-barLineColor: {{text_dim}};
+	qproperty-barNumberColor: {{text}};
 }
 
 lmms--gui--TrackContainerView QLabel
@@ -884,7 +884,7 @@ lmms--gui--MidiClipView {
 
 	qproperty-noteFillColor: rgba(255, 255, 255, 220);
 	qproperty-noteBorderColor: {{tab_selected}};
-	qproperty-mutedNoteFillColor: rgba(100, 100, 100, 220);
+	qproperty-mutedNoteFillColor: rgba({{bevel_light:rgb}}, 220);
 	qproperty-mutedNoteBorderColor: rgb({{bg:rgb}});
 }
 
@@ -912,8 +912,8 @@ lmms--gui--PatternClipView {
 
 /* Subwindows in MDI-Area */
 lmms--gui--SubWindow {
-	color: qlineargradient(spread:reflect, x1:0, y1:0, x2:0, y2:1, stop:0 #090909, stop:0.05 {{bg_light}}, stop:1 {{bg}});
-	qproperty-activeColor: qlineargradient(spread:reflect, x1:0, y1:0, x2:0, y2:1 stop:0 #090909, stop:0.05 {{bevel_light}}, stop:1 {{bg}});
+	color: qlineargradient(spread:reflect, x1:0, y1:0, x2:0, y2:1, stop:0 {{bevel_dark}}, stop:0.05 {{bg_light}}, stop:1 {{bg}});
+	qproperty-activeColor: qlineargradient(spread:reflect, x1:0, y1:0, x2:0, y2:1 stop:0 {{bevel_dark}}, stop:0.05 {{bevel_light}}, stop:1 {{bg}});
 	qproperty-textShadowColor: #000;
 	qproperty-borderColor: {{bevel_light}};
 }
