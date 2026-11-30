@@ -1227,3 +1227,21 @@ lmms--gui--LmmsPalette {
 	qproperty-highlight: {{bg}};
 	qproperty-highlightedText: {{text}};
 }
+
+/* Hint bar (FL style): name + value of the hovered control */
+lmms--gui--HintBar {
+	background-color: {{bevel_dark}};
+	border: 1px solid {{bg_light}};
+	border-radius: 2px;
+	margin-left: 8px;
+}
+
+lmms--gui--HintBar QLabel#hintBarTitle {
+	color: {{text}};
+	font-size: 11px;
+}
+
+lmms--gui--HintBar QLabel#hintBarValue {
+	color: {{lcd_on}};
+	font-size: 11px;
+}

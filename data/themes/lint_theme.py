@@ -15,6 +15,9 @@ Checks (FAIL = must fix, exit code 1; WARN = review):
   grid       WARN  spacing/size value off the 2 px grid (1 px hairlines ok)
   fonts      WARN  more than 4 distinct font sizes, or bold (> 600) weights
   unused     WARN  palette color that no template uses
+  cvd        FAIL/WARN  pairs that must stay apart are simulated for protanopia,
+                   deuteranopia, tritanopia (Machado 2009); FAIL when color is the
+                   only cue (selected notes), WARN when position also helps (meters)
 A line containing the comment /* lint-ok: <reason> */ is skipped (justified exception).
 Rules come from the fork's UI method: doc/fork/UI-METHOD.md.
 """
@@ -48,8 +51,56 @@ SIZE_PROPS = re.compile(
 CONTRAST_PAIRS = [  # (foreground, background, minimum ratio)
     ("text", "bg", 4.5), ("text", "bg_dark", 4.5), ("text", "bg_light", 4.5),
     ("text", "bg_editor", 4.5), ("text_dim", "bg", 3.0), ("text_dim", "bg_dark", 3.0),
-    ("lcd_on", "lcd_bg", 4.5), ("accent", "bg_dark", 2.0), ("accent_glow", "grid_light", 2.0),
+    ("lcd_on", "lcd_bg", 4.5), ("accent", "bg_dark", 2.0),
+    # graphics must stand out from their background (WCAG 1.4.11: 3:1)
+    ("accent_glow", "grid_light", 3.0), ("accent_glow", "grid_dark", 3.0),
+    ("note_selected", "grid_light", 3.0), ("note_selected", "grid_dark", 3.0),
+    ("record", "bg", 3.0), ("record", "bg_dark", 3.0),
 ]
+
+
+# Color vision deficiency simulation (Machado, Oliveira, Fernandes 2009, severity 1).
+CVD_MATRICES = {
+    "protan": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+    "deutan": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+    "tritan": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900)),
+}
+# (color a, color b, level if too close, why they must differ)
+CVD_PAIRS = [
+    ("note_selected", "accent_glow", "FAIL", "selected vs normal notes (color is the only cue)"),
+    ("record", "accent", "FAIL", "recording vs normal playhead/loop"),
+    ("clip_pattern", "accent", "WARN", "beat clips vs melody clips (names also help)"),
+    ("clip_automation", "clip_pattern", "WARN", "automation vs beat clips"),
+    ("meter_ok", "meter_clip", "WARN", "meter zones (position also helps)"),
+]
+CVD_MIN_DE = 20.0   # CIE76 distance below which two colors look alike
+
+
+def _lin(v):
+    v /= 255
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def _lab(rgb_lin):
+    r, g, b = rgb_lin
+    x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
+    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+    f = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+    fx, fy, fz = f(x), f(y), f(z)
+    return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
+
+
+def cvd_distance(a, b, kind=None):
+    """CIE76 distance between two hex colors, optionally as seen with a CVD."""
+    def sim(h):
+        lin = [_lin(int(h[i:i + 2], 16)) for i in (1, 3, 5)]
+        if kind:
+            m = CVD_MATRICES[kind]
+            lin = [min(1, max(0, sum(m[r][c] * lin[c] for c in range(3)))) for r in range(3)]
+        return _lab(lin)
+    la, lb = sim(a), sim(b)
+    return sum((x - y) ** 2 for x, y in zip(la, lb)) ** 0.5
 
 
 def luminance(hex_color):
@@ -106,6 +157,20 @@ def lint(theme, verbose):
                 ratio = contrast(cols[fg], cols[bg])
                 if ratio < need:
                     fails.append(f"contrast  {pfile.name}: {fg} on {bg} = {ratio:.2f} (< {need})")
+
+    # color vision deficiency, for every palette
+    for pfile in palettes:
+        cols = read_palette(pfile)
+        for a, b, level, why in CVD_PAIRS:
+            if a not in cols or b not in cols:
+                if pfile.name == "palette.ini":
+                    warns.append(f"cvd       palette.ini has no '{a}' or '{b}': check skipped (renamed?)")
+                continue
+            for kind in CVD_MATRICES:
+                d = cvd_distance(cols[a], cols[b], kind)
+                if d < CVD_MIN_DE:
+                    msg = f"cvd       {pfile.name}: {a} vs {b} look alike for {kind} (dE {d:.0f} < {CVD_MIN_DE:.0f}): {why}"
+                    (fails if level == "FAIL" else warns).append(msg)
 
     used = set()
     for tpl in theme.glob("*.in"):

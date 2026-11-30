@@ -187,7 +187,7 @@ QMenu::indicator:selected {
 lmms--gui--PositionLine {
 	qproperty-tailGradient: true;
 	qproperty-lineColor: rgb(255, 255, 255);
-	qproperty-recordingColor: #e0434f;
+	qproperty-recordingColor: #f76490;
 }
 
 lmms--gui--PianoRoll {
@@ -200,14 +200,14 @@ lmms--gui--PianoRoll {
 	qproperty-noteTextColor: #ffffff;
 	qproperty-noteOpacity: 235;
 	qproperty-noteBorders: true; /* boolean property, set false to have borderless notes */
-	qproperty-selectedNoteColor: #e2515b;
+	qproperty-selectedNoteColor: #e85e88;
 	qproperty-ghostNoteColor: #5c6163;
 	qproperty-ghostNoteTextColor: #ffffff;
 	qproperty-ghostNoteOpacity: 60;
 	qproperty-ghostNoteBorders: false;
 	qproperty-barColor: #57a64a;
 	qproperty-markedSemitoneColor: rgba(87, 166, 74, 40);
-	qproperty-knifeCutLine: #e0434f;
+	qproperty-knifeCutLine: #f76490;
 	/* Piano keys */
 	qproperty-whiteKeyWidth: 64;
 	qproperty-whiteKeyActiveTextColor: #000;
@@ -1230,4 +1230,22 @@ lmms--gui--LmmsPalette {
 	qproperty-brightText: #dadada;
 	qproperty-highlight: #3a3e3f;
 	qproperty-highlightedText: #dadada;
+}
+
+/* Hint bar (FL style): name + value of the hovered control */
+lmms--gui--HintBar {
+	background-color: #1b1e1f;
+	border: 1px solid #45494b;
+	border-radius: 2px;
+	margin-left: 8px;
+}
+
+lmms--gui--HintBar QLabel#hintBarTitle {
+	color: #dadada;
+	font-size: 11px;
+}
+
+lmms--gui--HintBar QLabel#hintBarValue {
+	color: #0bd556;
+	font-size: 11px;
 }
