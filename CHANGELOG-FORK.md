@@ -3,6 +3,34 @@
 Versions du fork, indépendantes de la version LMMS (1.3.0-alpha).
 Tags git : `fl-v<version>`.
 
+## fl-v0.3.0 — 2026-11-30
+
+**Méthode qualité UI** (recherche : unslop, taste-skill, frontend-design d'Anthropic)
+- `doc/fork/UI-METHOD.md` : direction (produit, caractère, monde, moments, signature),
+  passes ordonnées, checklist, "template check". Adapté de heydamir/unslop (CC BY 4.0).
+- `data/themes/lint_theme.py` : gate automatique (contraste de toutes les palettes,
+  dégradés bicolores, couleurs en dur, grille 2 px, tailles de police, tokens inutilisés).
+- Skill projet `.claude/skills/fl-ui-pass/` + capture headless `tools/ui/shot.sh`.
+
+**Passes appliquées au thème flstudio** (lint : 0 FAIL, 0 WARN)
+- Espacement sur la grille 2/4 px (menus, barre d'outils, boutons à menu).
+- 4 tailles de texte (9/10/11/12 px), graisse 600 max.
+- Dernières couleurs en dur -> palette : traits des knobs, playhead d'enregistrement,
+  boucles et règle de la timeline, notes muettes, barres de titre, touches du piano roll.
+- Nouveaux tokens : `record`, `key_white`, `key_white_shade`.
+
+**Audit (revue indépendante du C++ depuis fl-v0.1.0) et corrections**
+- Récupération après crash : la disposition FL n'écrase plus les fenêtres restaurées.
+- Modèle avec erreurs de chargement (boîte de dialogue ouverte) : la disposition
+  attend la fin du chargement au lieu d'être sautée.
+- Démarrage : si la fenêtre finit de s'agrandir juste après, la disposition se
+  recalcule une fois.
+- Petit espace de travail : le mixer reste dans la zone visible.
+- `barsPerShade` borné à 1..16 (limite de taille des pixmaps Qt).
+- LCD minuscules (6x11) : segments toujours visibles, plus de polygones croisés.
+- `LMMS_THEME_PATH` vide ignoré. Raccourci Ctrl+Shift+L via `keySequence()` (Qt6).
+- Vérifié : 8 tests unitaires OK, thème `default` inchangé, rendus audio identiques.
+
 ## fl-v0.2.0 — 2026-11-30
 
 **Thème modifiable**

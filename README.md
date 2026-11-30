@@ -25,7 +25,7 @@
 	</p>
 </div>
 
-> ## Fork "LMMS FL" — fl-v0.2.0
+> ## Fork "LMMS FL" — fl-v0.3.0
 >
 > Ce fork (branche `flstudio`) donne à LMMS un **look inspiré de FL Studio** et le
 > rend **facile à personnaliser**. Le moteur audio n'est pas modifié.
@@ -35,6 +35,8 @@
 >   `python3 data/themes/build_theme.py data/themes/flstudio`. Guide :
 >   [doc/fork/GUIDE-LOOK.md](doc/fork/GUIDE-LOOK.md).
 > - **Disposition FL** au démarrage (`Ctrl+Shift+L`), touches **F5 / F6 / F7 / F9**.
+> - **Qualité UI outillée** : méthode [doc/fork/UI-METHOD.md](doc/fork/UI-METHOD.md) +
+>   gate `python3 data/themes/lint_theme.py data/themes/flstudio`.
 > - **Musique en Python** : [tools/music/](tools/music/README.md) génère des projets
 >   `.mmp` (démos boom bap et trap incluses).
 >

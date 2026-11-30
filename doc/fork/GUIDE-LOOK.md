@@ -48,8 +48,18 @@ pour de bon : copie-la sur `palette.ini`.
 | `grid_dark`, `grid_light`, `grid_bar` | grille playlist + piano roll |
 | `note_selected` | notes sélectionnées (piano roll) |
 | `clip_pattern`, `clip_automation`, `clip_sample` | clips de la playlist |
+| `record` | playhead en enregistrement, ligne de coupe |
+| `key_white`, `key_white_shade` | touches blanches du piano roll |
 
-## 4. Aller plus loin
+## 4. Vérifier son thème
+
+```bash
+python3 data/themes/lint_theme.py data/themes/flstudio
+```
+Il signale les textes peu lisibles (contraste), les couleurs écrites en dur, les
+tailles hors grille. 0 FAIL = OK. Méthode complète : `doc/fork/UI-METHOD.md`.
+
+## 5. Aller plus loin
 
 - **Règles** (tailles, bordures, quelle couleur va où) : `style.css.in`.
   Une couleur s'écrit `{{nom}}`, ou `rgba({{nom:rgb}}, 120)` pour la transparence.
