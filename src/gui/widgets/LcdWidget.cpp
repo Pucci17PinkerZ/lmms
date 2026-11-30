@@ -61,7 +61,7 @@ constexpr std::uint8_t kSegPatterns[12] =
 	0x40, // '-'
 };
 
-// Horizontal segment bar: left tip at (x, y + th/2), spans len, thickness th.
+// Horizontal segment: pointed ends, from x to x + len, top at y, thickness th.
 QPolygonF hBar(qreal x, qreal y, qreal len, qreal th)
 {
 	const qreal t = th / 2.0;
@@ -75,7 +75,7 @@ QPolygonF hBar(qreal x, qreal y, qreal len, qreal th)
 	return poly;
 }
 
-// Vertical segment bar: top tip at (x + th/2, y), spans len, thickness th.
+// Vertical segment: pointed ends, from y to y + len, left at x, thickness th.
 QPolygonF vBar(qreal x, qreal y, qreal len, qreal th)
 {
 	const qreal t = th / 2.0;
@@ -89,43 +89,84 @@ QPolygonF vBar(qreal x, qreal y, qreal len, qreal th)
 	return poly;
 }
 
+// The 7 segment shapes of one digit, in bit order A, B, C, D, E, F, G.
+struct SevenSegShapes
+{
+	QPolygonF seg[7];
+};
+
+// Build the 7 segments for a cell.
+// Layout rules (so small cells stay readable):
+// - padding around the digit, so two digits never touch,
+// - thickness from the cell size, at least 1.5 px,
+// - a small gap between segments, so each segment reads on its own.
+SevenSegShapes buildSevenSeg(const QRectF& c)
+{
+	const qreal padX = qMax<qreal>(1.0, c.width() * 0.14);
+	const qreal padY = qMax<qreal>(1.0, c.height() * 0.08);
+	const QRectF r = c.adjusted(padX, padY, -padX, -padY);
+
+	const qreal th = qMax<qreal>(1.5, qMin(r.width() * 0.28, r.height() * 0.16));
+	const qreal gap = qMax<qreal>(0.5, th * 0.2);
+
+	const qreal left = r.left();
+	const qreal right = r.right() - th;
+	const qreal top = r.top();
+	const qreal mid = r.top() + (r.height() - th) / 2.0;
+	const qreal bottom = r.bottom() - th;
+
+	// Horizontal segments sit between the vertical ones.
+	const qreal hx = left + th / 2.0 + gap;
+	const qreal hlen = r.width() - th - 2.0 * gap;
+	// Vertical segments sit between the horizontal ones.
+	const qreal vlen = (r.height() - th) / 2.0 - 2.0 * gap;
+	const qreal vTop = top + th / 2.0 + gap;
+	const qreal vBot = mid + th / 2.0 + gap;
+
+	SevenSegShapes s;
+	s.seg[0] = hBar(hx, top, hlen, th);       // A top
+	s.seg[1] = vBar(right, vTop, vlen, th);   // B top-right
+	s.seg[2] = vBar(right, vBot, vlen, th);   // C bottom-right
+	s.seg[3] = hBar(hx, bottom, hlen, th);    // D bottom
+	s.seg[4] = vBar(left, vBot, vlen, th);    // E bottom-left
+	s.seg[5] = vBar(left, vTop, vlen, th);    // F top-left
+	s.seg[6] = hBar(hx, mid, hlen, th);       // G middle
+	return s;
+}
+
 // Draw one 7-segment digit inside cell rect c for pattern pat.
-// `on` is the lit-segment color, `off` the faint "ghost" underlay (may be transparent).
+// `on` is the lit color, `off` the faint "ghost" of unlit segments (may be transparent).
 void drawSevenSeg(QPainter& p, const QRectF& c, std::uint8_t pat, const QColor& on, const QColor& off)
 {
-	const qreal w = c.width();
-	const qreal h = c.height();
-	const qreal th = qMax<qreal>(1.5, w * 0.22); // segment thickness
+	const SevenSegShapes s = buildSevenSeg(c);
 
-	const qreal hx = c.left() + th;          // horizontal inset
-	const qreal hlen = w - 2.0 * th;         // horizontal length
-	const qreal vlen = (h - 3.0 * th) / 2.0; // vertical length
-	const qreal midTop = c.top() + (h - th) / 2.0;
-	const qreal botTop = c.top() + (h + th) / 2.0;
-
+	p.save();
+	// Slight italic slant, like a real LCD. Shear around the cell center.
+	const qreal cx = c.center().x();
+	const qreal cy = c.center().y();
+	p.translate(cx, cy);
+	p.shear(-0.08, 0.0);
+	p.translate(-cx, -cy);
 	p.setPen(Qt::NoPen);
 
-	// Ghost underlay (all 7 segments faint) for the classic FL "8" background.
-	if (off.isValid() && off.alpha() > 0)
+	for (int i = 0; i < 7; ++i)
 	{
-		p.setBrush(off);
-		p.drawPolygon(hBar(hx, c.top(), hlen, th));                  // A
-		p.drawPolygon(hBar(hx, midTop, hlen, th));                   // G
-		p.drawPolygon(hBar(hx, c.top() + h - th, hlen, th));         // D
-		p.drawPolygon(vBar(c.left(), c.top() + th, vlen, th));       // F
-		p.drawPolygon(vBar(c.left() + w - th, c.top() + th, vlen, th)); // B
-		p.drawPolygon(vBar(c.left(), botTop, vlen, th));             // E
-		p.drawPolygon(vBar(c.left() + w - th, botTop, vlen, th));    // C
+		const bool lit = pat & (1 << i);
+		if (lit)
+		{
+			p.setBrush(on);
+		}
+		else if (off.isValid() && off.alpha() > 0)
+		{
+			p.setBrush(off);
+		}
+		else
+		{
+			continue;
+		}
+		p.drawPolygon(s.seg[i]);
 	}
-
-	p.setBrush(on);
-	if (pat & 0x01) { p.drawPolygon(hBar(hx, c.top(), hlen, th)); }                  // A
-	if (pat & 0x40) { p.drawPolygon(hBar(hx, midTop, hlen, th)); }                   // G
-	if (pat & 0x08) { p.drawPolygon(hBar(hx, c.top() + h - th, hlen, th)); }         // D
-	if (pat & 0x20) { p.drawPolygon(vBar(c.left(), c.top() + th, vlen, th)); }       // F
-	if (pat & 0x02) { p.drawPolygon(vBar(c.left() + w - th, c.top() + th, vlen, th)); } // B
-	if (pat & 0x10) { p.drawPolygon(vBar(c.left(), botTop, vlen, th)); }             // E
-	if (pat & 0x04) { p.drawPolygon(vBar(c.left() + w - th, botTop, vlen, th)); }    // C
+	p.restore();
 }
 
 } // namespace
