@@ -84,9 +84,10 @@ WelcomeDialog::WelcomeDialog(QWidget* parent) :
 	adjustSize();
 	setFixedSize(sizeHint());
 
-	connect(this, &QDialog::finished, this, [this, parent]() {
+	connect(this, &QDialog::finished, this, [this, parent](int result) {
 		ConfigManager::inst()->setValue("ui", "welcomedone", "1");
-		if (m_showTips->isChecked()) { TipsDialog::open(parent); }
+		// Esc / close = "not now": no tips either
+		if (result == QDialog::Accepted && m_showTips->isChecked()) { TipsDialog::open(parent); }
 	});
 }
 

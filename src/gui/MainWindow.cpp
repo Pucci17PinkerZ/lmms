@@ -36,6 +36,8 @@
 #include <QSplitter>
 #include <QTimer>
 
+#include <DockWidget.h>
+
 #include "AboutDialog.h"
 #include "AutomationEditor.h"
 #include "BrowserTree.h"
@@ -751,6 +753,17 @@ void MainWindow::registerWindowShortcuts()
 	sm->add("app.commandPalette", tr("Command palette"), tr("General"), keySequence(Qt::CTRL, Qt::Key_Tab), this,
 		[this]() { CommandPalette::open(this); });
 
+	if (m_dock)
+	{
+		sm->add("window.browser", tr("Browser (left tree)"), win, keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_B), this,
+			[this]() {
+				if (auto panel = m_dock->panel(DockLayout::Browser))
+				{
+					panel->toggleView(panel->isClosed());
+				}
+			}, embed::getIconPixmap("tree_home"));
+	}
+
 	const QString lay = tr("Layout");
 	sm->add("layout.reset", tr("Arrange windows again"), lay, keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_L), this,
 		[this]() { arrangeFlLayout(); });
@@ -1156,11 +1169,11 @@ void MainWindow::help()
 
 void MainWindow::toggleWindow( QWidget *window, bool forceShow )
 {
-	// Dock panel: show + focus, or close when it is already the focused one
+	// Dock panel: shown (open + front tab) -> hide it, otherwise show + focus it.
+	// Same rule as the lit [1]..[4] buttons: lit = pressing hides.
 	if (DockLayout::dockOf(window))
 	{
-		const bool focused = window->isAncestorOf(QApplication::focusWidget()) || window->hasFocus();
-		if (forceShow || !DockLayout::isPanelShown(window) || !focused)
+		if (forceShow || !DockLayout::isPanelShown(window))
 		{
 			DockLayout::showPanel(window);
 		}

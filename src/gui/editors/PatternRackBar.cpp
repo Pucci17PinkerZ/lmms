@@ -59,6 +59,7 @@ PatternRackBar::PatternRackBar(PatternStore* ps, QWidget* parent) :
 	auto add = new QToolButton(this);
 	add->setObjectName("patternRackAdd");
 	add->setText("+");
+	add->setToolButtonStyle(Qt::ToolButtonTextOnly);
 	add->setToolTip(tr("Add an instrument (like the FL channel rack)"));
 	add->setPopupMode(QToolButton::InstantPopup);
 	m_addMenu = new QMenu(add);
@@ -68,6 +69,7 @@ PatternRackBar::PatternRackBar(PatternStore* ps, QWidget* parent) :
 	auto remove = new QToolButton(this);
 	remove->setObjectName("patternRackRemove");
 	remove->setText(QString::fromUtf8("−")); // minus sign
+	remove->setToolButtonStyle(Qt::ToolButtonTextOnly);
 	remove->setToolTip(tr("Remove a track from the pattern editor"));
 	remove->setPopupMode(QToolButton::InstantPopup);
 	m_removeMenu = new QMenu(remove);

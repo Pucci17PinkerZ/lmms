@@ -178,7 +178,18 @@ void DockLayout::showPanel(QWidget* w)
 	dock->setAsCurrentTab();
 	dock->raise();
 	w->show();
-	if (w->isEnabled()) { w->setFocus(); }
+	if (!w->isEnabled()) { return; }
+	// Editor windows do not take the focus themselves: give it to their
+	// first child that does (so "press again to hide" knows it is focused)
+	if (w->focusPolicy() != Qt::NoFocus) { w->setFocus(); return; }
+	for (QWidget* child : w->findChildren<QWidget*>())
+	{
+		if ((child->focusPolicy() & Qt::StrongFocus) == Qt::StrongFocus && child->isVisibleTo(w))
+		{
+			child->setFocus();
+			return;
+		}
+	}
 }
 
 
