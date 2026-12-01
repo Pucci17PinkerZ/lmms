@@ -66,6 +66,7 @@
 #include "InstrumentTrackWindow.h"
 #include "MicrotunerConfig.h"
 #include "PatternEditor.h"
+#include "PatternRenameDialog.h"
 #include "PianoRoll.h"
 #include "PianoView.h"
 #include "PluginBrowser.h"
@@ -769,6 +770,36 @@ void MainWindow::registerWindowShortcuts()
 					: tr("Letters are tools: P draw, B paint, D delete, T mute, C cut, E select, Z zoom, Y play."),
 				embed::getIconPixmap("typing_piano"), 3000);
 		}, embed::getIconPixmap("typing_piano"));
+	// Patterns, FL keys: F4 new (with name), F2 name + color, Alt+C clone
+	const QString pat = tr("Patterns");
+	sm->add("pattern.new", tr("New empty pattern"), pat, QKeySequence(Qt::Key_F4), this, [this]() {
+		Engine::getSong()->addPatternTrack();
+		PatternRenameDialog::openForCurrentPattern(this);
+	}, embed::getIconPixmap("add_pattern_track"));
+	sm->add("pattern.rename", tr("Rename / recolor pattern (F2 again: next color)"), pat, QKeySequence(Qt::Key_F2),
+		this, [this]() {
+			// F2 again in the rename window: next color (FL)
+			if (auto dialog = qobject_cast<PatternRenameDialog*>(QApplication::activeWindow()))
+			{
+				dialog->nextColor();
+				return;
+			}
+			// In the mixer, F2 keeps renaming the selected channel
+			for (QWidget* w = QApplication::focusWidget(); w; w = w->parentWidget())
+			{
+				if (qobject_cast<MixerView*>(w))
+				{
+					QKeyEvent press(QEvent::KeyPress, Qt::Key_F2, Qt::NoModifier);
+					QApplication::sendEvent(w, &press);
+					return;
+				}
+			}
+			PatternRenameDialog::openForCurrentPattern(this);
+		}, embed::getIconPixmap("edit_rename"));
+	sm->add("pattern.clone", tr("Clone pattern"), pat, keySequence(Qt::ALT, Qt::Key_C), this,
+		[]() { getGUI()->patternEditor()->m_editor->cloneClip(); },
+		embed::getIconPixmap("clone_pattern_track_clip"));
+
 	sm->add("view.fullscreen", tr("Full screen"), tr("View"), QKeySequence(Qt::Key_F11), this,
 		[this]() { toggleFullscreen(); }, embed::getIconPixmap("fullscreen"));
 	sm->add("app.commandPalette", tr("Command palette"), tr("General"), keySequence(Qt::CTRL, Qt::Key_Tab), this,

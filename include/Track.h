@@ -188,6 +188,11 @@ public:
 	}
 
 	auto color() const -> const std::optional<QColor>& { return m_color; }
+
+	//! FL channel group (e.g. "Drums"); empty = no group. Saved as an
+	//! optional "flgroup" attribute (old projects and LMMS ignore it).
+	const QString& channelGroup() const { return m_channelGroup; }
+	void setChannelGroup(const QString& group);
 	void setColor(const std::optional<QColor>& color);
 
 	bool isMutedBeforeSolo() const
@@ -228,6 +233,7 @@ private:
 
 	QMutex m_processingLock;
 	
+	QString m_channelGroup;
 	std::optional<QColor> m_color;
 
 	friend class gui::TrackView;
@@ -238,6 +244,7 @@ signals:
 	void nameChanged();
 	void clipAdded( lmms::Clip * );
 	void colorChanged();
+	void channelGroupChanged();
 } ;
 
 

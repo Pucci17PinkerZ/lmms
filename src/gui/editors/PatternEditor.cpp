@@ -32,6 +32,7 @@
 #include "DataFile.h"
 #include "embed.h"
 #include "MainWindow.h"
+#include "ChannelGroups.h"
 #include "PatternColorButton.h"
 #include "PatternRackBar.h"
 #include "PatternStore.h"
@@ -292,6 +293,19 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	centralLayout->addWidget(m_editor, 1);
 	centralLayout->addWidget(new PatternRackBar(ps, central));
 	setCentralWidget(central);
+	ChannelGroups::inst()->setEditor(m_editor);
+
+	// FL: PgUp / PgDn show the previous / next channel group
+	auto nextGroup = new QAction(this);
+	nextGroup->setShortcut(Qt::Key_PageDown);
+	nextGroup->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+	connect(nextGroup, &QAction::triggered, ChannelGroups::inst(), &ChannelGroups::next);
+	addAction(nextGroup);
+	auto prevGroup = new QAction(this);
+	prevGroup->setShortcut(Qt::Key_PageUp);
+	prevGroup->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+	connect(prevGroup, &QAction::triggered, ChannelGroups::inst(), &ChannelGroups::previous);
+	addAction(prevGroup);
 
 	setAcceptDrops(true);
 	m_toolBar->setAcceptDrops(true);

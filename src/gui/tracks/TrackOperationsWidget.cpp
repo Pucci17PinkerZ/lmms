@@ -48,6 +48,7 @@
 #include "Track.h"
 #include "TrackContainerView.h"
 #include "TrackGrip.h"
+#include "TrackSelection.h"
 #include "TrackView.h"
 
 namespace lmms::gui
@@ -117,6 +118,7 @@ TrackOperationsWidget::TrackOperationsWidget( TrackView * parent ) :
 			this, SLOT(update()));
 
 	connect(m_trackView->getTrack(), SIGNAL(colorChanged()), this, SLOT(update()));
+	connect(TrackSelection::inst(), &TrackSelection::changed, this, QOverload<>::of(&QWidget::update));
 }
 
 
@@ -132,6 +134,12 @@ void TrackOperationsWidget::paintEvent(QPaintEvent*)
 	QPainter p( this );
 
 	p.fillRect(rect(), palette().brush(QPalette::Window));
+
+	// Selected in the pattern editor (FL channel LED): accent bar on the left
+	if (TrackSelection::inst()->isSelected(m_trackView->getTrack()))
+	{
+		p.fillRect(QRect(0, 0, 3, height()), palette().color(QPalette::WindowText));
+	}
 }
 
 

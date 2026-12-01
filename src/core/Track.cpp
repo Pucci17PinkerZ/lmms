@@ -207,6 +207,11 @@ void Track::saveTrack(QDomDocument& doc, QDomElement& element, bool presetMode)
 	{
 		element.setAttribute("color", m_color->name());
 	}
+
+	if (!m_channelGroup.isEmpty())
+	{
+		element.setAttribute("flgroup", m_channelGroup);
+	}
 	
 	QDomElement tsDe = doc.createElement( nodeName() );
 	// let actual track (InstrumentTrack, PatternTrack, SampleTrack etc.) save its settings
@@ -259,6 +264,8 @@ void Track::loadTrack(const QDomElement& element, bool presetMode)
 	{
 		setColor(QColor{element.attribute("color")});
 	}
+
+	setChannelGroup(element.attribute("flgroup"));
 
 	if (presetMode)
 	{
@@ -640,6 +647,16 @@ void Track::toggleSolo()
 		}
 	}
 }
+
+void Track::setChannelGroup(const QString& group)
+{
+	if (group == m_channelGroup) { return; }
+	m_channelGroup = group;
+	emit channelGroupChanged();
+}
+
+
+
 
 void Track::setColor(const std::optional<QColor>& color)
 {

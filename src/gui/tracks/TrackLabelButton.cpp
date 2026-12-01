@@ -25,6 +25,8 @@
 
 
 #include "TrackLabelButton.h"
+#include "PatternEditor.h"
+#include "TrackSelection.h"
 
 #include <QMouseEvent>
 
@@ -158,6 +160,19 @@ void TrackLabelButton::dropEvent( QDropEvent * _de )
 
 void TrackLabelButton::mousePressEvent( QMouseEvent * _me )
 {
+	// Pattern editor, FL channel LEDs: Ctrl+click selects, Shift+click a range
+	auto editor = dynamic_cast<PatternEditor*>(m_trackView->trackContainerView());
+	if (editor && _me->button() == Qt::LeftButton
+		&& (_me->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
+	{
+		if (_me->modifiers() & Qt::ShiftModifier) { TrackSelection::inst()->selectRange(m_trackView->getTrack(), editor); }
+		else { TrackSelection::inst()->toggle(m_trackView->getTrack()); }
+		m_selectClick = true;
+		_me->accept();
+		return;
+	}
+	m_selectClick = false;
+
 	if( _me->button() == Qt::RightButton )
 	{
 		rename();
@@ -182,6 +197,13 @@ void TrackLabelButton::mouseDoubleClickEvent( QMouseEvent * _me )
 
 void TrackLabelButton::mouseReleaseEvent( QMouseEvent *_me )
 {
+	if (m_selectClick)
+	{
+		// The press only changed the selection: do not open the instrument
+		m_selectClick = false;
+		_me->accept();
+		return;
+	}
 	const auto globalPos = globalPosition(_me);
 	if (m_buttonRect.contains(globalPos, true) && m_renameLineEdit->isHidden())
 	{

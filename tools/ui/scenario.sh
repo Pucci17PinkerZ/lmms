@@ -56,6 +56,27 @@ scn_tools_pianoroll() { # Lot 1: paint notes in the piano roll
 	shot pianoroll_painted
 }
 
-ALL="gestures tools_playlist tools_pianoroll"
+scn_channel_rack() {    # Lot 2: select tracks, group them, filter, F2 rename pattern
+	start "$DEMO"
+	xdotool keydown ctrl; click 985 180; click 985 244; xdotool keyup ctrl; shot rack_selected
+	click 1052 584; shot rack_selection_menu
+	xdotool key Escape; sleep 0.3
+	key F2; sleep 0.8
+	DLG=$(xdotool search --name "Pattern name and color" | tail -1); xdotool windowfocus "$DLG"; sleep 0.3
+	xdotool key ctrl+a; xdotool type --delay 40 "Drums A"; xdotool key F2 F2; sleep 0.5; shot rack_rename_dialog
+	xdotool key Return; sleep 0.6; shot rack_renamed
+}
+
+scn_channel_groups() {  # Lot 2: group Kick + Hat as "Drums", filter with PgDn
+	start "$DEMO"
+	xdotool keydown ctrl; click 985 180; click 985 244; xdotool keyup ctrl
+	click 1052 584; for i in 1 2 3 4 5 6 7 8 9; do xdotool key Down; done; xdotool key Return; sleep 0.8
+	DLG=$(xdotool search --name "Group selected tracks" | tail -1); xdotool windowfocus "$DLG"; sleep 0.3
+	xdotool key ctrl+a; xdotool type --delay 40 "Drums"; xdotool key Return; sleep 0.6; shot groups_set
+	click 1200 450; xdotool key Next; sleep 0.6; shot groups_filtered
+	xdotool key Next; sleep 0.6; shot groups_all_again
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

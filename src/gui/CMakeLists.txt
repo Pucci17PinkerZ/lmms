@@ -70,9 +70,11 @@ SET(LMMS_SRCS
 
 	gui/editors/AutomationEditor.cpp
 	gui/editors/Editor.cpp
+	gui/editors/ChannelGroups.cpp
 	gui/editors/PatternColorButton.cpp
 	gui/editors/PatternEditor.cpp
 	gui/editors/PatternRackBar.cpp
+	gui/editors/PatternRenameDialog.cpp
 	gui/editors/PianoRoll.cpp
 	gui/editors/PositionLine.cpp
 	gui/editors/Rubberband.cpp
@@ -115,6 +117,7 @@ SET(LMMS_SRCS
 	gui/tracks/TrackContentWidget.cpp
 	gui/tracks/TrackLabelButton.cpp
 	gui/tracks/TrackOperationsWidget.cpp
+	gui/tracks/TrackSelection.cpp
 	gui/tracks/TrackRenameLineEdit.cpp
 	gui/tracks/TrackGrip.cpp
 	gui/tracks/TrackView.cpp

@@ -65,6 +65,7 @@ private:
 
 private:
 	TrackView * m_trackView;
+	bool m_selectClick = false; //!< the press was a selection click (no instrument window)
 	std::string m_iconName;
 	TrackRenameLineEdit * m_renameLineEdit;
 	QRect m_buttonRect;
