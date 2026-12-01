@@ -43,6 +43,7 @@
 #include "ConfigManager.h"
 #include "CPULoadWidget.h"
 #include "DeprecationHelper.h"
+#include "EditToolStrip.h"
 #include "embed.h"
 #include "GuiApplication.h"
 #include "LcdSpinBox.h"
@@ -1034,6 +1035,21 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 
 	connect(song, SIGNAL(projectLoaded()), this, SLOT(adjustUiAfterProjectLoad()));
 	connect(this, SIGNAL(resized()), m_editor, SLOT(updatePositionLine()));
+
+	// FL-like tools panel on the left side (same modes as the toolbar)
+	auto tools = new EditToolStrip(this, [this]() { return static_cast<int>(m_editor->editMode()); });
+	tools->addTool(static_cast<int>(SongEditor::EditMode::Draw), "tool_draw", tr("Draw"), {},
+		[this]() { m_drawModeAction->trigger(); });
+	tools->addTool(static_cast<int>(SongEditor::EditMode::Select), "tool_select", tr("Select"), {},
+		[this]() { m_selectModeAction->trigger(); });
+	tools->addTool(static_cast<int>(SongEditor::EditMode::Knife), "tool_slice", tr("Cut clips (scissors)"), {},
+		[this]() { m_knifeModeAction->trigger(); });
+	tools->addSeparator();
+	tools->addCommand("tool_zoom", tr("Zoom in"), tr("Ctrl+wheel"), [this]() {
+		m_editor->m_zoomingModel->setValue(m_editor->m_zoomingModel->value() + 1);
+	});
+	tools->addCommand("tool_play", tr("Play / pause"), "Space", [this]() { play(); });
+	addToolBar(Qt::LeftToolBarArea, tools);
 }
 
 QSize SongEditorWindow::sizeHint() const

@@ -23,6 +23,7 @@
  */
 
 #include "Knob.h"
+#include "ControlStyle.h"
 
 #include <QInputDialog>
 #include <QPainter>
@@ -395,6 +396,33 @@ void Knob::drawKnob( QPainter * _p )
 	QPainter p( &m_cache );
 
 	QPoint mid;
+
+	// Look picked by the user in Settings (not "Theme"): same geometry, new drawing
+	if (const auto look = ControlStyle::knobLook(); look != ControlStyle::KnobLook::Theme)
+	{
+		QPointF center;
+		float r = 0;
+		if (m_knobNum == KnobType::Styled)
+		{
+			center = centerPoint();
+			r = outerRadius();
+		}
+		else
+		{
+			r = m_knobPixmap->width() / 2.0f - 1;
+			center = QPointF(width() / 2.0, m_knobPixmap->height() / 2.0);
+		}
+		const int start16 = static_cast<int>((90.0 + m_totalAngle / 2.0) * 16);
+		const int span16 = static_cast<int>((-m_angle - m_totalAngle / 2.0) * 16);
+		const QColor accent = m_valueArcColor.isValid() ? m_valueArcColor : palette().color(QPalette::WindowText);
+		const QColor face = m_faceColor.isValid() ? m_faceColor : palette().color(QPalette::Window).darker(140);
+		const QColor ring = m_ringColor.isValid() ? m_ringColor : palette().color(QPalette::Mid);
+		ControlStyle::drawKnob(p, look, center, r, start16, span16, static_cast<int>(-m_totalAngle * 16),
+			calculateLine(center, r, 0), enabled ? accent : accent.darker(160), face, ring);
+		p.end();
+		_p->drawImage(0, 0, m_cache);
+		return;
+	}
 
 	if( m_knobNum == KnobType::Styled )
 	{

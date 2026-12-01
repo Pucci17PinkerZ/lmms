@@ -35,6 +35,7 @@
 #include "ConfigManager.h"
 #include "ControllerRackView.h"
 #include "MixerView.h"
+#include "ThemeBuilder.h"
 #include "MainWindow.h"
 #include "MicrotunerConfig.h"
 #include "PatternEditor.h"
@@ -113,6 +114,9 @@ GuiApplication::GuiApplication()
 	QDir::addSearchPath("artwork", ConfigManager::inst()->themeDir());
 	QDir::addSearchPath("artwork", ConfigManager::inst()->defaultThemeDir());
 	QDir::addSearchPath("artwork", ":/artwork");
+
+	// Palette picked in Settings > Theme (generated files go first)
+	ThemeBuilder::applySavedPalette();
 
 	auto lmmsstyle = new LmmsStyle();
 	QApplication::setStyle(lmmsstyle);

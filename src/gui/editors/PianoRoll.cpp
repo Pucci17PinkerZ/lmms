@@ -55,6 +55,7 @@
 #include "DataFile.h"
 #include "DeprecationHelper.h"
 #include "DetuningHelper.h"
+#include "EditToolStrip.h"
 #include "embed.h"
 #include "GuiApplication.h"
 #include "FontHelper.h"
@@ -3615,6 +3616,24 @@ void PianoRoll::paintEvent(QPaintEvent * pe )
 			}
 		}
 
+		// FL-like rows: black key rows darker, a line under each C (octaves)
+		if (m_blackKeyRowShade.alpha() > 0 || m_octaveLineColor.alpha() > 0)
+		{
+			const int rowsTop = qBound(0, m_startKey + m_pianoKeysVisible - 1, NumKeys - 1);
+			for (int key = rowsTop; key >= std::max(0, rowsTop - m_pianoKeysVisible - 1); --key)
+			{
+				const int y = (rowsTop - key) * m_keyLineHeight + keyAreaTop() - 1;
+				if (prKeyOrder[key % KeysPerOctave] == KeyType::Black && m_blackKeyRowShade.alpha() > 0)
+				{
+					p.fillRect(m_whiteKeyWidth, y + 1, width() - m_whiteKeyWidth, m_keyLineHeight, m_blackKeyRowShade);
+				}
+				if (key % KeysPerOctave == 0 && m_octaveLineColor.alpha() > 0)
+				{
+					p.fillRect(m_whiteKeyWidth, y + m_keyLineHeight - 1, width() - m_whiteKeyWidth, 2, m_octaveLineColor);
+				}
+			}
+		}
+
 		// draw vertical beat lines
 		int ticksPerBeat = DefaultTicksPerBar /
 			Engine::getSong()->getTimeSigModel().getDenominator();
@@ -5476,6 +5495,28 @@ PianoRollWindow::PianoRollWindow() :
 	// Connections
 	connect( m_editor, SIGNAL(currentMidiClipChanged()), this, SIGNAL(currentMidiClipChanged()));
 	connect( m_editor, SIGNAL(currentMidiClipChanged()), this, SLOT(updateAfterMidiClipChange()));
+
+	// FL-like tools panel on the left side (same modes as the toolbar)
+	auto tools = new EditToolStrip(this, [this]() { return m_editor->editModeIndex(); });
+	auto setMode = [this](PianoRoll::EditMode mode) { m_editor->setEditMode(static_cast<int>(mode)); };
+	tools->addTool(static_cast<int>(PianoRoll::EditMode::Draw), "tool_draw", tr("Draw"), "Shift+D",
+		[setMode]() { setMode(PianoRoll::EditMode::Draw); });
+	tools->addTool(static_cast<int>(PianoRoll::EditMode::Erase), "tool_delete", tr("Delete"), "Shift+E",
+		[setMode]() { setMode(PianoRoll::EditMode::Erase); });
+	tools->addTool(static_cast<int>(PianoRoll::EditMode::Select), "tool_select", tr("Select"), "Shift+S",
+		[setMode]() { setMode(PianoRoll::EditMode::Select); });
+	tools->addTool(static_cast<int>(PianoRoll::EditMode::Knife), "tool_slice", tr("Cut notes (scissors)"), "Shift+K",
+		[this]() { m_editor->setKnifeAction(); });
+	tools->addTool(static_cast<int>(PianoRoll::EditMode::Detuning), "tool_bend", tr("Pitch bend"), "Shift+T",
+		[setMode]() { setMode(PianoRoll::EditMode::Detuning); });
+	tools->addTool(static_cast<int>(PianoRoll::EditMode::Strum), "tool_strum", tr("Strum"), "Shift+J",
+		[this]() { m_editor->setStrumAction(); });
+	tools->addSeparator();
+	tools->addCommand("tool_zoom", tr("Zoom in"), tr("Ctrl+wheel"), [this]() {
+		m_editor->m_zoomingModel.setValue(m_editor->m_zoomingModel.value() + 1);
+	});
+	tools->addCommand("tool_play", tr("Play / pause"), "Space", [this]() { play(); });
+	addToolBar(Qt::LeftToolBarArea, tools);
 }
 
 

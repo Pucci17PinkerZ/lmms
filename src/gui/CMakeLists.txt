@@ -8,6 +8,7 @@ SET(LMMS_SRCS
 	gui/ControllerDialog.cpp
 	gui/ControllerRackView.cpp
 	gui/ControllerView.cpp
+	gui/ControlStyle.cpp
 	gui/Controls.cpp
 	gui/EffectControlDialog.cpp
 	gui/EffectRackView.cpp
@@ -27,11 +28,15 @@ SET(LMMS_SRCS
 	gui/BrowserTree.cpp
 	gui/CommandPalette.cpp
 	gui/DockLayout.cpp
+	gui/EditToolStrip.cpp
 	gui/FlLayout.cpp
 	gui/MainWindow.cpp
 	gui/PanelSwitcher.cpp
 	gui/ShortcutManager.cpp
+	gui/ThemeBuilder.cpp
 	gui/TipsDialog.cpp
+	gui/UiScale.cpp
+	gui/WelcomeDialog.cpp
 	gui/settings/ControlsPage.cpp
 	gui/settings/LayoutPage.cpp
 	gui/settings/ShortcutsPage.cpp

@@ -87,6 +87,9 @@ class PianoRoll : public QWidget
 	Q_PROPERTY(bool ghostNoteBorders MEMBER m_ghostNoteBorders)
 	Q_PROPERTY(QColor backgroundShade MEMBER m_backgroundShade)
 	Q_PROPERTY(QColor outOfBoundsShade MEMBER m_outOfBoundsShade)
+	//! FL-like grid: rows of black keys darker, line under each C (transparent = off)
+	Q_PROPERTY(QColor blackKeyRowShade MEMBER m_blackKeyRowShade)
+	Q_PROPERTY(QColor octaveLineColor MEMBER m_octaveLineColor)
 
 	/* white key properties */
 	Q_PROPERTY(int whiteKeyWidth MEMBER m_whiteKeyWidth)
@@ -215,6 +218,7 @@ protected slots:
 	void verScrolled( int new_pos );
 
 	void setEditMode(int mode);
+	int editModeIndex() const { return static_cast<int>(m_editMode); }
 
 	void copySelectedNotes();
 	void cutSelectedNotes();
@@ -539,6 +543,8 @@ private:
 	bool m_noteBorders;
 	bool m_ghostNoteBorders;
 	QColor m_backgroundShade;
+	QColor m_blackKeyRowShade = Qt::transparent;
+	QColor m_octaveLineColor = Qt::transparent;
 	QColor m_outOfBoundsShade;
 	/* white key properties */
 	int m_whiteKeyWidth;

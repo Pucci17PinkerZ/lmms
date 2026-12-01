@@ -84,6 +84,7 @@ public slots:
 	void updateRubberband();
 
 	void setEditMode( lmms::gui::SongEditor::EditMode mode );
+	EditMode editMode() const { return m_mode; }
 	void setEditModeDraw();
 	void setEditModeKnife();
 	void setEditModeSelect();

@@ -34,6 +34,7 @@
 #include <QVBoxLayout>
 
 #include "ConfigManager.h"
+#include "ControlStyle.h"
 #include "ShortcutManager.h"
 
 namespace lmms::gui
@@ -71,7 +72,7 @@ protected:
 		p.setRenderHint(QPainter::Antialiasing);
 		const QPalette pal = palette();
 		const QColor bg = pal.color(QPalette::Base);
-		const QColor accent = pal.color(QPalette::Highlight);
+		const QColor accent = ControlStyle::themeColors().accent; // theme accent (FL green)
 		const QColor text = pal.color(QPalette::Text);
 		const QColor dim = pal.color(QPalette::Disabled, QPalette::Text);
 

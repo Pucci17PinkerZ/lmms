@@ -150,6 +150,9 @@ public:
 	KnobType knobNum() const;
 	void setknobNum( KnobType k );
 
+	//! Redraw from scratch (e.g. the knob look changed in Settings)
+	void resetCache() { m_cache = QImage(); update(); }
+
 	QPointF centerPoint() const;
 	float centerPointX() const;
 	void setCenterPointX( float c );

@@ -56,6 +56,7 @@
 #include <csignal>  // To register the signal handler
 
 #include "MainApplication.h"
+#include "UiScale.h"
 #include "ConfigManager.h"
 #include "DataFile.h"
 #include "NotePlayHandle.h"
@@ -364,6 +365,9 @@ int main( int argc, char * * argv )
 	// High-DPI scaling is always enabled in Qt >= 6.0
 	QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
 #endif
+
+	// Interface size chosen in Settings (needs to be set before the app exists)
+	if (!coreOnly) { gui::UiScale::applyEnvironment(argc, argv); }
 
 	QCoreApplication * app = coreOnly ?
 			new QCoreApplication( argc, argv ) :

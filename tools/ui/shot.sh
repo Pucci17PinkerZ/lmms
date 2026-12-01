@@ -18,11 +18,12 @@ cat > "$WORK/lmmsrc.xml" <<XML
   <app configured="1"/>
   <paths workingdir="$WORK/work/" theme="$THEME/" backgroundtheme=""/>
   <audioengine audiodev="Dummy (no sound output)" mididev="Dummy MIDI"/>
+  <ui welcomedone="1"/>
 </lmms>
 XML
 (./build/lmms -c "$WORK/lmmsrc.xml" $PROJECT > "$WORK/lmms.log" 2>&1 &)
 sleep 8
-id=$(xdotool search --name "LMMS" | tail -1)
+id=$(xdotool search --name " - LMMS " | tail -1)
 xdotool windowsize "$id" 1600 1000; sleep 1
 xdotool mousemove 1300 50 click 1; sleep 0.5
 xdotool key ctrl+shift+l; sleep 2       # FL layout

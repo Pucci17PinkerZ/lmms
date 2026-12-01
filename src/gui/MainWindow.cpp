@@ -53,6 +53,7 @@
 #include "FlLayout.h"
 #include "FlSettingsDialog.h"
 #include "TipsDialog.h"
+#include "WelcomeDialog.h"
 #include "HintBar.h"
 #include "Metronome.h"
 #include "MixerView.h"
@@ -575,6 +576,8 @@ void MainWindow::finalize()
 		{
 			m_dock->applyPreset(ConfigManager::inst()->value("ui", "dockpreset", "hjkl"));
 		}
+		// First start: choose a layout (then tips); later: tips if wanted
+		QTimer::singleShot(800, this, [this]() { WelcomeDialog::showIfFirstStart(this); });
 	}
 	else
 	{

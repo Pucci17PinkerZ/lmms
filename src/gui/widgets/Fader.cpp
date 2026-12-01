@@ -45,6 +45,7 @@
  */
 
 #include "Fader.h"
+#include "ControlStyle.h"
 
 #include <QInputDialog>
 #include <QMouseEvent>
@@ -557,8 +558,18 @@ void Fader::paintEvent(QPaintEvent* ev)
 		paintFaderTicks(painter);
 	}
 
-	// Draw the knob
-	painter.drawPixmap((width() - m_knobSize.width()) / 2, calculateKnobPosYFromModel() - m_knobSize.height(), m_knob);
+	// Draw the knob (the theme pixmap, or the look picked in Settings)
+	const QRect cap((width() - m_knobSize.width()) / 2, calculateKnobPosYFromModel() - m_knobSize.height(),
+		m_knobSize.width(), m_knobSize.height());
+	if (const auto look = ControlStyle::faderLook(); look != ControlStyle::FaderLook::Theme)
+	{
+		const auto colors = ControlStyle::themeColors();
+		ControlStyle::drawFaderCap(painter, look, cap, colors.accent, colors.face);
+	}
+	else
+	{
+		painter.drawPixmap(cap.topLeft(), m_knob);
+	}
 }
 
 void Fader::paintLevels(QPaintEvent* ev, QPainter& painter, bool linear)

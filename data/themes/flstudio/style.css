@@ -226,6 +226,9 @@ lmms--gui--PianoRoll {
 	qproperty-lineColor: rgba(35, 39, 42, 120);
 	qproperty-beatLineColor: rgba(35, 39, 42, 220);
 	qproperty-barLineColor: #1b1e1f;
+	/* FL-like rows: black key rows darker, line under each C */
+	qproperty-blackKeyRowShade: rgba(27, 30, 31, 110);
+	qproperty-octaveLineColor: rgba(27, 30, 31, 255);
 
 	/* Text on the white piano keys */
 	qproperty-textColor: #000;
@@ -1558,4 +1561,35 @@ QMenuBar::item:selected {
 
 #patternColorButton::menu-indicator {
 	image: none;
+}
+
+/* Tools panel (left of the piano roll and playlist) */
+#editToolStrip {
+	background: #2c3032;
+	border-right: 1px solid #1b1e1f;
+	spacing: 2px;
+	padding: 2px;
+}
+
+#editToolStrip QToolButton {
+	min-width: 26px;
+	min-height: 26px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+}
+
+#editToolStrip QToolButton:hover {
+	background: #45494b;
+}
+
+#editToolStrip QToolButton:checked {
+	border: 1px solid #57a64a;
+	background: #2d6b45;
+}
+
+#welcomeTitle {
+	font-size: 16px;
+	font-weight: 600;
+	color: #dadada;
 }

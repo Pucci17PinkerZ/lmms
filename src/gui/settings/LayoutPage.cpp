@@ -68,7 +68,9 @@ public:
 			b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 			b->setIconSize(QSize(220, 130));
 			b->setIcon(QIcon(DockLayout::presetThumbnail(id, QSize(220, 130))));
-			b->setText(DockLayout::presetName(id) + "\n" + DockLayout::presetDescription(id));
+			b->setText(DockLayout::presetName(id));
+			b->setToolTip(DockLayout::presetDescription(id));
+			b->setFixedSize(244, 166);
 			b->setEnabled(dock != nullptr);
 			b->setChecked(dock && dock->currentPreset() == id);
 			group->addButton(b);

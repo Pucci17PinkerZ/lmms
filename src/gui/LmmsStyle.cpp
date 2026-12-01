@@ -35,6 +35,7 @@
 
 #include "embed.h"
 #include "LmmsStyle.h"
+#include "UiScale.h"
 #include "TextFloat.h"
 
 
@@ -138,7 +139,7 @@ LmmsStyle::LmmsStyle() :
 {
 	QFile file( "resources:style.css" );
 	file.open( QIODevice::ReadOnly );
-	qApp->setStyleSheet( file.readAll() );
+	UiScale::setBaseStyleSheet(QString::fromUtf8(file.readAll()));
 
 	m_styleReloader.addPath(QFileInfo{file}.absoluteFilePath());
 	connect(&m_styleReloader, &QFileSystemWatcher::fileChanged, this,
@@ -147,7 +148,7 @@ LmmsStyle::LmmsStyle() :
 			if (auto file = QFile{path}; file.exists())
 			{
 				file.open(QIODevice::ReadOnly);
-				qApp->setStyleSheet(file.readAll());
+				UiScale::setBaseStyleSheet(QString::fromUtf8(file.readAll()));
 				TextFloat::displayMessage(
 					tr("Theme updated"),
 					tr("LMMS theme file %1 has been reloaded.").arg(file.fileName()),

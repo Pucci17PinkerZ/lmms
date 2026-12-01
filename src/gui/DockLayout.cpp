@@ -260,7 +260,7 @@ QPixmap DockLayout::presetThumbnail(const QString& id, const QSize& size)
 	QPainter p(&pix);
 	p.setRenderHint(QPainter::Antialiasing);
 	QFont f = p.font();
-	f.setPixelSize(std::max(9, size.height() / 9));
+	f.setPixelSize(std::max(8, size.height() / 13));
 	p.setFont(f);
 	const double W = size.width() - 4;
 	const double H = size.height() - 4;
@@ -272,7 +272,20 @@ QPixmap DockLayout::presetThumbnail(const QString& id, const QSize& size)
 		p.setBrush(fill);
 		p.drawRoundedRect(r, 2, 2);
 		p.setPen(b.accent ? pal.color(QPalette::HighlightedText) : pal.color(QPalette::ButtonText));
-		p.drawText(r, Qt::AlignCenter | Qt::TextWordWrap, tr(b.name));
+		const QString name = tr(b.name);
+		if (p.fontMetrics().horizontalAdvance(name) > r.width() - 4 && r.height() > r.width())
+		{
+			// Narrow column: write the name vertically
+			p.save();
+			p.translate(r.center());
+			p.rotate(-90);
+			p.drawText(QRectF(-r.height() / 2, -r.width() / 2, r.height(), r.width()), Qt::AlignCenter, name);
+			p.restore();
+		}
+		else
+		{
+			p.drawText(r, Qt::AlignCenter | Qt::TextWordWrap, name);
+		}
 	}
 	return pix;
 }
