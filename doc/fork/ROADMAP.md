@@ -117,10 +117,10 @@ Chaque étape cite sa règle de `doc/fork/FL-REFERENCE.md`.
 
 ## Écarts fl-v1.0.0 (à savoir)
 
-- Gomme / Muet de la Playlist : un clic par clip (pas encore « glisser sur plusieurs clips »).
 - Piano Roll : pas d'outil Muet (les notes LMMS n'ont pas d'état muet).
 - Groupes de canaux : seulement dans le Pattern Editor (comme le Channel Rack de FL).
-- Rendu audio : la démo boom bap ne sort pas toujours identique à l'octet près (quelques
-  trames, à des endroits différents d'un rendu à l'autre). Comparaison avec fl-v0.5.0 : voir CHANGELOG.
-- Pas encore : favoris étoile et recherche globale du navigateur, tailles du mixer, barre
-  d'outils éditable, menu de fenêtre unifié (R3), lien piste de playlist ↔ instrument.
+- Rendu audio : la démo ne sort pas toujours identique à l'octet près (2 rendus sur 6),
+  exactement comme fl-v0.5.0 (vérifié en le recompilant) : variation du moteur LMMS, pas de cette version.
+- Pas encore : barre d'outils éditable, éditeur de valeurs par pas, tailles du mixer,
+  historique / F3 dans le navigateur, niveau d'animations, menu de fenêtre unifié (R3).
+  Liste complète et chiffrée : `doc/fork/RAPPORT-fl-v1.0.0.md` §2 et §5.

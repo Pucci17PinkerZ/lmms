@@ -40,10 +40,19 @@ Scénarios rejouables : `tools/ui/scenario.sh` (un par fonction, avec captures).
 - Thème : **teinte, saturation, luminosité, contraste** par-dessus la palette, comparaison **A / B**.
 - Mode **haute visibilité** : contours épais au survol et au focus.
 
+**Audit final contre le manuel FL** (ajouts après relecture de FL-REFERENCE)
+- Gomme / Muet : **glisser sur plusieurs clips** ; menu d'outils sous la souris (**clic milieu + clic droit**).
+- Touches FL d'origine : `Alt+F8` navigateur, `Ctrl+Shift+H` re-ranger (`Ctrl+Shift+L` gardé),
+  `F12` ferme toutes les fenêtres, `Alt+F12` les fenêtres de plugins, `Ctrl+F` recherche dans le navigateur.
+- Glisser un fichier sur un bouton `[1]`–`[4]` amène ce panneau devant.
+- Mixer : `Ctrl+clic` sur Muet = solo.
+- Rapport complet et tableau de conformité : `doc/fork/RAPPORT-fl-v1.0.0.md`.
+
 **Astuces** : 21 cartes (nouvelles : lettres, outils, patterns, sélection, groupes, gestes, F8/F12, disposition, couleurs).
 
-**Vérifié** : build, 8 tests unitaires, thème à jour + lint 0 FAIL, scénarios écran de chaque lot.
-Rendu audio : voir « Écarts » dans le ROADMAP (variation déjà présente avant cette version).
+**Vérifié** : build, 8 tests unitaires, thème à jour + lint 0 FAIL, 24 captures de scénarios,
+mode classique, persistance. Rendu audio : 2 rendus sur 6 diffèrent de quelques trames, comme
+fl-v0.5.0 recompilé pour comparer (variation du moteur LMMS, pas de cette version).
 
 ## fl-v0.5.0 — 2026-12-01
 
@@ -70,7 +79,7 @@ Guide des touches : `doc/fork/GUIDE-HJKL.md`.
 
 **Barre de gauche** : les navigateurs de LMMS réunis en **un arbre** (Instruments, Favoris,
 Projets, Samples, Presets, Home, Racine), une ligne repliable par catégorie, icônes.
-`Ctrl+Shift+B` l'affiche ou la cache.
+`Ctrl+Shift+B` l'affiche ou la cache (fl-v1.0.0 : `Alt+F8`, comme FL).
 
 **Icônes** : jeu SVG cohérent (grille 16 px, trait 1,5 px, couleurs de la palette) pour
 l'arbre, les panneaux et les outils (`*_*.svg.in` dans le thème).

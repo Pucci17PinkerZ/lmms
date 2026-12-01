@@ -29,10 +29,11 @@ Ce qui change à l'écran, et les touches. Tout se modifie dans **Settings > Key
 | `Alt+1` `Alt+2` `Alt+3` `Alt+4` | Pattern Editor, Piano Roll, Mixer, Song Editor (visible : cache ; caché : montre) |
 | `F5` `F6` `F7` `F9` | Playlist, Pattern Editor, Piano Roll, Mixer (touches FL) |
 | `Ctrl+1` ... `Ctrl+7` | Fenêtres LMMS (comme avant) |
-| `Ctrl+Shift+B` | Navigateur (arbre de gauche) |
+| `Alt+F8` | Navigateur (arbre de gauche) |
+| `Ctrl+F` | Chercher dans le navigateur |
 | `Ctrl+Alt+L` | Disposition suivante (HJKL, FL classique, Compose, Mix) |
 | `Ctrl+Alt+flèches` | Envoyer le panneau actif à gauche / droite / haut / bas de la Playlist |
-| `Ctrl+Shift+L` | Remettre la disposition en ordre |
+| `Ctrl+Shift+H` | Remettre la disposition en ordre (ancienne touche `Ctrl+Shift+L` gardée) |
 | `Ctrl+,` | Settings |
 | `F1` | Astuces |
 | `F11` | Plein écran |
@@ -41,7 +42,8 @@ Ce qui change à l'écran, et les touches. Tout se modifie dans **Settings > Key
 | `F2` | Renommer le pattern ; `F2` encore = couleur suivante (dans le Mixer : renommer le canal) |
 | `Alt+C` | Cloner le pattern |
 | `F8` | Ajouter un instrument (liste sous la souris) |
-| `F12` | Fermer toutes les fenêtres de plugins |
+| `F12` | Fermer toutes les fenêtres (la Playlist reste) |
+| `Alt+F12` | Fermer les fenêtres de plugins |
 
 Note GNOME : `Ctrl+Super` (cahier des charges) est pris par le bureau, d'où `Ctrl+Alt`.
 
@@ -49,6 +51,8 @@ Note GNOME : `Ctrl+Super` (cahier des charges) est pris par le bureau, d'où `Ct
 
 Dans la Playlist et le Piano Roll, comme FL : `P` dessin, `B` pinceau, `D` gomme,
 `T` muet (Playlist), `C` ciseaux, `E` sélection, `Z` zoom, `Y` lecture.
+Gomme et Muet : cliquer un clip, ou glisser sur plusieurs. Clic milieu + clic droit
+ensemble : menu des outils sous la souris. Mixer : `Ctrl+clic` sur Muet = solo.
 
 ## Gestes (potards, faders)
 

@@ -98,6 +98,10 @@ private slots:
 	void moveChannelLeft();
 	void moveChannelRight();
 
+protected:
+	//! Ctrl+click on the mute button solos the channel (FL)
+	bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
 	bool confirmRemoval(int index);
 	QString elideName(const QString& name);

@@ -217,7 +217,7 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			{"layout.moveLeft", "layout.moveRight"}, {tr("Drag")}},
 		{windows, tr("Switch the whole layout"),
 			tr("HJKL, FL classic, Compose and Mix are ready-made layouts. Ctrl+Alt+L goes to the next one, "
-			   "Settings > Layout shows them all. Ctrl+Shift+L puts the current one back in order."),
+			   "Settings > Layout shows them all. Ctrl+Shift+H puts the current one back in order."),
 			{"layout.next", "layout.reset"}, {}},
 		{windows, tr("Full screen"),
 			tr("Hide the system bars and give all the space to the music."),
@@ -235,8 +235,8 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			   "the piano roll and the playlist: P draw, B paint, D delete, T mute, C cut, E select, Z zoom, Y play."),
 			{"keyboard.typingPiano"}, {"P", "B", "D", "C"}},
 		{edit, tr("Paint, delete, mute"),
-			tr("Paint (B) repeats clips or notes while you drag. Delete (D) and Mute (T) work with one click "
-			   "on a clip. The tools panel on the left shows the active tool."),
+			tr("Paint (B) repeats clips or notes while you drag. Delete (D) and Mute (T): click a clip, or drag "
+			   "over several. Middle + right click together opens the tools under the mouse."),
 			{}, {"B", "D", "T"}},
 		{edit, tr("Patterns, the FL way"),
 			tr("F4: new empty pattern (with its name). F2: rename the pattern, press F2 again to try the next "
@@ -259,8 +259,8 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			{"edit.undo", "edit.redo"}, {}},
 		{windows, tr("Plugins: add, close"),
 			tr("F8 opens the instrument list under the mouse: pick one, it goes into the pattern editor. "
-			   "F12 closes every plugin window."),
-			{"window.pluginPicker", "window.closePlugins"}, {}},
+			   "Alt+F12 closes the plugin windows, F12 closes all windows. Ctrl+F searches in the browser."),
+			{"window.pluginPicker", "window.closeAll", "browser.search"}, {}},
 		{windows, tr("Your own layout"),
 			tr("Settings > Layout > Save the current layout: it becomes \"My layout\", next to HJKL, FL classic, "
 			   "Compose and Mix (Ctrl+Alt+L goes through them)."),

@@ -827,16 +827,37 @@ void MainWindow::registerWindowShortcuts()
 			PatternRackBar::fillInstrumentMenu(&menu, Engine::patternStore());
 			if (menu.exec(QCursor::pos())) { showEditorWindow(getGUI()->patternEditor()); }
 		}, embed::getIconPixmap("tree_instruments"));
-	// FL F12: close all plugin / instrument windows (editors stay)
-	sm->add("window.closePlugins", tr("Close all plugin windows"), win, QKeySequence(Qt::Key_F12), this,
-		[this]() {
-			QWidget* playlist = getGUI()->songEditor()->parentWidget();
-			for (QMdiSubWindow* sub : workspace()->subWindowList())
+	// FL Alt+F12: close all plugin / instrument windows (editors stay)
+	auto closePlugins = [this]() {
+		QWidget* playlist = getGUI()->songEditor()->parentWidget();
+		for (QMdiSubWindow* sub : workspace()->subWindowList())
+		{
+			if (sub == playlist || DockLayout::dockOf(sub->widget())) { continue; }
+			if (sub->isVisible() || (sub->widget() && sub->widget()->isVisible())) { sub->hide(); }
+		}
+	};
+	sm->add("window.closePlugins", tr("Close all plugin windows"), win, keySequence(Qt::ALT, Qt::Key_F12), this,
+		closePlugins);
+	// FL F12: close all windows (plugins and panels; the playlist stays in the middle)
+	sm->add("window.closeAll", tr("Close all windows"), win, QKeySequence(Qt::Key_F12), this,
+		[this, closePlugins]() {
+			closePlugins();
+			for (QWidget* w : {static_cast<QWidget*>(getGUI()->patternEditor()), static_cast<QWidget*>(getGUI()->pianoRoll()),
+				static_cast<QWidget*>(getGUI()->automationEditor()), static_cast<QWidget*>(getGUI()->mixerView())})
 			{
-				if (sub == playlist || DockLayout::dockOf(sub->widget())) { continue; }
-				if (sub->isVisible() || (sub->widget() && sub->widget()->isVisible())) { sub->hide(); }
+				if (DockLayout::dockOf(w)) { DockLayout::hidePanel(w); }
+				else if (w->parentWidget()) { w->parentWidget()->hide(); }
 			}
 		});
+	// FL Ctrl+F: search in the browser
+	if (m_dock)
+	{
+		sm->add("browser.search", tr("Search in the browser"), win, keySequence(Qt::CTRL, Qt::Key_F), this,
+			[this]() {
+				if (auto panel = m_dock->panel(DockLayout::Browser)) { panel->toggleView(true); }
+				if (auto tree = findChild<BrowserTree*>()) { tree->focusSearch(); }
+			});
+	}
 	sm->add("view.fullscreen", tr("Full screen"), tr("View"), QKeySequence(Qt::Key_F11), this,
 		[this]() { toggleFullscreen(); }, embed::getIconPixmap("fullscreen"));
 	sm->add("app.commandPalette", tr("Command palette"), tr("General"), keySequence(Qt::CTRL, Qt::Key_Tab), this,
@@ -844,7 +865,7 @@ void MainWindow::registerWindowShortcuts()
 
 	if (m_dock)
 	{
-		sm->add("window.browser", tr("Browser (left tree)"), win, keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_B), this,
+		sm->add("window.browser", tr("Browser (left tree)"), win, keySequence(Qt::ALT, Qt::Key_F8), this,
 			[this]() {
 				if (auto panel = m_dock->panel(DockLayout::Browser))
 				{
@@ -854,8 +875,11 @@ void MainWindow::registerWindowShortcuts()
 	}
 
 	const QString lay = tr("Layout");
-	sm->add("layout.reset", tr("Arrange windows again"), lay, keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_L), this,
+	sm->add("layout.reset", tr("Arrange windows again"), lay, keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_H), this,
 		[this]() { arrangeFlLayout(); });
+	// Older LMMS FL key for the same thing
+	sm->add("layout.resetOld", tr("Arrange windows again (old key)"), lay, keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_L),
+		this, [this]() { arrangeFlLayout(); });
 	if (m_dock)
 	{
 		sm->add("layout.next", tr("Next layout"), lay, keySequence(Qt::CTRL, Qt::ALT, Qt::Key_L), this,

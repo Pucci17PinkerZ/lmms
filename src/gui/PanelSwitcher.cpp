@@ -23,6 +23,7 @@
 
 #include "PanelSwitcher.h"
 
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QMdiSubWindow>
 #include <QToolButton>
@@ -75,6 +76,10 @@ PanelSwitcher::PanelSwitcher(QWidget* parent) :
 		b->setIcon(embed::getIconPixmap(Slots[i].icon));
 		b->setText(QString::number(i + 1));
 		b->setFocusPolicy(Qt::NoFocus);
+		// FL: dragging something over a window button brings that window up
+		b->setAcceptDrops(true);
+		b->installEventFilter(this);
+		b->setProperty("panelIndex", i);
 		connect(b, &QToolButton::clicked, this, [this, i]() {
 			ShortcutManager::inst()->trigger(QString("panel.%1").arg(i + 1));
 			refresh();
@@ -114,6 +119,19 @@ bool PanelSwitcher::isShown(int index)
 	if (DockLayout::dockOf(w)) { return DockLayout::isPanelShown(w); }
 	QWidget* win = w->parentWidget();
 	return win && win->isVisible();
+}
+
+
+bool PanelSwitcher::eventFilter(QObject* watched, QEvent* event)
+{
+	if (event->type() == QEvent::DragEnter)
+	{
+		const int i = watched->property("panelIndex").toInt();
+		if (!isShown(i)) { ShortcutManager::inst()->trigger(QString("panel.%1").arg(i + 1)); }
+		event->ignore(); // nothing is dropped on the button itself
+		return true;
+	}
+	return QWidget::eventFilter(watched, event);
 }
 
 

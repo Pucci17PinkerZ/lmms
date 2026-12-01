@@ -23,6 +23,7 @@
  */
 
 #include "ClipView.h"
+#include "ClipBrush.h"
 
 #include <set>
 #include <cassert>
@@ -635,14 +636,15 @@ void ClipView::mousePressEvent( QMouseEvent * me )
 	if (!fixedClips() && me->button() == Qt::LeftButton && me->modifiers() == Qt::NoModifier)
 	{
 		const TrackContainerView* tcv = m_trackView->trackContainerView();
+		// Click = this clip; keep the button down and drag = every clip passed over
 		if (tcv->eraseMode())
 		{
-			remove(QVector<ClipView*>{this});
+			ClipBrush::start(ClipBrush::Mode::Erase, this);
 			return;
 		}
 		if (tcv->muteMode())
 		{
-			toggleMute(QVector<ClipView*>{this});
+			ClipBrush::start(ClipBrush::Mode::Mute, this);
 			return;
 		}
 	}

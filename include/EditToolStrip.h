@@ -53,6 +53,10 @@ public:
 	void addCommand(const QString& iconName, const QString& name, const QString& keys, std::function<void()> run,
 		QChar letter = {});
 
+protected:
+	//! FL context tool menu: middle + right button together, over the editor
+	bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
 	void refresh();
 	void addLetter(QChar letter, const QString& name, std::function<void()> run);

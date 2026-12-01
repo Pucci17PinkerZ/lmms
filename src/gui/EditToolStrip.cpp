@@ -24,6 +24,10 @@
 #include "EditToolStrip.h"
 
 #include <QActionGroup>
+#include <QApplication>
+#include <QCursor>
+#include <QMenu>
+#include <QMouseEvent>
 
 #include "embed.h"
 #include "KeyboardMode.h"
@@ -46,6 +50,7 @@ EditToolStrip::EditToolStrip(QWidget* parent, std::function<int()> currentMode) 
 
 	connect(&m_timer, &QTimer::timeout, this, &EditToolStrip::refresh);
 	connect(KeyboardMode::inst(), &KeyboardMode::changed, this, &EditToolStrip::updateLetters);
+	qApp->installEventFilter(this);
 	m_timer.start(150);
 }
 
@@ -99,6 +104,29 @@ void EditToolStrip::updateLetters()
 	// Letters play notes while "typing keyboard = piano" is on
 	const bool enabled = !KeyboardMode::inst()->typingToPiano();
 	for (QAction* a : m_letters) { a->setEnabled(enabled); }
+}
+
+
+bool EditToolStrip::eventFilter(QObject* watched, QEvent* event)
+{
+	if (event->type() != QEvent::MouseButtonPress || !watched->isWidgetType()) { return false; }
+	auto me = static_cast<QMouseEvent*>(event);
+	const auto both = Qt::MiddleButton | Qt::RightButton;
+	if ((me->buttons() & both) != both) { return false; }
+	QWidget* window = parentWidget();
+	auto w = static_cast<QWidget*>(watched);
+	if (!window || !(w == window || window->isAncestorOf(w))) { return false; }
+
+	// Same tools as the strip, under the mouse: no trip to the toolbar
+	QMenu menu;
+	menu.setObjectName("contextToolMenu");
+	for (QAction* a : actions())
+	{
+		if (a->isSeparator()) { menu.addSeparator(); }
+		else { menu.addAction(a); }
+	}
+	menu.exec(QCursor::pos());
+	return true;
 }
 
 

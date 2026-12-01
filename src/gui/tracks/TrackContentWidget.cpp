@@ -23,6 +23,7 @@
  */
 
 #include "TrackContentWidget.h"
+#include "ClipBrush.h"
 
 #include <algorithm>
 
@@ -596,6 +597,13 @@ void TrackContentWidget::mousePressEvent( QMouseEvent * me )
 	else if( me->modifiers() & Qt::ShiftModifier )
 	{
 		QWidget::mousePressEvent( me );
+	}
+	// Delete / Mute tools on an empty spot: drag over clips to delete / mute them
+	else if (me->button() == Qt::LeftButton && (m_trackView->trackContainerView()->eraseMode()
+		|| m_trackView->trackContainerView()->muteMode()))
+	{
+		ClipBrush::start(m_trackView->trackContainerView()->eraseMode()
+			? ClipBrush::Mode::Erase : ClipBrush::Mode::Mute, nullptr);
 	}
 	// For an unmodified click, create a new Clip
 	else if( me->button() == Qt::LeftButton &&

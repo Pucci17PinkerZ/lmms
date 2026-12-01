@@ -92,6 +92,16 @@ scn_comfort() {         # Lot 4: theme adjust + high visibility + F8 picker
 	xdotool key Escape
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort"
+scn_audit() {           # Audit FL manual: drag-delete, context tool menu, Ctrl+F, F12
+	start "$DEMO"
+	key ctrl+t; click 700 400; key d
+	xdotool mousemove 700 190 mousedown 1 mousemove 700 205 mousemove 700 222 mouseup 1; sleep 0.6; shot audit_drag_delete
+	xdotool mousemove 800 400 mousedown 2 mousedown 3; sleep 0.8; shot audit_context_menu
+	xdotool mouseup 3 mouseup 2; xdotool key Escape; sleep 0.3
+	key ctrl+f; xdotool type --delay 40 "kick"; sleep 1; shot audit_search
+	key F12; shot audit_f12
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

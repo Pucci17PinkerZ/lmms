@@ -48,6 +48,9 @@ public:
 	static QWidget* panelWidget(int index);
 	static bool isShown(int index);
 
+protected:
+	bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
 	void refresh();
 	void updateTooltips();

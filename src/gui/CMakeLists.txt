@@ -65,6 +65,7 @@ SET(LMMS_SRCS
 	gui/ToolPluginView.cpp
 
 	gui/clips/AutomationClipView.cpp
+	gui/clips/ClipBrush.cpp
 	gui/clips/ClipView.cpp
 	gui/clips/MidiClipView.cpp
 	gui/clips/PatternClipView.cpp

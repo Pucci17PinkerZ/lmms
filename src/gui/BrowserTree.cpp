@@ -23,6 +23,7 @@
 
 #include "BrowserTree.h"
 
+#include <QLineEdit>
 #include <QPainter>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -127,6 +128,31 @@ void BrowserTree::setOpen(int index, bool open)
 		m_layout->invalidate();
 	}
 	saveOpenSections();
+}
+
+
+void BrowserTree::focusSearch()
+{
+	int open = -1;
+	for (int i = 0; i < m_sections.size() && open < 0; ++i)
+	{
+		if (isOpen(i) && m_sections[i].content->findChild<QLineEdit*>()) { open = i; }
+	}
+	if (open < 0)
+	{
+		// Samples: the most searched place
+		for (int i = 0; i < m_sections.size(); ++i)
+		{
+			if (m_sections[i].iconName == "tree_samples") { open = i; break; }
+		}
+		if (open < 0) { return; }
+		setOpen(open, true);
+	}
+	if (auto edit = m_sections[open].content->findChild<QLineEdit*>())
+	{
+		edit->setFocus();
+		edit->selectAll();
+	}
 }
 
 

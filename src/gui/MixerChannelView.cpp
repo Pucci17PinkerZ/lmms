@@ -24,6 +24,8 @@
 
 #include "MixerChannelView.h"
 
+#include <QMouseEvent>
+
 #include <QCheckBox>
 #include <QFont>
 #include <QGraphicsProxyWidget>
@@ -122,6 +124,9 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 	m_muteButton->setToolTip(tr("Mute this channel"));
 	m_muteButton->setCheckable(true);
 	m_muteButton->setModel(&mixerChannel->m_muteModel);
+
+	// FL gesture: Ctrl+click on Mute = solo this channel
+	m_muteButton->installEventFilter(this);
 
 	m_soloButton = new AutomatableButton(this, tr("Solo"));
 	m_soloButton->setObjectName("btn-solo");
@@ -405,5 +410,21 @@ void MixerChannelView::reset()
 {
 	m_peakIndicator->resetPeakToMinusInf();
 }
+
+bool MixerChannelView::eventFilter(QObject* watched, QEvent* event)
+{
+	if (watched == m_muteButton && event->type() == QEvent::MouseButtonPress)
+	{
+		auto me = static_cast<QMouseEvent*>(event);
+		if (me->button() == Qt::LeftButton && (me->modifiers() & Qt::ControlModifier))
+		{
+			MixerChannel* ch = Engine::mixer()->mixerChannel(m_channelIndex);
+			if (ch) { ch->m_soloModel.setValue(!ch->m_soloModel.value()); }
+			return true;
+		}
+	}
+	return QWidget::eventFilter(watched, event);
+}
+
 
 } // namespace lmms::gui

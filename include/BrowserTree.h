@@ -51,6 +51,9 @@ public:
 	void restoreOpenSections();
 
 	void setOpen(int index, bool open);
+	//! Put the cursor in the search field of the first open category
+	//! (opens "My Samples" if none is open)
+	void focusSearch();
 	bool isOpen(int index) const;
 
 private:
