@@ -5,7 +5,9 @@ description: Improve or review the look of this LMMS fork (theme flstudio, QSS +
 
 # FL UI pass (LMMS fork)
 
-Read `doc/fork/UI-METHOD.md` first (direction, passes, checklist). Method adapted
+Read `doc/fork/UI-METHOD.md` first (direction, passes, checklist), and
+`doc/fork/FL-REFERENCE.md` (FL manual rules R1-R13 + per-feature checklist): it is
+the design reference of the fork. Local text copy of the FL manual: `~/fl-manual/txt/`. Method adapted
 from heydamir/unslop (CC BY 4.0) for a native Qt DAW.
 
 ## Rules

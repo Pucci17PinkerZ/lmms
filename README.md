@@ -45,6 +45,7 @@
 >
 > Activer le thème : Settings > LMMS settings > Paths > Theme -> `data/themes/flstudio/`.
 > Historique : [CHANGELOG-FORK.md](CHANGELOG-FORK.md). Plan : [doc/fork/ROADMAP.md](doc/fork/ROADMAP.md).
+> Référence de conception (manuel FL Studio résumé, règles R1-R13, suite) : [doc/fork/FL-REFERENCE.md](doc/fork/FL-REFERENCE.md).
 > Panneaux : [Qt Advanced Docking System](https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System) (LGPL 2.1).
 > Pas une copie de FL Studio (marque Image-Line) : l'esprit, pas le clone.
 
