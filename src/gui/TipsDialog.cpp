@@ -200,6 +200,10 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			tr("Open the command palette, type a few letters (\"mix\", \"save\", \"layout\") and press Enter. "
 			   "Every action of LMMS FL is in there, with its keys."),
 			{"app.commandPalette"}, {}},
+		{start, tr("Show or hide the browser"),
+			tr("The left tree (instruments, samples, presets...) is a panel too: close it to get room, "
+			   "bring it back with this key."),
+			{"window.browser"}, {}},
 		{start, tr("Jump between the main panels"),
 			tr("1 Pattern Editor, 2 Piano Roll, 3 Mixer, 4 Song Editor. Press again to hide the panel. "
 			   "The same numbers are at the top right of the window."),
@@ -208,7 +212,7 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			tr("F5 playlist, F6 pattern editor (channel rack), F7 piano roll, F9 mixer."),
 			{"fl.playlist", "fl.pattern", "fl.pianoRoll", "fl.mixer"}, {}},
 		{windows, tr("Move panels like in VS Code"),
-			tr("Drag a panel by its tab: blue zones show where it will land. Drop it outside the window to make "
+			tr("Drag a panel by its tab: highlighted zones show where it will land. Drop it outside the window to make "
 			   "it float. With the keyboard, Ctrl+Alt+arrows sends the focused panel to a side."),
 			{"layout.moveLeft", "layout.moveRight"}, {tr("Drag")}},
 		{windows, tr("Switch the whole layout"),
@@ -226,10 +230,10 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			tr("New patterns get their own color. Right click a pattern track > Color to change it: "
 			   "its clips in the playlist follow."),
 			{}, {tr("Right click")}},
-		{edit, tr("Pick a tool with one key"),
-			tr("Like FL: P draw, D delete, T mute, C cut (scissors), E select, Z zoom. "
-			   "The tools panel shows the active one."),
-			{}, {"P", "D", "C", "E"}},
+		{edit, tr("The tools panel"),
+			tr("Left of the piano roll and the playlist: draw, delete, select, scissors, pitch bend, zoom. "
+			   "In the piano roll: Shift+D draw, Shift+E delete, Shift+S select, Shift+K scissors."),
+			{}, {"Shift+D", "Shift+K"}},
 		{edit, tr("Undo anything"),
 			tr("Every edit can be undone, in every editor."),
 			{"edit.undo", "edit.redo"}, {}},

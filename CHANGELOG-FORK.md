@@ -3,6 +3,65 @@
 Versions du fork, indépendantes de la version LMMS (1.3.0-alpha).
 Tags git : `fl-v<version>`.
 
+## fl-v0.5.0 — 2026-12-01
+
+**Cahier des charges `HJKL.md`** (12 points + maquette). Plan et décisions : `doc/fork/ROADMAP.md`.
+Guide des touches : `doc/fork/GUIDE-HJKL.md`.
+
+**Fenêtres façon VS Code** (Qt Advanced Docking System 5.1.1, LGPL 2.1, dans `src/3rdparty/ads`)
+- Navigateur, Pattern Editor, Piano Roll, Automation et Mixer sont des panneaux : onglets,
+  glisser-déposer avec zones de dépôt, panneaux flottants. La Playlist reste au centre
+  (les fenêtres d'instruments flottent par-dessus, comme avant).
+- 4 dispositions : **HJKL** (la maquette), **FL classique**, **Compose**, **Mix**.
+  `Ctrl+Alt+L` disposition suivante, `Ctrl+Alt+flèches` déplace le panneau actif,
+  `Ctrl+Shift+L` remet la disposition en ordre. Gardée d'un lancement à l'autre.
+- Boutons **[1] [2] [3] [4]** en haut à droite + `Alt+1..4` : Pattern Editor, Piano Roll,
+  Mixer, Song Editor. Allumé = visible ; appuyer sur un panneau visible le cache.
+- Mode classique (MDI) toujours possible : Settings > Layout > décocher les panneaux.
+
+**Raccourcis et Settings**
+- Menu **Settings** dans la barre du haut (menus séparés par des barres) : Thème,
+  Raccourcis, Taille, Potards/faders, Disposition, Astuces, réglages LMMS.
+- Tous les raccourcis sont modifiables (recherche, capture, conflits, retour par défaut),
+  sauvés dans `~/.lmmsrc.xml` (section `shortcuts`).
+- **Palette de commandes** `Ctrl+Tab` : taper quelques lettres, Entrée lance l'action.
+
+**Barre de gauche** : les navigateurs de LMMS réunis en **un arbre** (Instruments, Favoris,
+Projets, Samples, Presets, Home, Racine), une ligne repliable par catégorie, icônes.
+`Ctrl+Shift+B` l'affiche ou la cache.
+
+**Icônes** : jeu SVG cohérent (grille 16 px, trait 1,5 px, couleurs de la palette) pour
+l'arbre, les panneaux et les outils (`*_*.svg.in` dans le thème).
+
+**Pattern Editor**
+- Barre **+ / −** sous les pistes (comme le Channel Rack) : + ajoute un instrument
+  (ou une piste sample / automation), − retire une piste (avec confirmation).
+- Pas **arrondis** (propriété de thème `stepRadius`, 0 = carré LMMS).
+- **Couleur par pattern** : chaque nouveau pattern prend la couleur suivante d'une palette
+  de 12 ; pastille de couleur à côté du sélecteur ; palette rapide dans le menu de piste.
+
+**Édition**
+- Piano Roll : lignes des touches noires plus foncées, ligne sous chaque Do
+  (propriétés `blackKeyRowShade`, `octaveLineColor`, transparentes par défaut).
+- **Panneau d'outils** façon FL à gauche du Piano Roll (dessin, gomme, sélection, ciseaux,
+  pitch bend, strum, zoom, lecture) et de la Playlist (dessin, sélection, ciseaux, zoom,
+  lecture). L'outil allumé suit le vrai mode de l'éditeur.
+
+**Apparence**
+- Palette changeable **à chaud** (Settings > Thème) : le CSS est régénéré dans LMMS
+  depuis `style.css.in` + la palette (`ThemeBuilder`, même règles que `build_theme.py`).
+  Les icônes déjà affichées changent au prochain démarrage.
+- **Taille** : échelle globale (75 à 200 %, au prochain démarrage) + taille du texte par zone
+  (navigateur, onglets, menus, tout de suite).
+- **Potards** : Thème, Plat, Arc fin, Vintage. **Faders** : Thème, Plat, Console classique.
+
+**Accueil** : au premier lancement, choix de la disposition (vignettes), puis les
+**Astuces** façon app Apple (cartes, touches dessinées, thèmes). Rouvrables avec `F1`.
+
+**Vérifié** : 8 tests unitaires OK, rendu audio de la démo boom bap identique à
+l'octet près, thème `default` + mode classique OK, `lint_theme.py` 0 FAIL.
+Relecture du code faite par moi (pas de revue indépendante cette fois).
+
 ## fl-v0.4.0 — 2026-11-30
 
 **Boucle 2 : recherches d'un autre type** (études HCI, accessibilité, manuel FL)

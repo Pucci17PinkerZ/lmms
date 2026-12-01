@@ -25,25 +25,27 @@
 	</p>
 </div>
 
-> ## Fork "LMMS FL" — fl-v0.4.0
+> ## Fork "LMMS FL" — fl-v0.5.0
 >
 > Ce fork (branche `flstudio`) donne à LMMS un **look inspiré de FL Studio** et le
 > rend **facile à personnaliser**. Le moteur audio n'est pas modifié.
 >
-> - **Thème `flstudio`** : anthracite + vert, relief 1 px, knobs/faders/LCD redessinés.
-> - **Une palette, un fichier** : `data/themes/flstudio/palette.ini` +
->   `python3 data/themes/build_theme.py data/themes/flstudio`. Guide :
->   [doc/fork/GUIDE-LOOK.md](doc/fork/GUIDE-LOOK.md).
-> - **Disposition FL** au démarrage (`Ctrl+Shift+L`), touches **F5 / F6 / F7 / F9**.
-> - **Hint bar** : nom + valeur du contrôle survolé, comme dans FL.
-> - **Accessible** : couleurs testées en daltonisme simulé (lint).
-> - **Qualité UI outillée** : méthode [doc/fork/UI-METHOD.md](doc/fork/UI-METHOD.md) +
->   gate `python3 data/themes/lint_theme.py data/themes/flstudio`.
-> - **Musique en Python** : [tools/music/](tools/music/README.md) génère des projets
->   `.mmp` (démos boom bap et trap incluses).
+> - **Panneaux façon VS Code** : navigateur, Pattern Editor, Piano Roll, Mixer ancrables,
+>   flottants, en onglets ; 4 dispositions (HJKL, FL classique, Compose, Mix).
+> - **[1] [2] [3] [4]** / `Alt+1..4`, **palette de commandes** `Ctrl+Tab`,
+>   **raccourcis modifiables** (menu Settings). Guide : [doc/fork/GUIDE-HJKL.md](doc/fork/GUIDE-HJKL.md).
+> - **Pattern Editor** façon Channel Rack (+ / −), pas arrondis, couleur par pattern.
+> - **Piano Roll** contrasté + **panneau d'outils** façon FL (ciseaux compris).
+> - **Navigateur en arbre**, jeu d'**icônes** SVG cohérent.
+> - **Thème `flstudio`** : palette changeable à chaud, taille de l'interface,
+>   styles de potards et faders. Guide couleurs : [doc/fork/GUIDE-LOOK.md](doc/fork/GUIDE-LOOK.md).
+> - **Accueil** : choix de la disposition au premier lancement, **Astuces** (`F1`).
+> - **Hint bar**, couleurs testées en daltonisme simulé, méthode UI
+>   ([doc/fork/UI-METHOD.md](doc/fork/UI-METHOD.md)), démos musicales ([tools/music/](tools/music/README.md)).
 >
-> Activer le thème : Edit > Settings > Paths > Theme -> `data/themes/flstudio/`.
-> Historique : [CHANGELOG-FORK.md](CHANGELOG-FORK.md).
+> Activer le thème : Settings > LMMS settings > Paths > Theme -> `data/themes/flstudio/`.
+> Historique : [CHANGELOG-FORK.md](CHANGELOG-FORK.md). Plan : [doc/fork/ROADMAP.md](doc/fork/ROADMAP.md).
+> Panneaux : [Qt Advanced Docking System](https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System) (LGPL 2.1).
 > Pas une copie de FL Studio (marque Image-Line) : l'esprit, pas le clone.
 
 What is LMMS?
