@@ -1249,3 +1249,256 @@ lmms--gui--HintBar QLabel#hintBarValue {
 	color: #0bd556;
 	font-size: 11px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Dock panels (Qt Advanced Docking System): browser, editors, mixer
+ * ------------------------------------------------------------------------- */
+ads--CDockContainerWidget,
+ads--CDockAreaWidget {
+	background: #2c3032;
+}
+
+ads--CDockSplitter::handle {
+	background: #1b1e1f;
+}
+
+ads--CDockSplitter::handle:hover {
+	background: #57a64a;
+}
+
+ads--CDockAreaTitleBar {
+	background: #2c3032;
+	border-bottom: 1px solid #1b1e1f;
+}
+
+ads--CDockWidgetTab {
+	background: #2c3032;
+	border-right: 1px solid #1b1e1f;
+	padding: 0px 4px;
+}
+
+ads--CDockWidgetTab:hover {
+	background: #45494b;
+}
+
+ads--CDockWidgetTab[activeTab="true"] {
+	background: #3a3e3f;
+	border-top: 2px solid #9a9a9a;
+}
+
+/* The tab of the panel that has the keyboard focus */
+ads--CDockWidgetTab[focused="true"] {
+	border-top: 2px solid #57a64a;
+}
+
+ads--CDockWidgetTab QLabel {
+	color: #9a9a9a;
+	font-size: 11px;
+}
+
+ads--CDockWidgetTab[activeTab="true"] QLabel {
+	color: #dadada;
+}
+
+ads--CDockWidget {
+	background: #3a3e3f;
+	border: none;
+}
+
+#tabCloseButton {
+	margin-top: 2px;
+	background: none;
+	border: none;
+	padding: 0px;
+	qproperty-icon: url(:/ads/images/close-button_dark.svg);
+	qproperty-iconSize: 12px;
+}
+
+#tabCloseButton:hover {
+	background: rgba(218, 218, 218, 0.15);
+	border-radius: 2px;
+}
+
+#tabsMenuButton {
+	qproperty-icon: url(:/ads/images/tabs-menu-button_dark.svg);
+	qproperty-iconSize: 16px;
+	background: none;
+	border: none;
+}
+
+#tabsMenuButton::menu-indicator {
+	image: none;
+}
+
+#detachGroupButton {
+	qproperty-icon: url(:/ads/images/detach-button_dark.svg);
+	qproperty-iconSize: 14px;
+	background: none;
+	border: none;
+}
+
+#detachGroupButton:hover,
+#tabsMenuButton:hover {
+	background: rgba(218, 218, 218, 0.15);
+	border-radius: 2px;
+}
+
+ads--CFloatingWidgetTitleBar {
+	background: #2c3032;
+	qproperty-maximizeIcon: url(:/ads/images/maximize-button_dark.svg);
+	qproperty-normalIcon: url(:/ads/images/restore-button_dark.svg);
+}
+
+ads--CFloatingWidgetTitleBar QLabel {
+	color: #dadada;
+}
+
+#floatingTitleCloseButton,
+#floatingTitleMaximizeButton {
+	qproperty-iconSize: 14px;
+	background: none;
+	border: none;
+	margin: 4px;
+}
+
+#floatingTitleCloseButton {
+	qproperty-icon: url(:/ads/images/close-button_dark.svg);
+}
+
+/* Drop overlay while dragging a panel */
+ads--CDockOverlay {
+	qproperty-iconColors: "Frame=#57a64a WindowBackground=#2c3032 Overlay=#57a64a Arrow=#dadada Shadow=#40000000";
+}
+
+ads--CDockOverlayCross {
+	qproperty-iconColors: "Frame=#57a64a WindowBackground=#2c3032 Overlay=#57a64a Arrow=#dadada Shadow=#40000000";
+}
+
+/* Menu bar: one thin bar between menus (File | Edit | View | Settings ...) */
+QMenuBar::item {
+	padding: 2px 10px;
+	border-right: 1px solid #5c6163;
+	background: transparent;
+}
+
+QMenuBar::item:selected {
+	background: #45494b;
+}
+
+/* [1] [2] [3] [4] panel buttons, top right */
+#panelSwitcherButton {
+	min-width: 40px;
+	min-height: 26px;
+	padding: 2px 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #9a9a9a;
+	border: 1px solid #1b1e1f;
+	border-radius: 4px;
+	background: #2c3032;
+}
+
+#panelSwitcherButton:hover {
+	color: #dadada;
+	background: #45494b;
+}
+
+/* Lit while its panel is shown */
+#panelSwitcherButton:checked {
+	color: #dadada;
+	border: 1px solid #57a64a;
+	border-bottom: 2px solid #57a64a;
+	background: #3a3e3f;
+}
+
+/* Command palette (Ctrl+Tab) */
+#commandPalette {
+	background: #2c3032;
+	border: 1px solid #57a64a;
+	border-radius: 6px;
+}
+
+#commandPaletteSearch {
+	font-size: 12px;
+	padding: 6px;
+	color: #dadada;
+	background: #3a3e3f;
+	border: 1px solid #1b1e1f;
+	border-radius: 4px;
+}
+
+#commandPaletteList {
+	font-size: 12px;
+	background: #2c3032;
+	border: none;
+	selection-background-color: #2d6b45;
+}
+
+#commandPaletteHint {
+	font-size: 10px;
+	color: #9a9a9a;
+}
+
+/* Settings and tips */
+#settingsTitle {
+	font-size: 12px;
+	font-weight: 600;
+	color: #dadada;
+	padding: 4px 0px;
+}
+
+#flSettingsNav {
+	font-size: 12px;
+	background: #2c3032;
+	border: 1px solid #1b1e1f;
+}
+
+#flSettingsNav::item {
+	padding: 6px 4px;
+}
+
+#flSettingsNav::item:selected {
+	background: #2d6b45;
+	color: #dadada;
+}
+
+#layoutChoice {
+	padding: 6px;
+	font-size: 11px;
+	color: #dadada;
+	background: #2c3032;
+	border: 1px solid #1b1e1f;
+	border-radius: 6px;
+}
+
+#layoutChoice:checked {
+	border: 2px solid #57a64a;
+	background: #3a3e3f;
+}
+
+#tipTopic {
+	padding: 4px 10px;
+	font-size: 11px;
+	color: #9a9a9a;
+	border: 1px solid #5c6163;
+	border-radius: 10px;
+	background: transparent;
+}
+
+#tipTopic:checked {
+	color: #dadada;
+	border: 1px solid #57a64a;
+	background: #2d6b45;
+}
+
+#tipDot {
+	border: none;
+	border-radius: 4px;
+	background: #5c6163;
+	margin: 1px;
+	padding: 0px;
+}
+
+#tipDot:checked {
+	background: #57a64a;
+}

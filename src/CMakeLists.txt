@@ -199,6 +199,10 @@ target_link_libraries(lmmsobjs
 )
 target_static_libraries(lmmsobjs ringbuffer)
 
+# Dockable windows (Qt Advanced Docking System, FL fork)
+target_link_libraries(lmmsobjs qtadvanceddocking)
+target_link_libraries(lmms PRIVATE qtadvanceddocking)
+
 set_target_properties(lmms PROPERTIES
 	ENABLE_EXPORTS ON
 	WIN32_EXECUTABLE $<NOT:$<CONFIG:DEBUG>>

@@ -38,3 +38,6 @@ ENDIF()
 # Generate ringbuffer configuration headers
 configure_file(ringbuffer/src/ringbuffer-config.h.in  ringbuffer-config.h)
 configure_file(ringbuffer/src/ringbuffer-version.h.in ringbuffer-version.h)
+
+# Dockable windows (FL fork)
+add_subdirectory(ads)

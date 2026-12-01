@@ -22,6 +22,7 @@
  *
  */
  
+#include "MainWindow.h"
 #include "SampleClipView.h"
 
 #include <QApplication>
@@ -367,7 +368,7 @@ void SampleClipView::setAutomationGhost()
 {
 	auto aEditor = gui::getGUI()->automationEditor();
 	aEditor->setGhostSample(m_clip);
-	aEditor->parentWidget()->show();
+	gui::MainWindow::showEditorWindow(aEditor);
 	aEditor->show();
 	aEditor->setFocus();
 }

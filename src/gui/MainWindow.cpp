@@ -40,12 +40,18 @@
 #include "AutomationEditor.h"
 #include "ControllerRackView.h"
 #include "DeprecationHelper.h"
+#include "CommandPalette.h"
+#include "DockLayout.h"
+#include "PanelSwitcher.h"
+#include "ShortcutManager.h"
 #include "embed.h"
 #include "Engine.h"
 #include "ExportProjectDialog.h"
 #include "FileBrowser.h"
 #include "FileDialog.h"
 #include "FlLayout.h"
+#include "FlSettingsDialog.h"
+#include "TipsDialog.h"
 #include "HintBar.h"
 #include "Metronome.h"
 #include "MixerView.h"
@@ -158,7 +164,17 @@ MainWindow::MainWindow() :
 	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal, root_paths.join("*"), FileItem::defaultFilters(), title,
 		embed::getIconPixmap("computer").transformed(QTransform().rotate(90)), splitter, dirs_as_items));
 
-	m_workspace = new MovableQMdiArea(splitter);
+	// Docking on: the browser is a panel, the workspace is the central area.
+	// Docking off: classic LMMS (browser + workspace in one splitter).
+	if (DockLayout::enabled())
+	{
+		m_dock = new DockLayout(w);
+		m_workspace = new MovableQMdiArea(w);
+	}
+	else
+	{
+		m_workspace = new MovableQMdiArea(splitter);
+	}
 
 	// Load background
 	emit initProgress(tr("Loading background picture"));
@@ -181,11 +197,29 @@ MainWindow::MainWindow() :
 	m_workspace->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	m_workspace->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
-	hbox->addWidget(sideBar);
-	hbox->addWidget(splitter);
+	if (m_dock)
+	{
+		// Browser panel: tab buttons + their content
+		auto browser = new QWidget;
+		auto browserBox = new QHBoxLayout(browser);
+		browserBox->setSpacing(0);
+		browserBox->setContentsMargins(0, 0, 0, 0);
+		browserBox->addWidget(sideBar);
+		browserBox->addWidget(splitter, 1);
+		browser->setWindowTitle(tr("Browser"));
+
+		m_dock->setCentral(m_workspace);
+		m_dock->addPanel(browser, DockLayout::Browser, tr("Browser"), embed::getIconPixmap("home"));
+		hbox->addWidget(m_dock->widget());
+	}
+	else
+	{
+		hbox->addWidget(sideBar);
+		hbox->addWidget(splitter);
+	}
 	// If the user wants the sidebar on the right, we move the workspace and
 	// the splitter to the "left" side, or the first widgets in their list
-	if (sideBarOnRight)
+	if (sideBarOnRight && !m_dock)
 	{
 		splitter->insertWidget(0, m_workspace);
 		hbox->insertWidget(0, splitter);
@@ -231,15 +265,7 @@ MainWindow::MainWindow() :
 	connect(Engine::getSong(), SIGNAL(projectFileNameChanged()), SLOT(onProjectFileNameChanged()));
 
 	maximized = isMaximized();
-	new QShortcut(QKeySequence(Qt::Key_F11), this, SLOT(toggleFullscreen()));
-	new QShortcut(keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_L), this, SLOT(arrangeFlLayout()));
-
-	// FL Studio window keys: F5 playlist, F6 pattern editor (channel rack),
-	// F7 piano roll, F9 mixer. Ctrl+1..7 still work.
-	new QShortcut(QKeySequence(Qt::Key_F5), this, SLOT(onF5Pressed()));
-	new QShortcut(QKeySequence(Qt::Key_F6), this, SLOT(togglePatternEditorWin()));
-	new QShortcut(QKeySequence(Qt::Key_F7), this, SLOT(togglePianoRollWin()));
-	new QShortcut(QKeySequence(Qt::Key_F9), this, SLOT(toggleMixerWin()));
+	// Keyboard shortcuts are registered in finalize() (ShortcutManager)
 
 	// New projects open in the FL layout (saved projects keep their own layout).
 	connect(Engine::getSong(), SIGNAL(projectLoaded()), SLOT(onProjectLoadedLayout()));
@@ -299,25 +325,29 @@ void MainWindow::finalize()
 	auto project_menu = new QMenu(this);
 	menuBar()->addMenu( project_menu )->setText( tr( "&File" ) );
 
-	addAction(project_menu, "project_new", tr("&New"),
-		QKeySequence::New, &MainWindow::createNewProject);
+	auto sm = ShortcutManager::inst();
+	const QString fileCat = tr("File");
+	sm->registerAction("file.new", tr("New project"), fileCat, addAction(project_menu, "project_new", tr("&New"),
+		QKeySequence::New, &MainWindow::createNewProject), QKeySequence(QKeySequence::New));
 
 	auto templates_menu = new TemplatesMenu( this );
 	project_menu->addMenu(templates_menu);
 
-	addAction(project_menu, "project_open", tr("&Open..."),
-		QKeySequence::Open, &MainWindow::openProject);
+	sm->registerAction("file.open", tr("Open project"), fileCat, addAction(project_menu, "project_open", tr("&Open..."),
+		QKeySequence::Open, &MainWindow::openProject), QKeySequence(QKeySequence::Open));
 
 	project_menu->addMenu(new RecentProjectsMenu(this));
 
-	addAction(project_menu, "project_save", tr("&Save"),
-		QKeySequence::Save, &MainWindow::saveProject);
+	sm->registerAction("file.save", tr("Save project"), fileCat, addAction(project_menu, "project_save", tr("&Save"),
+		QKeySequence::Save, &MainWindow::saveProject), QKeySequence(QKeySequence::Save));
 
-	addAction(project_menu, "project_save", tr("Save &As..."),
-		keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_S), &MainWindow::saveProjectAs);
+	sm->registerAction("file.saveAs", tr("Save project as"), fileCat, addAction(project_menu, "project_save",
+		tr("Save &As..."), keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_S), &MainWindow::saveProjectAs),
+		keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_S));
 
-	addAction(project_menu, "project_save", tr("Save as New &Version"),
-		keySequence(Qt::CTRL, Qt::ALT, Qt::Key_S), &MainWindow::saveProjectAsNewVersion);
+	sm->registerAction("file.saveVersion", tr("Save as new version"), fileCat, addAction(project_menu,
+		"project_save", tr("Save as New &Version"), keySequence(Qt::CTRL, Qt::ALT, Qt::Key_S),
+		&MainWindow::saveProjectAsNewVersion), keySequence(Qt::CTRL, Qt::ALT, Qt::Key_S));
 
 	project_menu->addAction(embed::getIconPixmap("project_save"), tr("Save as default template"),
 		this, &MainWindow::saveProjectAsDefaultTemplate);
@@ -327,19 +357,22 @@ void MainWindow::finalize()
 	project_menu->addAction(embed::getIconPixmap("project_import"), tr("Import..."),
 		this, &MainWindow::onImportProject);
 
-	addAction(project_menu, "project_export", tr("E&xport..."),
-		keySequence(Qt::CTRL, Qt::Key_E), &MainWindow::onExportProject);
+	sm->registerAction("file.export", tr("Export"), fileCat, addAction(project_menu, "project_export",
+		tr("E&xport..."), keySequence(Qt::CTRL, Qt::Key_E), &MainWindow::onExportProject),
+		keySequence(Qt::CTRL, Qt::Key_E));
 
-	addAction(project_menu, "project_export", tr("Export &Tracks..."),
-		keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_E), &MainWindow::onExportProjectTracks);
+	sm->registerAction("file.exportTracks", tr("Export tracks"), fileCat, addAction(project_menu,
+		"project_export", tr("Export &Tracks..."), keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_E),
+		&MainWindow::onExportProjectTracks), keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_E));
 
-	addAction(project_menu, "midi_file", tr("Export &MIDI..."),
-		keySequence(Qt::CTRL, Qt::Key_M), &MainWindow::onExportProjectMidi);
+	sm->registerAction("file.exportMidi", tr("Export MIDI"), fileCat, addAction(project_menu, "midi_file",
+		tr("Export &MIDI..."), keySequence(Qt::CTRL, Qt::Key_M), &MainWindow::onExportProjectMidi),
+		keySequence(Qt::CTRL, Qt::Key_M));
 
 	project_menu->addSeparator();
 
-	project_menu->addAction(embed::getIconPixmap("exit"), tr("&Quit"),
-		qApp, SLOT(closeAllWindows()))->setShortcut(keySequence(Qt::CTRL, Qt::Key_Q));
+	sm->registerAction("file.quit", tr("Quit"), fileCat, project_menu->addAction(embed::getIconPixmap("exit"),
+		tr("&Quit"), qApp, SLOT(closeAllWindows())), keySequence(Qt::CTRL, Qt::Key_Q));
 
 	auto edit_menu = new QMenu(this);
 	menuBar()->addMenu( edit_menu )->setText( tr( "&Edit" ) );
@@ -350,13 +383,13 @@ void MainWindow::finalize()
 	m_redoAction = addAction(edit_menu, "edit_redo", tr("Redo"),
 		QKeySequence::Redo, &MainWindow::redo);
 
-	m_undoAction->setShortcutContext(Qt::ApplicationShortcut);
-	m_redoAction->setShortcutContext(Qt::ApplicationShortcut);
+	sm->registerAction("edit.undo", tr("Undo"), tr("Edit"), m_undoAction, QKeySequence(QKeySequence::Undo));
+	sm->registerAction("edit.redo", tr("Redo"), tr("Edit"), m_redoAction, QKeySequence(QKeySequence::Redo));
 
 	edit_menu->addSeparator();
 	edit_menu->addAction(embed::getIconPixmap("microtuner"), tr("Scales and keymaps"),
 		this, SLOT(toggleMicrotunerWin()));
-	edit_menu->addAction(embed::getIconPixmap("setup_general"), tr("Settings"),
+	edit_menu->addAction(embed::getIconPixmap("setup_general"), tr("LMMS settings (audio, MIDI, paths)"),
 		this, SLOT(showSettingsDialog()));
 
 	connect(edit_menu, SIGNAL(aboutToShow()), this, SLOT(updateUndoRedoButtons()));
@@ -369,6 +402,8 @@ void MainWindow::finalize()
 		SLOT(updateConfig(QAction*)));
 	updateViewMenu();
 
+	createSettingsMenu();
+	registerWindowShortcuts();
 
 	m_toolsMenu = new QMenu( this );
 	for( const Plugin::Descriptor* desc : getPluginFactory()->descriptors(Plugin::Type::Tool) )
@@ -448,33 +483,26 @@ void MainWindow::finalize()
 
 
 	// window-toolbar
-	auto song_editor_window = new ToolButton(embed::getIconPixmap("songeditor"), tr("Song Editor") + " (Ctrl+1)", this,
+	auto song_editor_window = new ToolButton(embed::getIconPixmap("songeditor"), tr("Song Editor"), this,
 		SLOT(toggleSongEditorWin()), m_toolBar);
-	song_editor_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_1));
 
 	auto pattern_editor_window = new ToolButton(embed::getIconPixmap("pattern_track_btn"),
-		tr("Pattern Editor") + " (Ctrl+2)", this, SLOT(togglePatternEditorWin()), m_toolBar);
-	pattern_editor_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_2));
+		tr("Pattern Editor"), this, SLOT(togglePatternEditorWin()), m_toolBar);
 
 	auto piano_roll_window = new ToolButton(
-		embed::getIconPixmap("piano"), tr("Piano Roll") + " (Ctrl+3)", this, SLOT(togglePianoRollWin()), m_toolBar);
-	piano_roll_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_3));
+		embed::getIconPixmap("piano"), tr("Piano Roll"), this, SLOT(togglePianoRollWin()), m_toolBar);
 
 	auto automation_editor_window = new ToolButton(embed::getIconPixmap("automation"),
-		tr("Automation Editor") + " (Ctrl+4)", this, SLOT(toggleAutomationEditorWin()), m_toolBar);
-	automation_editor_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_4));
+		tr("Automation Editor"), this, SLOT(toggleAutomationEditorWin()), m_toolBar);
 
 	auto mixer_window = new ToolButton(
-		embed::getIconPixmap("mixer"), tr("Mixer") + " (Ctrl+5)", this, SLOT(toggleMixerWin()), m_toolBar);
-	mixer_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_5));
+		embed::getIconPixmap("mixer"), tr("Mixer"), this, SLOT(toggleMixerWin()), m_toolBar);
 
 	auto controllers_window = new ToolButton(embed::getIconPixmap("controller"),
-		tr("Show/hide controller rack") + " (Ctrl+6)", this, SLOT(toggleControllerRack()), m_toolBar);
-	controllers_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_6));
+		tr("Show/hide controller rack"), this, SLOT(toggleControllerRack()), m_toolBar);
 
 	auto project_notes_window = new ToolButton(embed::getIconPixmap("project_notes"),
-		tr("Show/hide project notes") + " (Ctrl+7)", this, SLOT(toggleProjectNotesWin()), m_toolBar);
-	project_notes_window->setShortcut(keySequence(Qt::CTRL, Qt::Key_7));
+		tr("Show/hide project notes"), this, SLOT(toggleProjectNotesWin()), m_toolBar);
 
 	m_toolBarLayout->addWidget( song_editor_window, 1, 1 );
 	m_toolBarLayout->addWidget( pattern_editor_window, 1, 2 );
@@ -484,6 +512,9 @@ void MainWindow::finalize()
 	m_toolBarLayout->addWidget( controllers_window, 1, 6 );
 	m_toolBarLayout->addWidget( project_notes_window, 1, 7 );
 	m_toolBarLayout->setColumnStretch( 100, 1 );
+
+	// [1] [2] [3] [4]: top right, above the editor panels
+	m_toolBarLayout->addWidget(new PanelSwitcher(m_toolBar), 0, 101, 2, 1, Qt::AlignRight | Qt::AlignVCenter);
 
 	// setup-dialog opened before?
 	if( !ConfigManager::inst()->value( "app", "configured" ).toInt() )
@@ -507,19 +538,35 @@ void MainWindow::finalize()
 		sd.exec();
 	}
 
-	// Add editor subwindows
-	addWindowedWidget(getGUI()->automationEditor());
-	addWindowedWidget(getGUI()->patternEditor());
-	addWindowedWidget(getGUI()->pianoRoll());
+	// Add editor subwindows (or dock panels)
+	addEditorPanel(getGUI()->automationEditor(), DockLayout::Automation, tr("Automation"),
+		embed::getIconPixmap("automation"));
+	addEditorPanel(getGUI()->patternEditor(), DockLayout::PatternEditor, tr("Pattern"),
+		embed::getIconPixmap("pattern_track_btn"));
+	addEditorPanel(getGUI()->pianoRoll(), DockLayout::PianoRoll, tr("Piano Roll"),
+		embed::getIconPixmap("piano"));
 	addWindowedWidget(getGUI()->songEditor());
 
-	getGUI()->automationEditor()->parentWidget()->hide();
-	getGUI()->patternEditor()->parentWidget()->move(610, 5);
-	getGUI()->patternEditor()->parentWidget()->hide();
-	getGUI()->pianoRoll()->parentWidget()->move(5, 5);
-	getGUI()->pianoRoll()->parentWidget()->hide();
-	getGUI()->songEditor()->parentWidget()->move(5, 5);
-	getGUI()->songEditor()->parentWidget()->show();
+	if (m_dock)
+	{
+		// The playlist fills the central area; plugin windows float over it
+		getGUI()->songEditor()->parentWidget()->show();
+		getGUI()->songEditor()->parentWidget()->showMaximized();
+		if (!m_dock->restoreState())
+		{
+			m_dock->applyPreset(ConfigManager::inst()->value("ui", "dockpreset", "hjkl"));
+		}
+	}
+	else
+	{
+		getGUI()->automationEditor()->parentWidget()->hide();
+		getGUI()->patternEditor()->parentWidget()->move(610, 5);
+		getGUI()->patternEditor()->parentWidget()->hide();
+		getGUI()->pianoRoll()->parentWidget()->move(5, 5);
+		getGUI()->pianoRoll()->parentWidget()->hide();
+		getGUI()->songEditor()->parentWidget()->move(5, 5);
+		getGUI()->songEditor()->parentWidget()->show();
+	}
 
 	// reset window title every time we change the state of a subwindow to show the correct title
 	for( const QMdiSubWindow * subWindow : workspace()->subWindowList() )
@@ -579,6 +626,150 @@ SubWindow* MainWindow::addWindowedWidget(QWidget *w, Qt::WindowFlags windowFlags
 	m_workspace->addSubWindow(win);
 	return win;
 }
+
+
+
+void MainWindow::createSettingsMenu()
+{
+	auto menu = new QMenu(this);
+	menuBar()->addMenu(menu)->setText(tr("&Settings"));
+	auto sm = ShortcutManager::inst();
+	const QString cat = tr("Settings");
+
+	sm->registerAction("settings.open", tr("Settings"), cat,
+		menu->addAction(embed::getIconPixmap("setup_general"), tr("Settings..."),
+			this, [this]() { FlSettingsDialog::open(this, FlSettingsDialog::Page::Theme); }),
+		keySequence(Qt::CTRL, Qt::Key_Comma));
+	sm->registerAction("settings.theme", tr("Theme"), cat,
+		menu->addAction(embed::getIconPixmap("colorize"), tr("Theme..."),
+			this, [this]() { FlSettingsDialog::open(this, FlSettingsDialog::Page::Theme); }), {});
+	sm->registerAction("settings.shortcuts", tr("Keyboard shortcuts"), cat,
+		menu->addAction(embed::getIconPixmap("edit_rename"), tr("Keyboard shortcuts..."),
+			this, [this]() { FlSettingsDialog::open(this, FlSettingsDialog::Page::Shortcuts); }), {});
+	sm->registerAction("settings.size", tr("Interface size"), cat,
+		menu->addAction(embed::getIconPixmap("zoom"), tr("Interface size..."),
+			this, [this]() { FlSettingsDialog::open(this, FlSettingsDialog::Page::Size); }), {});
+	sm->registerAction("settings.controls", tr("Knobs and faders style"), cat,
+		menu->addAction(embed::getIconPixmap("master_volume"), tr("Knobs and faders..."),
+			this, [this]() { FlSettingsDialog::open(this, FlSettingsDialog::Page::Controls); }), {});
+
+	if (m_dock)
+	{
+		auto layoutMenu = menu->addMenu(embed::getIconPixmap("songeditor"), tr("Layout"));
+		for (const QString& id : DockLayout::presetIds())
+		{
+			sm->registerAction("layout.preset." + id, tr("Layout: %1").arg(DockLayout::presetName(id)),
+				tr("Layout"), layoutMenu->addAction(DockLayout::presetName(id),
+					this, [this, id]() { m_dock->applyPreset(id); }), {});
+		}
+		layoutMenu->addSeparator();
+		sm->registerAction("layout.settings", tr("Choose a layout"), tr("Layout"),
+			layoutMenu->addAction(tr("Choose..."),
+				this, [this]() { FlSettingsDialog::open(this, FlSettingsDialog::Page::Layout); }), {});
+	}
+
+	menu->addSeparator();
+	sm->registerAction("help.tips", tr("Tips"), tr("Help"),
+		menu->addAction(embed::getIconPixmap("hint"), tr("Tips and shortcuts..."),
+			this, [this]() { TipsDialog::open(this); }), QKeySequence(Qt::Key_F1));
+	menu->addSeparator();
+	menu->addAction(embed::getIconPixmap("setup_audio"), tr("LMMS settings (audio, MIDI, paths)..."),
+		this, SLOT(showSettingsDialog()));
+}
+
+
+
+
+void MainWindow::registerWindowShortcuts()
+{
+	auto sm = ShortcutManager::inst();
+	const QString win = tr("Windows");
+
+	sm->add("window.song", tr("Song Editor"), win, keySequence(Qt::CTRL, Qt::Key_1), this,
+		[this]() { toggleSongEditorWin(); }, embed::getIconPixmap("songeditor"));
+	sm->add("window.pattern", tr("Pattern Editor"), win, keySequence(Qt::CTRL, Qt::Key_2), this,
+		[this]() { togglePatternEditorWin(); }, embed::getIconPixmap("pattern_track_btn"));
+	sm->add("window.pianoRoll", tr("Piano Roll"), win, keySequence(Qt::CTRL, Qt::Key_3), this,
+		[this]() { togglePianoRollWin(); }, embed::getIconPixmap("piano"));
+	sm->add("window.automation", tr("Automation Editor"), win, keySequence(Qt::CTRL, Qt::Key_4), this,
+		[this]() { toggleAutomationEditorWin(); }, embed::getIconPixmap("automation"));
+	sm->add("window.mixer", tr("Mixer"), win, keySequence(Qt::CTRL, Qt::Key_5), this,
+		[this]() { toggleMixerWin(); }, embed::getIconPixmap("mixer"));
+	sm->add("window.controllers", tr("Controller rack"), win, keySequence(Qt::CTRL, Qt::Key_6), this,
+		[this]() { toggleControllerRack(); }, embed::getIconPixmap("controller"));
+	sm->add("window.notes", tr("Project notes"), win, keySequence(Qt::CTRL, Qt::Key_7), this,
+		[this]() { toggleProjectNotesWin(); }, embed::getIconPixmap("project_notes"));
+
+	// FL Studio window keys
+	sm->add("fl.playlist", tr("Playlist (FL key)"), win, QKeySequence(Qt::Key_F5), this,
+		[this]() { onF5Pressed(); });
+	sm->add("fl.pattern", tr("Pattern Editor (FL key)"), win, QKeySequence(Qt::Key_F6), this,
+		[this]() { togglePatternEditorWin(); });
+	sm->add("fl.pianoRoll", tr("Piano Roll (FL key)"), win, QKeySequence(Qt::Key_F7), this,
+		[this]() { togglePianoRollWin(); });
+	sm->add("fl.mixer", tr("Mixer (FL key)"), win, QKeySequence(Qt::Key_F9), this,
+		[this]() { toggleMixerWin(); });
+
+	// [1] [2] [3] [4]
+	const char* panelNames[4] = {
+		QT_TR_NOOP("Panel 1: Pattern Editor"), QT_TR_NOOP("Panel 2: Piano Roll"),
+		QT_TR_NOOP("Panel 3: Mixer"), QT_TR_NOOP("Panel 4: Song Editor")};
+	const Qt::Key digits[4] = {Qt::Key_1, Qt::Key_2, Qt::Key_3, Qt::Key_4};
+	for (int i = 0; i < 4; ++i)
+	{
+		sm->add(QString("panel.%1").arg(i + 1), tr(panelNames[i]), win, keySequence(Qt::ALT, digits[i]), this,
+			[this, i]() {
+				if (i == 3) { toggleSongEditorWin(); }
+				else if (QWidget* w = PanelSwitcher::panelWidget(i)) { toggleWindow(w); }
+			});
+	}
+
+	sm->add("view.fullscreen", tr("Full screen"), tr("View"), QKeySequence(Qt::Key_F11), this,
+		[this]() { toggleFullscreen(); }, embed::getIconPixmap("fullscreen"));
+	sm->add("app.commandPalette", tr("Command palette"), tr("General"), keySequence(Qt::CTRL, Qt::Key_Tab), this,
+		[this]() { CommandPalette::open(this); });
+
+	const QString lay = tr("Layout");
+	sm->add("layout.reset", tr("Arrange windows again"), lay, keySequence(Qt::CTRL, Qt::SHIFT, Qt::Key_L), this,
+		[this]() { arrangeFlLayout(); });
+	if (m_dock)
+	{
+		sm->add("layout.next", tr("Next layout"), lay, keySequence(Qt::CTRL, Qt::ALT, Qt::Key_L), this,
+			[this]() { m_dock->nextPreset(); });
+		const struct { const char* id; const char* name; Qt::Key key; } moves[] = {
+			{"layout.moveLeft", QT_TR_NOOP("Move panel left"), Qt::Key_Left},
+			{"layout.moveRight", QT_TR_NOOP("Move panel right"), Qt::Key_Right},
+			{"layout.moveUp", QT_TR_NOOP("Move panel up"), Qt::Key_Up},
+			{"layout.moveDown", QT_TR_NOOP("Move panel down"), Qt::Key_Down},
+		};
+		for (const auto& m : moves)
+		{
+			const Qt::Key key = m.key;
+			sm->add(m.id, tr(m.name), lay, keySequence(Qt::CTRL, Qt::ALT, key), this,
+				[this, key]() { m_dock->moveFocusedPanel(key); });
+		}
+	}
+}
+
+
+
+
+void MainWindow::addEditorPanel(QWidget* w, const QString& id, const QString& title, const QPixmap& icon)
+{
+	if (m_dock) { m_dock->addPanel(w, id, title, icon); }
+	else { addWindowedWidget(w); }
+}
+
+
+
+
+void MainWindow::showEditorWindow(QWidget* w)
+{
+	if (!w) { return; }
+	if (DockLayout::dockOf(w)) { DockLayout::showPanel(w); }
+	else if (w->parentWidget()) { w->parentWidget()->show(); }
+}
+
 
 
 
@@ -684,6 +875,9 @@ void MainWindow::clearKeyModifiers()
 
 void MainWindow::saveWidgetState(QWidget* w, QDomElement& de)
 {
+	// Dock panels: the layout lives in the user config, not in the project
+	if (DockLayout::dockOf(w)) { return; }
+
 	// TODO: Only use one of these
 	auto win = qobject_cast<SubWindow*>(w);
 	if (!win)
@@ -709,6 +903,10 @@ void MainWindow::saveWidgetState(QWidget* w, QDomElement& de)
 
 void MainWindow::restoreWidgetState(QWidget* w, const QDomElement& de)
 {
+	if (DockLayout::dockOf(w)) { return; }
+	// With docking, the playlist always fills the central area
+	if (DockLayout::instance() && getGUI() && w == getGUI()->songEditor()->parentWidget()) { return; }
+
 	// TODO: Only use one of these
 	auto win = qobject_cast<SubWindow*>(w);
 	if (!win)
@@ -936,6 +1134,22 @@ void MainWindow::help()
 
 void MainWindow::toggleWindow( QWidget *window, bool forceShow )
 {
+	// Dock panel: show + focus, or close when it is already the focused one
+	if (DockLayout::dockOf(window))
+	{
+		const bool focused = window->isAncestorOf(QApplication::focusWidget()) || window->hasFocus();
+		if (forceShow || !DockLayout::isPanelShown(window) || !focused)
+		{
+			DockLayout::showPanel(window);
+		}
+		else
+		{
+			DockLayout::hidePanel(window);
+			refocus();
+		}
+		return;
+	}
+
 	// All "windows" should be inside a SubWindow, because the use of activeSubWindow() depends on it
 	auto parent = dynamic_cast<QMdiSubWindow*>(window->parentWidget());
 	if (parent == nullptr) { return; }
@@ -1190,7 +1404,8 @@ void MainWindow::onToggleMetronome()
 
 void MainWindow::arrangeFlLayout()
 {
-	gui::applyFlLayout(m_workspace);
+	if (m_dock) { m_dock->applyPreset(m_dock->currentPreset()); }
+	else { gui::applyFlLayout(m_workspace); }
 }
 
 
@@ -1238,6 +1453,12 @@ void MainWindow::applyLayoutWhenNewProject(const QString& loaded, int tries)
 		if (song->isLoadingProject() && tries < 200)
 		{
 			applyLayoutWhenNewProject(loaded, tries + 1);
+			return;
+		}
+		if (m_dock)
+		{
+			// Panels keep the user layout; only the playlist fills the center again
+			if (auto win = getGUI()->songEditor()->parentWidget()) { win->show(); win->showMaximized(); }
 			return;
 		}
 		if (!song->projectFileName().isEmpty()) { return; } // a real project file
@@ -1333,6 +1554,7 @@ void MainWindow::closeEvent( QCloseEvent * _ce )
 {
 	if( mayChangeProject(true) )
 	{
+		if (m_dock) { m_dock->saveState(); }
 		// delete recovery file
 		if( ConfigManager::inst()->
 				value( "ui", "enableautosave" ).toInt() )
@@ -1470,7 +1692,7 @@ void MainWindow::showTool( QAction * _idx )
 {
 	PluginView * p = m_tools[m_toolsMenu->actions().indexOf( _idx )];
 	p->show();
-	p->parentWidget()->show();
+	showEditorWindow(p);
 	p->setFocus();
 }
 

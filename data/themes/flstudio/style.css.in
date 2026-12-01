@@ -1245,3 +1245,256 @@ lmms--gui--HintBar QLabel#hintBarValue {
 	color: {{lcd_on}};
 	font-size: 11px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Dock panels (Qt Advanced Docking System): browser, editors, mixer
+ * ------------------------------------------------------------------------- */
+ads--CDockContainerWidget,
+ads--CDockAreaWidget {
+	background: {{bg_dark}};
+}
+
+ads--CDockSplitter::handle {
+	background: {{bevel_dark}};
+}
+
+ads--CDockSplitter::handle:hover {
+	background: {{accent}};
+}
+
+ads--CDockAreaTitleBar {
+	background: {{bg_dark}};
+	border-bottom: 1px solid {{bevel_dark}};
+}
+
+ads--CDockWidgetTab {
+	background: {{bg_dark}};
+	border-right: 1px solid {{bevel_dark}};
+	padding: 0px 4px;
+}
+
+ads--CDockWidgetTab:hover {
+	background: {{bg_light}};
+}
+
+ads--CDockWidgetTab[activeTab="true"] {
+	background: {{bg}};
+	border-top: 2px solid {{text_dim}};
+}
+
+/* The tab of the panel that has the keyboard focus */
+ads--CDockWidgetTab[focused="true"] {
+	border-top: 2px solid {{accent}};
+}
+
+ads--CDockWidgetTab QLabel {
+	color: {{text_dim}};
+	font-size: 11px;
+}
+
+ads--CDockWidgetTab[activeTab="true"] QLabel {
+	color: {{text}};
+}
+
+ads--CDockWidget {
+	background: {{bg}};
+	border: none;
+}
+
+#tabCloseButton {
+	margin-top: 2px;
+	background: none;
+	border: none;
+	padding: 0px;
+	qproperty-icon: url(:/ads/images/close-button_dark.svg);
+	qproperty-iconSize: 12px;
+}
+
+#tabCloseButton:hover {
+	background: rgba({{text:rgb}}, 0.15);
+	border-radius: 2px;
+}
+
+#tabsMenuButton {
+	qproperty-icon: url(:/ads/images/tabs-menu-button_dark.svg);
+	qproperty-iconSize: 16px;
+	background: none;
+	border: none;
+}
+
+#tabsMenuButton::menu-indicator {
+	image: none;
+}
+
+#detachGroupButton {
+	qproperty-icon: url(:/ads/images/detach-button_dark.svg);
+	qproperty-iconSize: 14px;
+	background: none;
+	border: none;
+}
+
+#detachGroupButton:hover,
+#tabsMenuButton:hover {
+	background: rgba({{text:rgb}}, 0.15);
+	border-radius: 2px;
+}
+
+ads--CFloatingWidgetTitleBar {
+	background: {{bg_dark}};
+	qproperty-maximizeIcon: url(:/ads/images/maximize-button_dark.svg);
+	qproperty-normalIcon: url(:/ads/images/restore-button_dark.svg);
+}
+
+ads--CFloatingWidgetTitleBar QLabel {
+	color: {{text}};
+}
+
+#floatingTitleCloseButton,
+#floatingTitleMaximizeButton {
+	qproperty-iconSize: 14px;
+	background: none;
+	border: none;
+	margin: 4px;
+}
+
+#floatingTitleCloseButton {
+	qproperty-icon: url(:/ads/images/close-button_dark.svg);
+}
+
+/* Drop overlay while dragging a panel */
+ads--CDockOverlay {
+	qproperty-iconColors: "Frame={{accent}} WindowBackground={{bg_dark}} Overlay={{accent}} Arrow={{text}} Shadow=#40000000";
+}
+
+ads--CDockOverlayCross {
+	qproperty-iconColors: "Frame={{accent}} WindowBackground={{bg_dark}} Overlay={{accent}} Arrow={{text}} Shadow=#40000000";
+}
+
+/* Menu bar: one thin bar between menus (File | Edit | View | Settings ...) */
+QMenuBar::item {
+	padding: 2px 10px;
+	border-right: 1px solid {{bevel_light}};
+	background: transparent;
+}
+
+QMenuBar::item:selected {
+	background: {{bg_light}};
+}
+
+/* [1] [2] [3] [4] panel buttons, top right */
+#panelSwitcherButton {
+	min-width: 40px;
+	min-height: 26px;
+	padding: 2px 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: {{text_dim}};
+	border: 1px solid {{bevel_dark}};
+	border-radius: 4px;
+	background: {{bg_dark}};
+}
+
+#panelSwitcherButton:hover {
+	color: {{text}};
+	background: {{bg_light}};
+}
+
+/* Lit while its panel is shown */
+#panelSwitcherButton:checked {
+	color: {{text}};
+	border: 1px solid {{accent}};
+	border-bottom: 2px solid {{accent}};
+	background: {{bg}};
+}
+
+/* Command palette (Ctrl+Tab) */
+#commandPalette {
+	background: {{bg_dark}};
+	border: 1px solid {{accent}};
+	border-radius: 6px;
+}
+
+#commandPaletteSearch {
+	font-size: 12px;
+	padding: 6px;
+	color: {{text}};
+	background: {{bg}};
+	border: 1px solid {{bevel_dark}};
+	border-radius: 4px;
+}
+
+#commandPaletteList {
+	font-size: 12px;
+	background: {{bg_dark}};
+	border: none;
+	selection-background-color: {{tab_selected}};
+}
+
+#commandPaletteHint {
+	font-size: 10px;
+	color: {{text_dim}};
+}
+
+/* Settings and tips */
+#settingsTitle {
+	font-size: 12px;
+	font-weight: 600;
+	color: {{text}};
+	padding: 4px 0px;
+}
+
+#flSettingsNav {
+	font-size: 12px;
+	background: {{bg_dark}};
+	border: 1px solid {{bevel_dark}};
+}
+
+#flSettingsNav::item {
+	padding: 6px 4px;
+}
+
+#flSettingsNav::item:selected {
+	background: {{tab_selected}};
+	color: {{text}};
+}
+
+#layoutChoice {
+	padding: 6px;
+	font-size: 11px;
+	color: {{text}};
+	background: {{bg_dark}};
+	border: 1px solid {{bevel_dark}};
+	border-radius: 6px;
+}
+
+#layoutChoice:checked {
+	border: 2px solid {{accent}};
+	background: {{bg}};
+}
+
+#tipTopic {
+	padding: 4px 10px;
+	font-size: 11px;
+	color: {{text_dim}};
+	border: 1px solid {{bevel_light}};
+	border-radius: 10px;
+	background: transparent;
+}
+
+#tipTopic:checked {
+	color: {{text}};
+	border: 1px solid {{accent}};
+	background: {{tab_selected}};
+}
+
+#tipDot {
+	border: none;
+	border-radius: 4px;
+	background: {{bevel_light}};
+	margin: 1px;
+	padding: 0px;
+}
+
+#tipDot:checked {
+	background: {{accent}};
+}

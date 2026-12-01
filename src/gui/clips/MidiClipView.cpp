@@ -23,6 +23,7 @@
  *
  */
 
+#include "MainWindow.h"
 #include "MidiClipView.h"
 
 
@@ -93,7 +94,7 @@ void MidiClipView::openInPianoRoll()
 {
 	auto pRoll = getGUI()->pianoRoll();
 	pRoll->setCurrentMidiClip(m_clip);
-	pRoll->parentWidget()->show();
+	MainWindow::showEditorWindow(pRoll);
 	pRoll->show();
 	pRoll->setFocus();
 }
@@ -106,7 +107,7 @@ void MidiClipView::setGhostInPianoRoll()
 {
 	auto pRoll = getGUI()->pianoRoll();
 	pRoll->setGhostMidiClip(m_clip);
-	pRoll->parentWidget()->show();
+	MainWindow::showEditorWindow(pRoll);
 	pRoll->show();
 	pRoll->setFocus();
 }
@@ -115,7 +116,7 @@ void MidiClipView::setGhostInAutomationEditor()
 {
 	auto aEditor = getGUI()->automationEditor();
 	aEditor->setGhostMidiClip(m_clip);
-	aEditor->parentWidget()->show();
+	MainWindow::showEditorWindow(aEditor);
 	aEditor->show();
 	aEditor->setFocus();
 }

@@ -43,6 +43,7 @@ namespace lmms
 namespace gui
 {
 
+class DockLayout;
 class PluginView;
 class SubWindow;
 class ToolButton;
@@ -68,6 +69,14 @@ public:
 	// wrap the widget with a window decoration and add it to the workspace
 	LMMS_EXPORT SubWindow* addWindowedWidget(QWidget *w, Qt::WindowFlags windowFlags = QFlag(0));
 
+
+	//! Editor panel (docked when docking is on, sub-window otherwise)
+	void addEditorPanel(QWidget* w, const QString& id, const QString& title, const QPixmap& icon);
+
+	//! Show an editor, whether it is a dock panel or a sub-window
+	static void showEditorWindow(QWidget* w);
+
+	DockLayout* dockLayout() const { return m_dock; }
 
 	void refocus();
 
@@ -200,6 +209,8 @@ private:
 	void finalize();
 
 	void toggleWindow( QWidget *window, bool forceShow = false );
+	void createSettingsMenu();
+	void registerWindowShortcuts();
 
 	void exportProject(bool multiExport = false);
 	void handleSaveResult(QString const & filename, bool songSavedSuccessfully);
@@ -222,6 +233,7 @@ private:
 	};
 
 	MovableQMdiArea * m_workspace;
+	DockLayout* m_dock = nullptr;
 
 	QWidget * m_toolBar;
 	QGridLayout * m_toolBarLayout;

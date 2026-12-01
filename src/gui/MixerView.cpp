@@ -40,6 +40,7 @@
 #include "GuiApplication.h"
 #include "Knob.h"
 #include "InstrumentTrack.h"
+#include "DockLayout.h"
 #include "MainWindow.h"
 #include "Mixer.h"
 #include "MixerChannelView.h"
@@ -165,10 +166,13 @@ MixerView::MixerView(Mixer* mixer) :
 	layout()->setSizeConstraint(QLayout::SetMinimumSize);
 
 	// add ourself to workspace
-	mainWindow->addWindowedWidget(this);
+	mainWindow->addEditorPanel(this, DockLayout::Mixer, tr("Mixer"), embed::getIconPixmap("mixer"));
 
-	parentWidget()->setAttribute(Qt::WA_DeleteOnClose, false);
-	parentWidget()->move(5, 310);
+	if (!DockLayout::dockOf(this))
+	{
+		parentWidget()->setAttribute(Qt::WA_DeleteOnClose, false);
+		parentWidget()->move(5, 310);
+	}
 
 	// we want to receive dataChanged-signals in order to update
 	setModel(mixer);

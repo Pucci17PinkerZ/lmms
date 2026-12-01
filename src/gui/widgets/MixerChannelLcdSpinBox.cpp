@@ -22,6 +22,7 @@
  *
  */
 
+#include "MainWindow.h"
 #include "MixerChannelLcdSpinBox.h"
 
 #include <QInputDialog>
@@ -52,7 +53,7 @@ void MixerChannelLcdSpinBox::mouseDoubleClickEvent(QMouseEvent* event)
 
 	getGUI()->mixerView()->setCurrentMixerChannel(model()->value());
 
-	getGUI()->mixerView()->parentWidget()->show();
+	MainWindow::showEditorWindow(getGUI()->mixerView());
 	getGUI()->mixerView()->show();// show Mixer window
 	getGUI()->mixerView()->setFocus();// set focus to Mixer window
 	//engine::getMixerView()->raise();

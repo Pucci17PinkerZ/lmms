@@ -24,8 +24,18 @@ SET(LMMS_SRCS
 	gui/LmmsStyle.cpp
 	gui/Lv2ViewBase.cpp
 	gui/MainApplication.cpp
+	gui/CommandPalette.cpp
+	gui/DockLayout.cpp
 	gui/FlLayout.cpp
 	gui/MainWindow.cpp
+	gui/PanelSwitcher.cpp
+	gui/ShortcutManager.cpp
+	gui/TipsDialog.cpp
+	gui/settings/ControlsPage.cpp
+	gui/settings/LayoutPage.cpp
+	gui/settings/ShortcutsPage.cpp
+	gui/settings/SizePage.cpp
+	gui/settings/ThemePage.cpp
 	gui/MicrotunerConfig.cpp
 	gui/MidiCCRackView.cpp
 	gui/MidiSetupWidget.cpp
@@ -83,6 +93,7 @@ SET(LMMS_SRCS
 	gui/modals/EffectSelectDialog.cpp
 	gui/modals/ExportProjectDialog.cpp
 	gui/modals/FileDialog.cpp
+	gui/modals/FlSettingsDialog.cpp
 	gui/modals/RenameDialog.cpp
 	gui/modals/SetupDialog.cpp
 	gui/modals/VersionedSaveDialog.cpp
