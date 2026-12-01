@@ -33,6 +33,7 @@ SET(LMMS_SRCS
 	gui/KeyboardMode.cpp
 	gui/MainWindow.cpp
 	gui/PanelSwitcher.cpp
+	gui/ProjectBrowser.cpp
 	gui/ShortcutManager.cpp
 	gui/ThemeBuilder.cpp
 	gui/TipsDialog.cpp
@@ -47,6 +48,7 @@ SET(LMMS_SRCS
 	gui/MidiCCRackView.cpp
 	gui/MidiSetupWidget.cpp
 	gui/MixerChannelView.cpp
+	gui/MixerLink.cpp
 	gui/MixerView.cpp
 	gui/ModelView.cpp
 	gui/PeakControllerDialog.cpp

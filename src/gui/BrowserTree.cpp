@@ -146,8 +146,8 @@ void BrowserTree::updateHeader(int index)
 
 void BrowserTree::restoreOpenSections()
 {
-	// Default: samples open (index 3)
-	const QString saved = ConfigManager::inst()->value("ui", "browseropen", "3");
+	// Default: current project (0) and samples (4) open
+	const QString saved = ConfigManager::inst()->value("ui", "browseropen2", "0,4");
 	const QStringList open = saved.split(',', Qt::SkipEmptyParts);
 	for (int i = 0; i < m_sections.size(); ++i)
 	{
@@ -163,7 +163,8 @@ void BrowserTree::saveOpenSections() const
 	{
 		if (m_sections[i].header->isChecked()) { open << QString::number(i); }
 	}
-	ConfigManager::inst()->setValue("ui", "browseropen", open.join(','));
+	// "2": the project row was added first (fl-v1.0.0), old indexes are not valid
+	ConfigManager::inst()->setValue("ui", "browseropen2", open.join(','));
 }
 
 } // namespace lmms::gui

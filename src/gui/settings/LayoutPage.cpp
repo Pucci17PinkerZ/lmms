@@ -31,6 +31,7 @@
 #include "ConfigManager.h"
 #include "DockLayout.h"
 #include "FlSettingsDialog.h"
+#include "MixerLink.h"
 
 namespace lmms::gui
 {
@@ -87,6 +88,11 @@ public:
 			ConfigManager::inst()->setValue("ui", "docking", on ? "1" : "0");
 		});
 		layout->addWidget(docking);
+
+		auto link = new QCheckBox(tr("Instrument color and name follow to its mixer channel"), this);
+		link->setChecked(MixerLink::enabled());
+		connect(link, &QCheckBox::toggled, this, [](bool on) { MixerLink::setEnabled(on); });
+		layout->addWidget(link);
 		layout->addStretch();
 	}
 };

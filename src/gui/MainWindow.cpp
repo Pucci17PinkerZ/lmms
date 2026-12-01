@@ -46,9 +46,11 @@
 #include "CommandPalette.h"
 #include "DockLayout.h"
 #include "PanelSwitcher.h"
+#include "ProjectBrowser.h"
 #include "ShortcutManager.h"
 #include "embed.h"
 #include "Engine.h"
+#include "PatternStore.h"
 #include "ExportProjectDialog.h"
 #include "FileBrowser.h"
 #include "FileDialog.h"
@@ -59,6 +61,7 @@
 #include "HintBar.h"
 #include "KeyboardMode.h"
 #include "Metronome.h"
+#include "MixerLink.h"
 #include "MixerView.h"
 #include "GuiApplication.h"
 #include "ImportFilter.h"
@@ -181,6 +184,8 @@ MainWindow::MainWindow() :
 		const char* treeIcons[] = {"tree_instruments", "tree_favorites", "tree_projects", "tree_samples",
 			"tree_presets", "tree_home", "tree_root"};
 		browserTree = new BrowserTree;
+		// FL "Current project" first: what is in the open project
+		browserTree->addSection(new ProjectBrowser(browserTree), "tree_current");
 		for (int i = 0; i < browsers.size(); ++i)
 		{
 			browserTree->addSection(browsers[i], i < 7 ? treeIcons[i] : "");
@@ -591,6 +596,9 @@ void MainWindow::finalize()
 		{
 			m_dock->applyPreset(ConfigManager::inst()->value("ui", "dockpreset", "hjkl"));
 		}
+		// FL ripple: instrument color / name follow to its mixer channel
+		MixerLink::inst()->watch(Engine::getSong());
+		MixerLink::inst()->watch(Engine::patternStore());
 		// First start: choose a layout (then tips); later: tips if wanted
 		QTimer::singleShot(800, this, [this]() { WelcomeDialog::showIfFirstStart(this); });
 	}

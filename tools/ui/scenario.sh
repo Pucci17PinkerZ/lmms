@@ -77,6 +77,14 @@ scn_channel_groups() {  # Lot 2: group Kick + Hat as "Drums", filter with PgDn
 	xdotool key Next; sleep 0.6; shot groups_all_again
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups"
+scn_project_browser() { # Lot 3: current project in the tree, mixer link
+	start "$DEMO"
+	shot project_tree
+	xdotool keydown ctrl; click 985 180; xdotool keyup ctrl
+	click 1052 584; for i in 1 2 3 4 5 6 7 8; do xdotool key Down; done; xdotool key Return; sleep 1
+	shot mixer_linked
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms
