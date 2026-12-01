@@ -886,6 +886,7 @@ lmms--gui--MidiClipView {
 	qproperty-noteBorderColor: {{tab_selected}};
 	qproperty-mutedNoteFillColor: rgba({{bevel_light:rgb}}, 220);
 	qproperty-mutedNoteBorderColor: rgb({{bg:rgb}});
+	qproperty-stepRadius: 3; /* rounded pattern editor steps */
 }
 
 /* sample track clip */
@@ -1497,4 +1498,60 @@ QMenuBar::item:selected {
 
 #tipDot:checked {
 	background: {{accent}};
+}
+
+/* Browser tree (left panel): one row per category */
+#browserTree {
+	background: {{bg_dark}};
+}
+
+#browserTreeHeader {
+	text-align: left;
+	font-size: 12px;
+	color: {{text}};
+	padding: 4px 6px;
+	margin: 0px;
+	border: none;
+	border-bottom: 1px solid {{bevel_dark}};
+	border-radius: 0px;
+	background: {{bg_dark}};
+}
+
+#browserTreeHeader:hover {
+	background: {{bg_light}};
+}
+
+#browserTreeHeader:checked {
+	background: {{bg}};
+	border-left: 2px solid {{accent}};
+}
+
+/* Pattern editor: "+ / -" bar under the tracks, color swatch */
+#patternRackBar {
+	background: {{bg_dark}};
+	border-top: 1px solid {{bevel_dark}};
+}
+
+#patternRackAdd, #patternRackRemove {
+	min-width: 56px;
+	min-height: 22px;
+	font-size: 12px;
+	font-weight: 600;
+	color: {{text}};
+	border: 1px solid {{bevel_light}};
+	border-radius: 4px;
+	background: {{bg}};
+}
+
+#patternRackAdd:hover, #patternRackRemove:hover {
+	border: 1px solid {{accent}};
+	background: {{bg_light}};
+}
+
+#patternRackAdd::menu-indicator, #patternRackRemove::menu-indicator {
+	image: none;
+}
+
+#patternColorButton::menu-indicator {
+	image: none;
 }

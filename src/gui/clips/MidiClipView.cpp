@@ -666,26 +666,40 @@ void MidiClipView::paintEvent( QPaintEvent * )
 			const bool isAtPlayPos = Engine::getSong()->getPlayPos(Song::PlayMode::Pattern) * TimePos::stepsPerBar() / TimePos::ticksPerBar() == it
 				&& Engine::getSong()->playMode() == Song::PlayMode::Pattern;
 
+			// Square steps (LMMS default) or rounded ones (theme property stepRadius)
+			auto drawStep = [&](const QPixmap& pix)
+			{
+				if (m_stepRadius <= 0) { p.drawPixmap(x, y, pix); return; }
+				p.save();
+				p.setRenderHint(QPainter::Antialiasing);
+				p.setPen(Qt::NoPen);
+				QBrush brush(pix);
+				brush.setTransform(QTransform::fromTranslate(x, y));
+				p.setBrush(brush);
+				p.drawRoundedRect(QRectF(x + 1, y, pix.width() - 2, pix.height()), m_stepRadius, m_stepRadius);
+				p.restore();
+			};
+
 			if (n)
 			{
 				const int vol = n->getVolume();
-				p.drawPixmap(x, y, stepoffl);
-				p.drawPixmap(x, y, stepon0);
+				drawStep(stepoffl);
+				drawStep(stepon0);
 				p.setOpacity(std::sqrt(vol / 200.0));
-				p.drawPixmap(x, y, stepon200);
+				drawStep(stepon200);
 				p.setOpacity(1);
 			}
 			else if ((it / 4) % 2)
 			{
-				p.drawPixmap(x, y, stepoffl);
+				drawStep(stepoffl);
 			}
 			else
 			{
-				p.drawPixmap(x, y, stepoff);
+				drawStep(stepoff);
 			}
 			if (isAtPlayPos)
 			{
-				p.drawPixmap(x, y, stephighlight);
+				drawStep(stephighlight);
 			}
 		} // end for loop
 

@@ -52,6 +52,9 @@ public:
 		return m_title;
 	}
 
+	//! Hide the title bar and close button (when shown inside the browser tree)
+	void setHeaderVisible(bool visible);
+
 signals:
 	void closeButtonClicked();
 
@@ -84,6 +87,7 @@ private:
 	QPixmap m_icon;
 	QPushButton * m_closeBtn;
 	const QSize m_buttonSize;
+	bool m_headerVisible = true;
 
 } ;
 

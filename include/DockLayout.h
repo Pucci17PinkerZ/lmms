@@ -23,6 +23,9 @@
 #ifndef LMMS_GUI_DOCK_LAYOUT_H
 #define LMMS_GUI_DOCK_LAYOUT_H
 
+#include <functional>
+
+#include <QElapsedTimer>
 #include <QMap>
 #include <QObject>
 #include <QPixmap>
@@ -105,6 +108,9 @@ public:
 signals:
 	void presetChanged(const QString& id);
 
+protected:
+	bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
 	ads::CDockWidget* focusedPanel() const;
 	void setSizes(ads::CDockAreaWidget* area, int percentOfParent, int minPx = 0);
@@ -113,6 +119,8 @@ private:
 	ads::CDockWidget* m_central = nullptr;
 	QMap<QString, ads::CDockWidget*> m_panels;
 	QString m_currentPreset;
+	std::function<void()> m_sizing; //!< sizes of the last preset
+	QElapsedTimer m_sizingClock;
 };
 
 } // namespace lmms::gui

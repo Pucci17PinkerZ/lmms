@@ -32,6 +32,8 @@
 #include "DataFile.h"
 #include "embed.h"
 #include "MainWindow.h"
+#include "PatternColorButton.h"
+#include "PatternRackBar.h"
 #include "PatternStore.h"
 #include "PatternTrack.h"
 #include "Song.h"
@@ -281,7 +283,15 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 {
 	setWindowIcon(embed::getIconPixmap("pattern_track_btn"));
 	setWindowTitle(tr("Pattern Editor"));
-	setCentralWidget(m_editor);
+
+	// Tracks, then the "+ / -" bar under them (FL channel rack)
+	auto central = new QWidget(this);
+	auto centralLayout = new QVBoxLayout(central);
+	centralLayout->setContentsMargins(0, 0, 0, 0);
+	centralLayout->setSpacing(0);
+	centralLayout->addWidget(m_editor, 1);
+	centralLayout->addWidget(new PatternRackBar(ps, central));
+	setCentralWidget(central);
 
 	setAcceptDrops(true);
 	m_toolBar->setAcceptDrops(true);
@@ -310,6 +320,7 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	m_patternComboBox->setModel(&ps->m_patternComboBoxModel);
 
 	patternSelectionToolBar->addWidget(m_patternComboBox);
+	patternSelectionToolBar->addWidget(new PatternColorButton(ps, &ps->m_patternComboBoxModel, m_toolBar));
 
 
 	// Track actions

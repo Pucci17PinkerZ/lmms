@@ -50,6 +50,11 @@ public:
 	Q_PROPERTY(QColor noteBorderColor READ getNoteBorderColor WRITE setNoteBorderColor)
 	Q_PROPERTY(QColor mutedNoteFillColor READ getMutedNoteFillColor WRITE setMutedNoteFillColor)
 	Q_PROPERTY(QColor mutedNoteBorderColor READ getMutedNoteBorderColor WRITE setMutedNoteBorderColor)
+	//! Corner radius of the pattern editor steps (0 = square, LMMS default)
+	Q_PROPERTY(int stepRadius READ stepRadius WRITE setStepRadius)
+
+	int stepRadius() const { return m_stepRadius; }
+	void setStepRadius(int r) { m_stepRadius = r; }
 
 	QColor const & getNoteFillColor() const { return m_noteFillColor; }
 	void setNoteFillColor(QColor const & color) { m_noteFillColor = color; }
@@ -110,6 +115,7 @@ private:
 	QStaticText m_staticTextName;
 
 	bool m_legacySEPattern;
+	int m_stepRadius = 0;
 
 	bool isResizableBeforeStart() override { return false; }
 	

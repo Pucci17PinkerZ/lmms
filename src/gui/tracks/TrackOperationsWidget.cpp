@@ -38,6 +38,7 @@
 #include "ColorChooser.h"
 #include "ConfigManager.h"
 #include "embed.h"
+#include "PatternColorButton.h"
 #include "Engine.h"
 #include "InstrumentTrackView.h"
 #include "lmms_math.h"
@@ -303,6 +304,9 @@ void TrackOperationsWidget::updateMenu()
 
 	QMenu* colorMenu = toMenu->addMenu(tr("Track color"));
 	colorMenu->setIcon(embed::getIconPixmap("colorize"));
+	// Quick palette (the pattern colors), then the full chooser
+	PatternColorButton::fillColorMenu(colorMenu, m_trackView->getTrack(), this);
+	colorMenu->addSeparator();
 	colorMenu->addAction(tr("Change"), this, SLOT(selectTrackColor()));
 	colorMenu->addAction(tr("Reset"), this, SLOT(resetTrackColor()));
 	colorMenu->addAction(tr("Pick random"), this, SLOT(randomizeTrackColor()));

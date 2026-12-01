@@ -24,6 +24,7 @@ SET(LMMS_SRCS
 	gui/LmmsStyle.cpp
 	gui/Lv2ViewBase.cpp
 	gui/MainApplication.cpp
+	gui/BrowserTree.cpp
 	gui/CommandPalette.cpp
 	gui/DockLayout.cpp
 	gui/FlLayout.cpp
@@ -63,7 +64,9 @@ SET(LMMS_SRCS
 
 	gui/editors/AutomationEditor.cpp
 	gui/editors/Editor.cpp
+	gui/editors/PatternColorButton.cpp
 	gui/editors/PatternEditor.cpp
+	gui/editors/PatternRackBar.cpp
 	gui/editors/PianoRoll.cpp
 	gui/editors/PositionLine.cpp
 	gui/editors/Rubberband.cpp

@@ -38,6 +38,7 @@
 
 #include "AboutDialog.h"
 #include "AutomationEditor.h"
+#include "BrowserTree.h"
 #include "ControllerRackView.h"
 #include "DeprecationHelper.h"
 #include "CommandPalette.h"
@@ -73,6 +74,7 @@
 #include "RemotePluginBase.h"
 #include "SetupDialog.h"
 #include "SideBar.h"
+#include "SideBarWidget.h"
 #include "SongEditor.h"
 #include "SubWindow.h"
 #include "TemplatesMenu.h"
@@ -116,29 +118,33 @@ MainWindow::MainWindow() :
 	ConfigManager* confMgr = ConfigManager::inst();
 	bool sideBarOnRight = confMgr->value("ui", "sidebaronright").toInt();
 
+	// Browsers: side bar tabs (classic) or one tree (docking)
+	QList<SideBarWidget*> browsers;
+	auto addBrowser = [&browsers](SideBarWidget* b) { browsers.append(b); };
+
 	emit initProgress(tr("Preparing plugin browser"));
-	sideBar->appendTab( new PluginBrowser( splitter ) );
+	addBrowser(new PluginBrowser(splitter));
 	emit initProgress(tr("Preparing file browsers"));
 
-	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Favorites, ConfigManager::inst()->favoriteItems().join("*"), FileItem::defaultFilters(), "My Favorites",
+	addBrowser(new FileBrowser(FileBrowser::Type::Favorites, ConfigManager::inst()->favoriteItems().join("*"), FileItem::defaultFilters(), "My Favorites",
 		embed::getIconPixmap("star").transformed(QTransform().rotate(90)), splitter, false, "", ""));
 
-	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal,
+	addBrowser(new FileBrowser(FileBrowser::Type::Normal,
 		confMgr->userProjectsDir() + "*" + confMgr->factoryProjectsDir(), "*.mmp *.mmpz *.xml *.mid *.mpt",
 		tr("My Projects"), embed::getIconPixmap("project_file").transformed(QTransform().rotate(90)), splitter, false,
 		confMgr->userProjectsDir(), confMgr->factoryProjectsDir()));
 
-	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal,
+	addBrowser(new FileBrowser(FileBrowser::Type::Normal,
 		confMgr->userSamplesDir() + "*" + confMgr->factorySamplesDir(), FileItem::defaultFilters(), tr("My Samples"),
 		embed::getIconPixmap("sample_file").transformed(QTransform().rotate(90)), splitter, false,
 		confMgr->userSamplesDir(), confMgr->factorySamplesDir()));
 
-	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal,
+	addBrowser(new FileBrowser(FileBrowser::Type::Normal,
 		confMgr->userPresetsDir() + "*" + confMgr->factoryPresetsDir(), "*.xpf *.cs.xml *.xiz *.lv2", tr("My Presets"),
 		embed::getIconPixmap("preset_file").transformed(QTransform().rotate(90)), splitter, false,
 		confMgr->userPresetsDir(), confMgr->factoryPresetsDir()));
 
-	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal, QDir::homePath(), FileItem::defaultFilters(),
+	addBrowser(new FileBrowser(FileBrowser::Type::Normal, QDir::homePath(), FileItem::defaultFilters(),
 		tr("My Home"), embed::getIconPixmap("home").transformed(QTransform().rotate(90)), splitter, false));
 
 	QStringList root_paths;
@@ -161,8 +167,25 @@ MainWindow::MainWindow() :
 	}
 #endif
 
-	sideBar->appendTab(new FileBrowser(FileBrowser::Type::Normal, root_paths.join("*"), FileItem::defaultFilters(), title,
+	addBrowser(new FileBrowser(FileBrowser::Type::Normal, root_paths.join("*"), FileItem::defaultFilters(), title,
 		embed::getIconPixmap("computer").transformed(QTransform().rotate(90)), splitter, dirs_as_items));
+
+	BrowserTree* browserTree = nullptr;
+	if (DockLayout::enabled())
+	{
+		const char* treeIcons[] = {"tree_instruments", "tree_favorites", "tree_projects", "tree_samples",
+			"tree_presets", "tree_home", "tree_root"};
+		browserTree = new BrowserTree;
+		for (int i = 0; i < browsers.size(); ++i)
+		{
+			browserTree->addSection(browsers[i], i < 7 ? treeIcons[i] : "");
+		}
+		browserTree->restoreOpenSections();
+	}
+	else
+	{
+		for (SideBarWidget* b : browsers) { sideBar->appendTab(b); }
+	}
 
 	// Docking on: the browser is a panel, the workspace is the central area.
 	// Docking off: classic LMMS (browser + workspace in one splitter).
@@ -199,17 +222,13 @@ MainWindow::MainWindow() :
 
 	if (m_dock)
 	{
-		// Browser panel: tab buttons + their content
-		auto browser = new QWidget;
-		auto browserBox = new QHBoxLayout(browser);
-		browserBox->setSpacing(0);
-		browserBox->setContentsMargins(0, 0, 0, 0);
-		browserBox->addWidget(sideBar);
-		browserBox->addWidget(splitter, 1);
-		browser->setWindowTitle(tr("Browser"));
+		// Browser panel: all browsers in one tree
+		sideBar->hide();
+		splitter->hide();
+		browserTree->setWindowTitle(tr("Browser"));
 
 		m_dock->setCentral(m_workspace);
-		m_dock->addPanel(browser, DockLayout::Browser, tr("Browser"), embed::getIconPixmap("home"));
+		m_dock->addPanel(browserTree, DockLayout::Browser, tr("Browser"), embed::getIconPixmap("tree_home"));
 		hbox->addWidget(m_dock->widget());
 	}
 	else

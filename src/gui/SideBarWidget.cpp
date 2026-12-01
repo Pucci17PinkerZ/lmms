@@ -56,8 +56,20 @@ SideBarWidget::SideBarWidget( const QString & _title, const QPixmap & _icon,
 
 
 
+void SideBarWidget::setHeaderVisible(bool visible)
+{
+	m_headerVisible = visible;
+	m_closeBtn->setVisible(visible);
+	resizeEvent(nullptr);
+	update();
+}
+
+
+
+
 void SideBarWidget::paintEvent( QPaintEvent * )
 {
+	if (!m_headerVisible) { return; }
 	QPainter p( this );
 	p.fillRect( 0, 0, width(), 27, palette().highlight().color() );
 
@@ -81,6 +93,11 @@ void SideBarWidget::paintEvent( QPaintEvent * )
 
 void SideBarWidget::resizeEvent( QResizeEvent * )
 {
+	if (!m_headerVisible)
+	{
+		m_contents->setGeometry(rect().adjusted(2, 2, -2, -2));
+		return;
+	}
 	const int MARGIN = 6;
 	m_contents->setGeometry( MARGIN, 40 + MARGIN, width() - MARGIN * 2,
 						height() - MARGIN * 2 - 40 );

@@ -28,6 +28,8 @@
 #include <QIcon>
 #include <QPainter>
 #include <QPalette>
+#include <QEvent>
+#include <QPointer>
 #include <QTimer>
 
 #include <DockAreaWidget.h>
@@ -85,7 +87,21 @@ DockLayout::DockLayout(QWidget* parent) :
 
 	m_manager = new CDockManager(parent);
 	m_manager->setObjectName("dockManager");
+	m_manager->installEventFilter(this);
 	s_instance = this;
+}
+
+
+bool DockLayout::eventFilter(QObject* watched, QEvent* event)
+{
+	// Preset sizes are in percent of the window: redo them while it grows
+	if (watched == m_manager && event->type() == QEvent::Show) { m_sizingClock.start(); }
+	if (watched == m_manager && event->type() == QEvent::Resize && m_sizing
+		&& m_sizingClock.isValid() && m_sizingClock.elapsed() < 10000)
+	{
+		QTimer::singleShot(0, this, [this]() { if (m_sizing) { m_sizing(); } });
+	}
+	return QObject::eventFilter(watched, event);
 }
 
 
@@ -332,7 +348,7 @@ void DockLayout::applyPreset(const QString& idIn)
 		left = m_manager->addDockWidget(LeftDockWidgetArea, browser);
 		pattern->setAsCurrentTab();
 		// Wide enough for 16 steps when the window allows it
-		sidePx = pattern->widget()->sizeHint().width() + 8;
+		sidePx = std::max(pattern->widget()->sizeHint().width() + 8, 680);
 	}
 
 	m_currentPreset = id;
@@ -341,11 +357,16 @@ void DockLayout::applyPreset(const QString& idIn)
 	// Splitter sizes need real geometry: do it once the layout settled
 	// The mixer needs its faders fully visible: at least its own height
 	const int mixerPx = mixer->widget()->minimumSizeHint().height() + 32;
-	QTimer::singleShot(0, this, [this, left, side, bottom, sidePercent, bottomPercent, mixerPx, sidePx]() {
-		setSizes(left, 18);
-		setSizes(side, sidePercent, sidePx);
-		setSizes(bottom, bottomPercent, mixerPx);
-	});
+	// Areas can be deleted later (panels dragged away): keep guarded pointers
+	QPointer<ads::CDockAreaWidget> l = left, sd = side, b = bottom;
+	m_sizing = [this, l, sd, b, sidePercent, bottomPercent, mixerPx, sidePx]() {
+		setSizes(l, 16, 220);
+		setSizes(sd, sidePercent, sidePx);
+		setSizes(b, bottomPercent, mixerPx);
+	};
+	// Run now, and again while the main window is still growing (startup)
+	m_sizingClock.start();
+	QTimer::singleShot(0, this, [this]() { if (m_sizing) { m_sizing(); } });
 
 	emit presetChanged(id);
 }

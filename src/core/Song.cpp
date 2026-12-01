@@ -48,6 +48,7 @@
 #include "MidiClip.h"
 #include "PatternEditor.h"
 #include "PatternStore.h"
+#include "PatternColors.h"
 #include "PatternTrack.h"
 #include "PianoRoll.h"
 #include "ProjectJournal.h"
@@ -809,7 +810,10 @@ void Song::removeBar()
 void Song::addPatternTrack()
 {
 	Track * t = Track::create(Track::Type::Pattern, this);
-	Engine::patternStore()->setCurrentPattern(dynamic_cast<PatternTrack*>(t)->patternIndex());
+	const int index = dynamic_cast<PatternTrack*>(t)->patternIndex();
+	// Each new pattern gets the next color of the pattern palette
+	if (!isLoadingProject()) { t->setColor(patternColor(index)); }
+	Engine::patternStore()->setCurrentPattern(index);
 }
 
 
