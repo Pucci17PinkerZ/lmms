@@ -1,4 +1,4 @@
-# Guide HJKL (fl-v0.5.0)
+# Guide des touches (fl-v1.0.0)
 
 Ce qui change à l'écran, et les touches. Tout se modifie dans **Settings > Keyboard shortcuts**.
 
@@ -36,10 +36,32 @@ Ce qui change à l'écran, et les touches. Tout se modifie dans **Settings > Key
 | `Ctrl+,` | Settings |
 | `F1` | Astuces |
 | `F11` | Plein écran |
+| `Ctrl+T` | Clavier = piano (allumé) / lettres = outils (éteint) |
+| `F4` | Nouveau pattern vide (avec son nom) |
+| `F2` | Renommer le pattern ; `F2` encore = couleur suivante (dans le Mixer : renommer le canal) |
+| `Alt+C` | Cloner le pattern |
+| `F8` | Ajouter un instrument (liste sous la souris) |
+| `F12` | Fermer toutes les fenêtres de plugins |
 
 Note GNOME : `Ctrl+Super` (cahier des charges) est pris par le bureau, d'où `Ctrl+Alt`.
 
-## Outils (Piano Roll)
+## Lettres-outils (clavier = piano éteint, `Ctrl+T`)
+
+Dans la Playlist et le Piano Roll, comme FL : `P` dessin, `B` pinceau, `D` gomme,
+`T` muet (Playlist), `C` ciseaux, `E` sélection, `Z` zoom, `Y` lecture.
+
+## Gestes (potards, faders)
+
+Glisser ; `Ctrl` ou `Shift` = fin ; `Alt+clic` ou clic du milieu = défaut ; clic droit = menu ;
+`Ctrl+glisser` = lier / automatiser ; double-clic = taper une valeur. La hint bar les rappelle.
+
+## Pattern Editor : sélection et groupes
+
+`Ctrl+clic` sur un nom = sélectionner (barre verte), `Shift+clic` = plage. Bouton **Selection** :
+cloner, supprimer, monter / descendre (`Alt+haut/bas`), colorer, grouper. Liste **Group** ou
+`PgUp` / `PgDn` : n'afficher qu'un groupe.
+
+## Outils (Piano Roll, touches LMMS)
 
 | Touche | Outil |
 |---|---|

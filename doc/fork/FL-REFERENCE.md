@@ -105,25 +105,23 @@ logique pour un humain**. Chaque nouvelle fonction du fork se compare d'abord à
 
 ---
 
-## 2. Où en est le fork (fl-v0.5.0)
+## 2. Où en est le fork (fl-v1.0.0)
 
 | Règle | État | Détail |
 |---|---|---|
-| R1 hint bar | Partiel | Nom + valeur en direct. Manque : icônes d'actions possibles, aide sur tous les contrôles |
-| R2 gestes communs | À vérifier | Comportements LMMS (Ctrl/Shift/Alt) pas encore comparés un par un |
-| R3 menu de fenêtre | Non | Les éditeurs n'ont pas tous un menu au même endroit |
-| R4 outils + lettres | Partiel | Colonne d'outils ok ; lettres seules impossibles sans l'interrupteur `Ctrl+T` ; pas de muet ni de pinceau |
-| R5 touches F | Fait | F5 F6 F7 F9 en bascule, + `Alt+1..4`. Manque F8 (plugins), F12 (tout fermer) |
-| R6 dispositions | Fait | 4 dispositions, flottants, sauvegarde. Manque : « enregistrer ma disposition » |
-| R7 patterns | Partiel | Couleur auto. Manque `F4`, `F2` renommer + cycle de couleur |
-| R8 Channel Rack | Partiel | Bouton +, retirer, pas arrondis. Manque : sélection multiple, actions groupées, **groupes de canaux** |
-| R9 liens | Non | Pas de propagation nom/couleur entre piste, instrument et mixer |
-| R10 navigateur | Partiel | Arbre avec icônes. Manque : onglet projet, favoris étoile, recherche globale |
-| R11 mixer | Partiel | Existant LMMS ; pas de solo `Ctrl+clic`, pas de tailles d'affichage |
-| R12 thème | Partiel | Palettes à chaud. Manque : réglages teinte/contraste, A/B |
-| R13 confort | Partiel | Échelle + texte par zone, accueil. Manque : barre d'outils éditable, niveau d'animations |
-
----
+| R1 hint bar | Fait | Nom, valeur, gestes possibles du contrôle survolé |
+| R2 gestes communs | Fait | Alt+clic défaut, Ctrl fin, clic milieu défaut, clic droit menu |
+| R3 menu de fenêtre | Partiel | Menu d'onglets ADS sur chaque zone ; pas de menu unifié propre à chaque éditeur |
+| R4 outils + lettres | Fait | Ctrl+T, lettres P B D T C E Z Y, Gomme / Muet / Pinceau (Playlist), Pinceau (Piano roll) |
+| R5 touches F | Fait | F2 F4 F5 F6 F7 F8 F9 F12, Alt+1..4 |
+| R6 dispositions | Fait | 4 dispositions + My layout, flottants, sauvegarde |
+| R7 patterns | Fait | F4, F2 + cycle de couleur, Alt+C, couleur auto |
+| R8 Channel Rack | Fait | +/−, sélection, actions groupées, groupes de canaux |
+| R9 liens | Partiel | Couleur + nom instrument → canal de mixer ; pas encore playlist ↔ instrument |
+| R10 navigateur | Partiel | Arbre + catégorie Projet ; pas de favoris étoile ni recherche globale |
+| R11 mixer | Partiel | F2 renommer (LMMS) ; pas de tailles d'affichage |
+| R12 thème | Fait | Palettes à chaud, teinte / saturation / luminosité / contraste, A/B |
+| R13 confort | Partiel | Échelle, texte par zone, haute visibilité, accueil ; pas de barre d'outils éditable |
 
 ## 3. Suite proposée (par priorité)
 

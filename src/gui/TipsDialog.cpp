@@ -224,19 +224,51 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			{"view.fullscreen"}, {}},
 		{edit, tr("Add or remove instruments"),
 			tr("In the Pattern Editor, the + button under the tracks adds an instrument (like the FL channel "
-			   "rack). Select tracks and use - to remove them."),
+			   "rack), - removes one. F8 adds one from anywhere."),
 			{}, {"+", "-"}},
 		{edit, tr("Color your patterns"),
 			tr("New patterns get their own color. Right click a pattern track > Color to change it: "
-			   "its clips in the playlist follow."),
+			   "its clips in the playlist follow, and an instrument's color goes to its mixer channel."),
 			{}, {tr("Right click")}},
-		{edit, tr("The tools panel"),
-			tr("Left of the piano roll and the playlist: draw, delete, select, scissors, pitch bend, zoom. "
-			   "In the piano roll: Shift+D draw, Shift+E delete, Shift+S select, Shift+K scissors."),
-			{}, {"Shift+D", "Shift+K"}},
+		{edit, tr("Letters are tools (like FL)"),
+			tr("Press Ctrl+T to switch the typing keyboard: lit = it plays notes; off = letters are tools in "
+			   "the piano roll and the playlist: P draw, B paint, D delete, T mute, C cut, E select, Z zoom, Y play."),
+			{"keyboard.typingPiano"}, {"P", "B", "D", "C"}},
+		{edit, tr("Paint, delete, mute"),
+			tr("Paint (B) repeats clips or notes while you drag. Delete (D) and Mute (T) work with one click "
+			   "on a clip. The tools panel on the left shows the active tool."),
+			{}, {"B", "D", "T"}},
+		{edit, tr("Patterns, the FL way"),
+			tr("F4: new empty pattern (with its name). F2: rename the pattern, press F2 again to try the next "
+			   "color. Alt+C: clone the pattern."),
+			{"pattern.new", "pattern.rename", "pattern.clone"}, {}},
+		{edit, tr("Select tracks, act on all of them"),
+			tr("In the pattern editor, Ctrl+click a track name to select it (green bar), Shift+click for a range. "
+			   "The Selection button clones, deletes, colors or moves them (Alt+Up / Alt+Down)."),
+			{}, {"Ctrl+Click", "Shift+Click"}},
+		{edit, tr("Channel groups"),
+			tr("Selection > Group selected: put tracks in a group (Drums, Leads...). The Group list, or PgUp / "
+			   "PgDn, shows one group only. New instruments go into the group on screen."),
+			{}, {"PgUp", "PgDn"}},
+		{edit, tr("Knobs: the same gestures everywhere"),
+			tr("Drag to change, hold Ctrl (or Shift) for fine changes, Alt+click or middle click for the "
+			   "default value, right-click for the menu. The hint bar lists them."),
+			{}, {"Alt+Click", "Ctrl+Drag"}},
 		{edit, tr("Undo anything"),
 			tr("Every edit can be undone, in every editor."),
 			{"edit.undo", "edit.redo"}, {}},
+		{windows, tr("Plugins: add, close"),
+			tr("F8 opens the instrument list under the mouse: pick one, it goes into the pattern editor. "
+			   "F12 closes every plugin window."),
+			{"window.pluginPicker", "window.closePlugins"}, {}},
+		{windows, tr("Your own layout"),
+			tr("Settings > Layout > Save the current layout: it becomes \"My layout\", next to HJKL, FL classic, "
+			   "Compose and Mix (Ctrl+Alt+L goes through them)."),
+			{"layout.next"}, {}},
+		{look, tr("Tune the colors"),
+			tr("Settings > Theme: a palette, then hue, saturation, brightness and contrast on top. A and B keep "
+			   "two versions to compare. High visibility (Interface size) draws thick outlines."),
+			{"settings.theme"}, {}},
 		{look, tr("Make it yours"),
 			tr("Settings: color palette, interface size, knob and fader styles, and every keyboard shortcut."),
 			{"settings.open"}, {}},

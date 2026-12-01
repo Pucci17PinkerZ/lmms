@@ -3,6 +3,48 @@
 Versions du fork, indépendantes de la version LMMS (1.3.0-alpha).
 Tags git : `fl-v<version>`.
 
+## fl-v1.0.0 — 2026-12-01 — mise à jour majeure (base : manuel FL Studio)
+
+Méthode : `doc/fork/METHOD.md` (cycle en 7 étapes, portes de qualité, checklist).
+Référence : `doc/fork/FL-REFERENCE.md` (règles R1–R13 tirées du manuel FL).
+Scénarios rejouables : `tools/ui/scenario.sh` (un par fonction, avec captures).
+
+**Lot 1 — Les mêmes gestes partout (R1, R2, R4)**
+- Potards / faders : `Alt+clic` = valeur par défaut, `Ctrl` maintenu = réglage fin.
+- Hint bar sur 3 lignes : nom, valeur, et **les gestes possibles** du contrôle survolé.
+- Interrupteur **clavier = piano** (`Ctrl+T`, bouton en haut à droite). Coupé : les
+  lettres FL sont des outils dans la Playlist et le Piano Roll :
+  `P` dessin, `B` pinceau, `D` gomme, `T` muet, `C` ciseaux, `E` sélection, `Z` zoom, `Y` lecture.
+- Playlist : nouveaux outils **Gomme**, **Muet** (un clic sur un clip) et **Pinceau** (répète les clips en glissant).
+- Piano Roll : outil **Pinceau** (pose des notes en glissant).
+
+**Lot 2 — Channel Rack complet (R7, R8)**
+- `F4` nouveau pattern vide (avec son nom), `F2` renommer + couleur (`F2` encore = couleur
+  suivante), `Alt+C` cloner le pattern.
+- Pattern Editor : sélection de pistes (`Ctrl+clic` / `Shift+clic` sur le nom, barre verte),
+  bouton **Selection** : cloner, supprimer, monter / descendre (`Alt+haut/bas`), colorer
+  (dégradé, aléatoire), grouper.
+- **Groupes de canaux** : liste « Group » + `PgUp` / `PgDn`, nouveaux instruments dans le
+  groupe affiché. Sauvé dans le projet (attribut optionnel `flgroup`, ignoré ailleurs).
+
+**Lot 3 — Tout est relié (R9, R10, R11)**
+- La couleur (et le nom, tant que le canal a son nom par défaut) d'un instrument passe à
+  son **canal de mixer** (option dans Settings > Layout).
+- Arbre de gauche : catégorie **Current project** (instruments, patterns, canaux de mixer ;
+  double-clic pour ouvrir / afficher).
+- `F2` dans le Mixer renomme toujours le canal sélectionné.
+
+**Lot 4 — Confort (R5, R6, R12, R13)**
+- **My layout** : enregistrer la disposition actuelle comme 5e préréglage.
+- `F8` sélecteur d'instruments sous la souris ; `F12` ferme toutes les fenêtres de plugins.
+- Thème : **teinte, saturation, luminosité, contraste** par-dessus la palette, comparaison **A / B**.
+- Mode **haute visibilité** : contours épais au survol et au focus.
+
+**Astuces** : 21 cartes (nouvelles : lettres, outils, patterns, sélection, groupes, gestes, F8/F12, disposition, couleurs).
+
+**Vérifié** : build, 8 tests unitaires, thème à jour + lint 0 FAIL, scénarios écran de chaque lot.
+Rendu audio : voir « Écarts » dans le ROADMAP (variation déjà présente avant cette version).
+
 ## fl-v0.5.0 — 2026-12-01
 
 **Cahier des charges `HJKL.md`** (12 points + maquette). Plan et décisions : `doc/fork/ROADMAP.md`.

@@ -86,31 +86,41 @@ Source : cahier des charges `HJKL.md` (12 points + maquette), décisions prises 
 Chaque étape cite sa règle de `doc/fork/FL-REFERENCE.md`.
 
 ## Lot 1 — Les mêmes gestes partout (R1, R2, R4)
-- [ ] 1.1 Potards / faders : `Alt+clic` = valeur par défaut (le clic du milieu le fait déjà), `Ctrl` maintenu pendant le glisser = réglage fin.
-- [ ] 1.2 Hint bar : 3e ligne avec les gestes possibles sur le contrôle survolé (clic droit, Alt+clic, Ctrl+glisser, double-clic).
-- [ ] 1.3 Interrupteur **clavier = piano** (`Ctrl+T`), visible dans la barre du haut.
-- [ ] 1.4 Lettres FL dans la Playlist et le Piano Roll quand l'interrupteur est coupé : `P` dessin, `B` pinceau, `D` gomme, `T` muet, `C` ciseaux, `E` sélection, `Z` zoom, `Y` lecture.
-- [ ] 1.5 Playlist : nouveaux outils Muet, Gomme, Pinceau (répète le clip en glissant).
-- [ ] 1.6 Piano Roll : outil Pinceau (pose des notes en glissant).
+- [x] 1.1 Potards / faders : `Alt+clic` = valeur par défaut (le clic du milieu le fait déjà), `Ctrl` maintenu pendant le glisser = réglage fin.
+- [x] 1.2 Hint bar : 3e ligne avec les gestes possibles sur le contrôle survolé (clic droit, Alt+clic, Ctrl+glisser, double-clic).
+- [x] 1.3 Interrupteur **clavier = piano** (`Ctrl+T`), visible dans la barre du haut.
+- [x] 1.4 Lettres FL dans la Playlist et le Piano Roll quand l'interrupteur est coupé : `P` dessin, `B` pinceau, `D` gomme, `T` muet, `C` ciseaux, `E` sélection, `Z` zoom, `Y` lecture.
+- [x] 1.5 Playlist : nouveaux outils Muet, Gomme, Pinceau (répète le clip en glissant).
+- [x] 1.6 Piano Roll : outil Pinceau (pose des notes en glissant).
 
 ## Lot 2 — Channel Rack complet (R7, R8)
-- [ ] 2.1 Patterns : `F4` nouveau pattern vide, `F2` renommer + cycle de couleur, `Alt+C` cloner.
-- [ ] 2.2 Pattern Editor : sélection de pistes (clic sur la pastille de la piste, Ctrl / Shift), actions groupées : cloner, supprimer, colorer (dégradé / aléatoire), monter / descendre (`Alt+flèches`).
-- [ ] 2.3 **Groupes de canaux** : chaque piste peut avoir un groupe ; filtre d'affichage dans le Pattern Editor (`PgUp` / `PgDn`) ; sauvé dans le projet (attribut optionnel).
+- [x] 2.1 Patterns : `F4` nouveau pattern vide, `F2` renommer + cycle de couleur, `Alt+C` cloner.
+- [x] 2.2 Pattern Editor : sélection de pistes (clic sur la pastille de la piste, Ctrl / Shift), actions groupées : cloner, supprimer, colorer (dégradé / aléatoire), monter / descendre (`Alt+flèches`).
+- [x] 2.3 **Groupes de canaux** : chaque piste peut avoir un groupe ; filtre d'affichage dans le Pattern Editor (`PgUp` / `PgDn`) ; sauvé dans le projet (attribut optionnel).
 
 ## Lot 3 — Tout est relié (R9, R10, R11)
-- [ ] 3.1 Couleur et nom d'un instrument propagés à son canal de mixer (option).
-- [ ] 3.2 Navigateur : catégorie **Projet** dans l'arbre (instruments, patterns, effets du projet).
-- [ ] 3.3 Mixer : `F2` renomme le canal sélectionné.
+- [x] 3.1 Couleur et nom d'un instrument propagés à son canal de mixer (option).
+- [x] 3.2 Navigateur : catégorie **Projet** dans l'arbre (instruments, patterns, effets du projet).
+- [x] 3.3 Mixer : `F2` renomme le canal sélectionné.
 
 ## Lot 4 — Confort (R5, R6, R12, R13)
-- [ ] 4.1 **Ma disposition** : enregistrer la disposition actuelle comme préréglage perso.
-- [ ] 4.2 `F12` ferme toutes les fenêtres de plugins ; `F8` ouvre un sélecteur d'instruments.
-- [ ] 4.3 Thème : teinte / saturation / luminosité / contraste par-dessus la palette, en direct, avec comparaison A/B.
-- [ ] 4.4 Mode **haute visibilité** (contours de survol et de focus épais).
+- [x] 4.1 **Ma disposition** : enregistrer la disposition actuelle comme préréglage perso.
+- [x] 4.2 `F12` ferme toutes les fenêtres de plugins ; `F8` ouvre un sélecteur d'instruments.
+- [x] 4.3 Thème : teinte / saturation / luminosité / contraste par-dessus la palette, en direct, avec comparaison A/B.
+- [x] 4.4 Mode **haute visibilité** (contours de survol et de focus épais).
 
 ## Lot 5 — Livraison
-- [ ] 5.1 `tools/ui/scenario.sh` : un scénario rejouable par fonction (xdotool + capture).
-- [ ] 5.2 Portes de qualité (METHOD §2), relecture complète du diff.
-- [ ] 5.3 CHANGELOG, guide des touches, Astuces, FL-REFERENCE (tableau d'état), tag `fl-v1.0.0`, push.
-- [ ] 5.4 Installation sur le PC (avec accord).
+- [x] 5.1 `tools/ui/scenario.sh` : un scénario rejouable par fonction (xdotool + capture).
+- [x] 5.2 Portes de qualité (METHOD §2), relecture complète du diff.
+- [x] 5.3 CHANGELOG, guide des touches, Astuces, FL-REFERENCE (tableau d'état), tag `fl-v1.0.0`, push.
+- [x] 5.4 Installation sur le PC (avec accord).
+
+## Écarts fl-v1.0.0 (à savoir)
+
+- Gomme / Muet de la Playlist : un clic par clip (pas encore « glisser sur plusieurs clips »).
+- Piano Roll : pas d'outil Muet (les notes LMMS n'ont pas d'état muet).
+- Groupes de canaux : seulement dans le Pattern Editor (comme le Channel Rack de FL).
+- Rendu audio : la démo boom bap ne sort pas toujours identique à l'octet près (quelques
+  trames, à des endroits différents d'un rendu à l'autre). Comparaison avec fl-v0.5.0 : voir CHANGELOG.
+- Pas encore : favoris étoile et recherche globale du navigateur, tailles du mixer, barre
+  d'outils éditable, menu de fenêtre unifié (R3), lien piste de playlist ↔ instrument.
