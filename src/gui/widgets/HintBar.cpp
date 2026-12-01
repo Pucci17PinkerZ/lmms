@@ -25,6 +25,7 @@
 #include <QApplication>
 #include <QEvent>
 #include <QLabel>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include "AutomatableModel.h"
@@ -54,19 +55,40 @@ QString tooltipOf(QWidget* w)
 	return {};
 }
 
+//! Gestures of a widget that is not a knob/fader (buttons with a menu, editors)
+QString gesturesOf(QWidget* w)
+{
+	for (int i = 0; w && i <= TooltipSearchDepth; ++i, w = w->parentWidget())
+	{
+		if (auto button = qobject_cast<QToolButton*>(w); button && button->menu())
+		{
+			return button->popupMode() == QToolButton::InstantPopup
+				? HintBar::tr("Click: menu")
+				: HintBar::tr("Click: action  -  arrow: menu");
+		}
+		if (w->contextMenuPolicy() == Qt::CustomContextMenu || w->contextMenuPolicy() == Qt::ActionsContextMenu)
+		{
+			return HintBar::tr("Right-click: menu");
+		}
+	}
+	return {};
+}
+
 } // namespace
 
 HintBar::HintBar(QWidget* parent) :
 	QFrame(parent),
 	m_title(new QLabel(this)),
-	m_value(new QLabel(this))
+	m_value(new QLabel(this)),
+	m_gestures(new QLabel(this))
 {
 	setObjectName("hintBar");
-	setFixedSize(240, 44);
+	setFixedSize(300, 58);
 
 	m_title->setObjectName("hintBarTitle");
 	m_value->setObjectName("hintBarValue");
-	for (QLabel* label : {m_title, m_value})
+	m_gestures->setObjectName("hintBarGestures");
+	for (QLabel* label : {m_title, m_value, m_gestures})
 	{
 		label->setTextFormat(Qt::PlainText);
 		label->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -77,6 +99,7 @@ HintBar::HintBar(QWidget* parent) :
 	layout->setSpacing(2);
 	layout->addWidget(m_title);
 	layout->addWidget(m_value);
+	layout->addWidget(m_gestures);
 	layout->addStretch();
 
 	// Watch the whole application for "mouse entered a widget".
@@ -122,6 +145,8 @@ void HintBar::showFor(QWidget* w)
 			m_automated = model->isAutomated();
 			const QString name = model->displayName().isEmpty() ? tooltipOf(w) : model->displayName();
 			m_title->setText(name);
+			// FL rule: say which hidden gestures this control accepts
+			m_gestures->setText(tr("Right-click menu | Alt+click reset | Ctrl+drag link"));
 			m_modelConnection = connect(model, &Model::dataChanged, this, &HintBar::showModelValue);
 			showModelValue();
 			return;
@@ -131,8 +156,16 @@ void HintBar::showFor(QWidget* w)
 	// Anything else: its tooltip, if it has one. Otherwise keep the last title
 	// (no flicker over empty space) but drop the value: it is no longer live.
 	const QString tip = tooltipOf(w);
-	if (!tip.isEmpty()) { m_title->setText(tip); }
+	const QString gestures = gesturesOf(w);
+	// Nothing to say about this spot: show the general help, not empty lines
+	if (tip.isEmpty() && gestures.isEmpty())
+	{
+		clear();
+		return;
+	}
+	m_title->setText(tip.isEmpty() ? m_title->text() : tip);
 	m_value->clear();
+	m_gestures->setText(gestures);
 }
 
 void HintBar::showModelValue()
@@ -150,6 +183,7 @@ void HintBar::clear()
 	m_model = nullptr;
 	m_title->setText(tr("Hint bar"));
 	m_value->setText(tr("Hover a control to see its value"));
+	m_gestures->setText(tr("Ctrl+Tab: find any command  -  F1: tips"));
 }
 
 } // namespace lmms::gui

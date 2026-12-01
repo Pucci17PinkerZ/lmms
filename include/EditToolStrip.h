@@ -45,17 +45,23 @@ public:
 	EditToolStrip(QWidget* parent, std::function<int()> currentMode);
 
 	//! Add a tool: `mode` is what currentMode() returns while it is active
+	//! `letter`: FL one-key shortcut, active only when the typing keyboard
+	//! does not play notes (KeyboardMode, Ctrl+T)
 	void addTool(int mode, const QString& iconName, const QString& name,
-		const QString& keys, std::function<void()> activate);
+		const QString& keys, std::function<void()> activate, QChar letter = {});
 	//! A button that is not a mode (e.g. zoom in)
-	void addCommand(const QString& iconName, const QString& name, const QString& keys, std::function<void()> run);
+	void addCommand(const QString& iconName, const QString& name, const QString& keys, std::function<void()> run,
+		QChar letter = {});
 
 private:
 	void refresh();
+	void addLetter(QChar letter, const QString& name, std::function<void()> run);
+	void updateLetters();
 
 	std::function<int()> m_currentMode;
 	QActionGroup* m_group;
 	QList<QPair<int, QAction*>> m_tools;
+	QList<QAction*> m_letters; //!< one-key shortcuts (enabled when typing != piano)
 	QTimer m_timer;
 };
 

@@ -137,6 +137,7 @@ protected:
 	void dropEvent( QDropEvent * de ) override;
 	void mousePressEvent( QMouseEvent * me ) override;
 	void mouseReleaseEvent( QMouseEvent * me ) override;
+	void mouseMoveEvent(QMouseEvent* me) override;
 	void paintEvent( QPaintEvent * pe ) override;
 	void resizeEvent( QResizeEvent * re ) override;
 
@@ -162,6 +163,10 @@ private:
 	TimePos getPosition( int mouseX );
 
 	TrackView * m_trackView;
+
+	// Paint tool (FL B): next free position while dragging
+	bool m_painting = false;
+	TimePos m_paintNext;
 
 	using clipViewVector = QVector<ClipView*>;
 	clipViewVector m_clipViews;

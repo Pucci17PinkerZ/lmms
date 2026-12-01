@@ -57,6 +57,7 @@
 #include "TipsDialog.h"
 #include "WelcomeDialog.h"
 #include "HintBar.h"
+#include "KeyboardMode.h"
 #include "Metronome.h"
 #include "MixerView.h"
 #include "GuiApplication.h"
@@ -503,6 +504,17 @@ void MainWindow::finalize()
 	m_toolBarLayout->addWidget( project_export, 0, 6 );
 	m_toolBarLayout->addWidget( m_metronomeToggle, 0, 7 );
 
+	// FL "Typing keyboard to piano" (Ctrl+T): lit = letters play notes,
+	// off = letters are tools (P B D T C E Z Y) in the piano roll and playlist
+	auto typing = new ToolButton(embed::getIconPixmap("typing_piano"), tr("Typing keyboard plays notes (Ctrl+T)"),
+		nullptr, nullptr, m_toolBar);
+	typing->setCheckable(true);
+	typing->setChecked(KeyboardMode::inst()->typingToPiano());
+	connect(typing, &ToolButton::clicked, this, [](bool on) { KeyboardMode::inst()->setTypingToPiano(on); });
+	connect(KeyboardMode::inst(), &KeyboardMode::changed, typing, &ToolButton::setChecked);
+	// Right side, after [1]..[4] (columns 8+ hold the song editor LCDs)
+	m_toolBarLayout->addWidget(typing, 0, 102, 2, 1, Qt::AlignRight | Qt::AlignVCenter);
+
 
 	// window-toolbar
 	auto song_editor_window = new ToolButton(embed::getIconPixmap("songeditor"), tr("Song Editor"), this,
@@ -748,6 +760,15 @@ void MainWindow::registerWindowShortcuts()
 			});
 	}
 
+	sm->add("keyboard.typingPiano", tr("Typing keyboard plays notes / letters are tools"), tr("General"),
+		keySequence(Qt::CTRL, Qt::Key_T), this, []() {
+			KeyboardMode::inst()->toggle();
+			TextFloat::displayMessage(tr("Typing keyboard"),
+				KeyboardMode::inst()->typingToPiano()
+					? tr("Letters play notes in the piano roll.")
+					: tr("Letters are tools: P draw, B paint, D delete, T mute, C cut, E select, Z zoom, Y play."),
+				embed::getIconPixmap("typing_piano"), 3000);
+		}, embed::getIconPixmap("typing_piano"));
 	sm->add("view.fullscreen", tr("Full screen"), tr("View"), QKeySequence(Qt::Key_F11), this,
 		[this]() { toggleFullscreen(); }, embed::getIconPixmap("fullscreen"));
 	sm->add("app.commandPalette", tr("Command palette"), tr("General"), keySequence(Qt::CTRL, Qt::Key_Tab), this,

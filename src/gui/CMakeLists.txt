@@ -30,6 +30,7 @@ SET(LMMS_SRCS
 	gui/DockLayout.cpp
 	gui/EditToolStrip.cpp
 	gui/FlLayout.cpp
+	gui/KeyboardMode.cpp
 	gui/MainWindow.cpp
 	gui/PanelSwitcher.cpp
 	gui/ShortcutManager.cpp

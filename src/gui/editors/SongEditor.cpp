@@ -967,7 +967,14 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	m_drawModeAction = m_editModeGroup->addAction(embed::getIconPixmap("edit_draw"), tr("Draw mode"));
 	m_knifeModeAction = m_editModeGroup->addAction(embed::getIconPixmap("edit_knife"), tr("Knife mode (split clips)"));
 	m_selectModeAction = m_editModeGroup->addAction(embed::getIconPixmap("edit_select"), tr("Edit mode (select and move)"));
+	// FL tools: delete, mute, paint (click / drag on clips)
+	m_eraseModeAction = m_editModeGroup->addAction(embed::getIconPixmap("tool_delete"), tr("Delete mode (click clips)"));
+	m_muteModeAction = m_editModeGroup->addAction(embed::getIconPixmap("tool_mute"), tr("Mute mode (click clips)"));
+	m_paintModeAction = m_editModeGroup->addAction(embed::getIconPixmap("tool_paint"), tr("Paint mode (drag to repeat clips)"));
 	m_drawModeAction->setChecked(true);
+	connect(m_eraseModeAction, &QAction::triggered, m_editor, &SongEditor::setEditModeErase);
+	connect(m_muteModeAction, &QAction::triggered, m_editor, &SongEditor::setEditModeMute);
+	connect(m_paintModeAction, &QAction::triggered, m_editor, &SongEditor::setEditModePaint);
 
 	connect(m_drawModeAction, SIGNAL(triggered()), m_editor, SLOT(setEditModeDraw()));
 	connect(m_knifeModeAction, SIGNAL(triggered()), m_editor, SLOT(setEditModeKnife()));
@@ -976,6 +983,9 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 	editActionsToolBar->addAction( m_drawModeAction );
 	editActionsToolBar->addAction( m_knifeModeAction );
 	editActionsToolBar->addAction( m_selectModeAction );
+	editActionsToolBar->addAction(m_paintModeAction);
+	editActionsToolBar->addAction(m_eraseModeAction);
+	editActionsToolBar->addAction(m_muteModeAction);
 
 	DropToolBar *timeLineToolBar = addDropToolBarToTop(tr("Timeline controls"));
 	m_editor->m_timeLine->addToolButtons(timeLineToolBar);
@@ -1038,17 +1048,22 @@ SongEditorWindow::SongEditorWindow(Song* song) :
 
 	// FL-like tools panel on the left side (same modes as the toolbar)
 	auto tools = new EditToolStrip(this, [this]() { return static_cast<int>(m_editor->editMode()); });
-	tools->addTool(static_cast<int>(SongEditor::EditMode::Draw), "tool_draw", tr("Draw"), {},
-		[this]() { m_drawModeAction->trigger(); });
-	tools->addTool(static_cast<int>(SongEditor::EditMode::Select), "tool_select", tr("Select"), {},
-		[this]() { m_selectModeAction->trigger(); });
-	tools->addTool(static_cast<int>(SongEditor::EditMode::Knife), "tool_slice", tr("Cut clips (scissors)"), {},
-		[this]() { m_knifeModeAction->trigger(); });
+	// Same tools and letters as the piano roll (FL: P B D T C E Z Y)
+	using M = SongEditor::EditMode;
+	auto tool = [tools](M mode, const char* icon, const QString& name, QAction* action, QChar letter) {
+		tools->addTool(static_cast<int>(mode), icon, name, {}, [action]() { action->trigger(); }, letter);
+	};
+	tool(M::Draw, "tool_draw", tr("Draw"), m_drawModeAction, 'P');
+	tool(M::Paint, "tool_paint", tr("Paint (drag to repeat clips)"), m_paintModeAction, 'B');
+	tool(M::Erase, "tool_delete", tr("Delete"), m_eraseModeAction, 'D');
+	tool(M::Mute, "tool_mute", tr("Mute clips"), m_muteModeAction, 'T');
+	tool(M::Knife, "tool_slice", tr("Cut clips (scissors)"), m_knifeModeAction, 'C');
+	tool(M::Select, "tool_select", tr("Select"), m_selectModeAction, 'E');
 	tools->addSeparator();
 	tools->addCommand("tool_zoom", tr("Zoom in"), tr("Ctrl+wheel"), [this]() {
 		m_editor->m_zoomingModel->setValue(m_editor->m_zoomingModel->value() + 1);
-	});
-	tools->addCommand("tool_play", tr("Play / pause"), "Space", [this]() { play(); });
+	}, 'Z');
+	tools->addCommand("tool_play", tr("Play / pause"), "Space", [this]() { play(); }, 'Y');
 	addToolBar(Qt::LeftToolBarArea, tools);
 }
 

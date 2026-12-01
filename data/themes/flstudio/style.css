@@ -1254,6 +1254,11 @@ lmms--gui--HintBar QLabel#hintBarValue {
 	font-size: 11px;
 }
 
+lmms--gui--HintBar QLabel#hintBarGestures {
+	color: #9a9a9a;
+	font-size: 10px;
+}
+
 /* ---------------------------------------------------------------------------
  * Dock panels (Qt Advanced Docking System): browser, editors, mixer
  * ------------------------------------------------------------------------- */

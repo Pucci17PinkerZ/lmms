@@ -56,6 +56,7 @@ private:
 
 	QLabel* m_title;
 	QLabel* m_value;
+	QLabel* m_gestures; //!< hidden gestures of the hovered control (FL rule R1)
 	QPointer<QWidget> m_hovered;              //!< widget currently described
 	QPointer<AutomatableModel> m_model;       //!< its model, if it has one
 	QMetaObject::Connection m_modelConnection;

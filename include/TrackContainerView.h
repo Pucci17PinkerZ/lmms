@@ -103,6 +103,10 @@ public:
 
 	virtual bool allowRubberband() const;
 	virtual bool knifeMode() const;
+	// FL tools (playlist): click a clip to delete / mute it, drag to paint clips
+	virtual bool eraseMode() const { return false; }
+	virtual bool muteMode() const { return false; }
+	virtual bool paintMode() const { return false; }
 
 	inline bool rubberBandActive() const
 	{

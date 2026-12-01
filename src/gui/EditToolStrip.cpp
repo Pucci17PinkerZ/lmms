@@ -26,6 +26,7 @@
 #include <QActionGroup>
 
 #include "embed.h"
+#include "KeyboardMode.h"
 
 namespace lmms::gui
 {
@@ -44,15 +45,20 @@ EditToolStrip::EditToolStrip(QWidget* parent, std::function<int()> currentMode) 
 	m_group->setExclusive(true);
 
 	connect(&m_timer, &QTimer::timeout, this, &EditToolStrip::refresh);
+	connect(KeyboardMode::inst(), &KeyboardMode::changed, this, &EditToolStrip::updateLetters);
 	m_timer.start(150);
 }
 
 
 void EditToolStrip::addTool(int mode, const QString& iconName, const QString& name,
-	const QString& keys, std::function<void()> activate)
+	const QString& keys, std::function<void()> activate, QChar letter)
 {
+	QStringList allKeys;
+	if (!letter.isNull()) { allKeys << QString(letter); }
+	if (!keys.isEmpty()) { allKeys << keys; }
 	QAction* a = addAction(embed::getIconPixmap(iconName.toStdString(), 20, 20),
-		keys.isEmpty() ? name : QString("%1 (%2)").arg(name, keys));
+		allKeys.isEmpty() ? name : QString("%1 (%2)").arg(name, allKeys.join(", ")));
+	if (!letter.isNull()) { addLetter(letter, name, activate); }
 	a->setCheckable(true);
 	m_group->addAction(a);
 	connect(a, &QAction::triggered, this, [activate]() { activate(); });
@@ -62,11 +68,37 @@ void EditToolStrip::addTool(int mode, const QString& iconName, const QString& na
 
 
 void EditToolStrip::addCommand(const QString& iconName, const QString& name, const QString& keys,
-	std::function<void()> run)
+	std::function<void()> run, QChar letter)
 {
+	QStringList allKeys;
+	if (!letter.isNull()) { allKeys << QString(letter); }
+	if (!keys.isEmpty()) { allKeys << keys; }
 	QAction* a = addAction(embed::getIconPixmap(iconName.toStdString(), 20, 20),
-		keys.isEmpty() ? name : QString("%1 (%2)").arg(name, keys));
+		allKeys.isEmpty() ? name : QString("%1 (%2)").arg(name, allKeys.join(", ")));
+	if (!letter.isNull()) { addLetter(letter, name, run); }
 	connect(a, &QAction::triggered, this, [run]() { run(); });
+}
+
+
+void EditToolStrip::addLetter(QChar letter, const QString& name, std::function<void()> run)
+{
+	// Lives on the editor window: works when the focus is anywhere inside it
+	QWidget* window = parentWidget() ? parentWidget() : this;
+	auto a = new QAction(name, window);
+	a->setShortcut(QKeySequence(QString(letter)));
+	a->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+	connect(a, &QAction::triggered, this, [run]() { run(); });
+	window->addAction(a);
+	m_letters.append(a);
+	updateLetters();
+}
+
+
+void EditToolStrip::updateLetters()
+{
+	// Letters play notes while "typing keyboard = piano" is on
+	const bool enabled = !KeyboardMode::inst()->typingToPiano();
+	for (QAction* a : m_letters) { a->setEnabled(enabled); }
 }
 
 

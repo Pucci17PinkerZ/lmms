@@ -61,7 +61,10 @@ public:
 	{
 		Draw,
 		Knife,
-		Select
+		Select,
+		Erase, // FL D: click a clip to delete it
+		Mute,  // FL T: click a clip to mute / unmute it
+		Paint  // FL B: drag to repeat clips
 	};
 
 	SongEditor( Song * song );
@@ -88,6 +91,9 @@ public slots:
 	void setEditModeDraw();
 	void setEditModeKnife();
 	void setEditModeSelect();
+	void setEditModeErase() { setEditMode(EditMode::Erase); }
+	void setEditModeMute() { setEditMode(EditMode::Mute); }
+	void setEditModePaint() { setEditMode(EditMode::Paint); }
 	void toggleProportionalSnap();
 
 	void updatePosition();
@@ -120,6 +126,9 @@ private:
 
 	bool allowRubberband() const override;
 	bool knifeMode() const override;
+	bool eraseMode() const override { return m_mode == EditMode::Erase; }
+	bool muteMode() const override { return m_mode == EditMode::Mute; }
+	bool paintMode() const override { return m_mode == EditMode::Paint; }
 
 	int calculatePixelsPerBar() const;
 	int calculateZoomSliderValue(int pixelsPerBar) const;
@@ -214,6 +223,9 @@ private:
 	ActionGroup * m_editModeGroup;
 	QAction* m_drawModeAction;
 	QAction* m_knifeModeAction;
+	QAction* m_eraseModeAction;
+	QAction* m_muteModeAction;
+	QAction* m_paintModeAction;
 	QAction* m_selectModeAction;
 	QAction* m_crtlAction;
 

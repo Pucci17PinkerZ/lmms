@@ -132,8 +132,9 @@ float FloatModelEditorBase::getValue(const QPoint & p)
 	// knob value increase is linear to mouse movement
 	float value = .4f * coordinate;
 
-	// if shift pressed we want slower movement
-	if (getGUI()->mainWindow()->isShiftPressed())
+	// Shift (LMMS) or Ctrl (FL) held while dragging: slower, finer movement
+	if (getGUI()->mainWindow()->isShiftPressed()
+		|| (QApplication::keyboardModifiers() & Qt::ControlModifier))
 	{
 		value /= 4.0f;
 		value = qBound(-4.0f, value, 4.0f);
@@ -198,6 +199,16 @@ void FloatModelEditorBase::dropEvent(QDropEvent * de)
 void FloatModelEditorBase::mousePressEvent(QMouseEvent * me)
 {
 	updateInteractionState(me);
+
+	// FL gesture: Alt+click puts the default value back (like the middle click)
+	if (me->button() == Qt::LeftButton && me->modifiers() == Qt::AltModifier && model())
+	{
+		model()->addJournalCheckPoint();
+		model()->reset();
+		showTextFloat(true);
+		me->accept();
+		return;
+	}
 
 	if (isMouseDragAdjustment(me))
 	{

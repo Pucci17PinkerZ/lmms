@@ -609,7 +609,36 @@ void TrackContentWidget::mousePressEvent( QMouseEvent * me )
 		getTrack()->addJournalCheckPoint();
 		const float snapSize = getGUI()->songEditor()->m_editor->getSnapSize();
 		const TimePos timePos = TimePos(getPosition(pos.x())).quantize(snapSize, true);
-		getTrack()->createClip(timePos);
+		Clip* clip = getTrack()->createClip(timePos);
+
+		// Paint tool: keep adding clips while the mouse goes right
+		if (clip && m_trackView->trackContainerView()->paintMode())
+		{
+			m_painting = true;
+			const tick_t len = std::max<tick_t>(clip->length(), TimePos::ticksPerBar());
+			m_paintNext = timePos + len;
+		}
+	}
+}
+
+
+
+
+void TrackContentWidget::mouseMoveEvent(QMouseEvent* me)
+{
+	if (!m_painting || !(me->buttons() & Qt::LeftButton))
+	{
+		QWidget::mouseMoveEvent(me);
+		return;
+	}
+	const TimePos mouseTime = getPosition(position(me).x());
+	int added = 0;
+	while (mouseTime >= m_paintNext && added < 64)
+	{
+		Clip* clip = getTrack()->createClip(m_paintNext);
+		if (!clip) { break; }
+		m_paintNext = m_paintNext + std::max<tick_t>(clip->length(), TimePos::ticksPerBar());
+		++added;
 	}
 }
 
@@ -618,6 +647,7 @@ void TrackContentWidget::mousePressEvent( QMouseEvent * me )
 
 void TrackContentWidget::mouseReleaseEvent( QMouseEvent * me )
 {
+	m_painting = false;
 	getGUI()->songEditor()->syncEditMode();
 	QWidget::mouseReleaseEvent(me);
 }

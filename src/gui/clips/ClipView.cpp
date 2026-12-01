@@ -630,6 +630,23 @@ void ClipView::mousePressEvent( QMouseEvent * me )
 
 	setInitialPos(pos);
 	setInitialOffsets();
+
+	// FL tools: Delete (D) and Mute (T) act on the clicked clip
+	if (!fixedClips() && me->button() == Qt::LeftButton && me->modifiers() == Qt::NoModifier)
+	{
+		const TrackContainerView* tcv = m_trackView->trackContainerView();
+		if (tcv->eraseMode())
+		{
+			remove(QVector<ClipView*>{this});
+			return;
+		}
+		if (tcv->muteMode())
+		{
+			toggleMute(QVector<ClipView*>{this});
+			return;
+		}
+	}
+
 	if( !fixedClips() && me->button() == Qt::LeftButton )
 	{
 		const bool knifeMode = m_trackView->trackContainerView()->knifeMode();

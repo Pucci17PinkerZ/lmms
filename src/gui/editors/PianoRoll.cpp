@@ -56,6 +56,7 @@
 #include "DeprecationHelper.h"
 #include "DetuningHelper.h"
 #include "EditToolStrip.h"
+#include "KeyboardMode.h"
 #include "embed.h"
 #include "GuiApplication.h"
 #include "FontHelper.h"
@@ -1318,7 +1319,7 @@ void PianoRoll::keyPressEvent(QKeyEvent* ke)
 		}
 	}
 
-	if( hasValidMidiClip() && ke->modifiers() == Qt::NoModifier )
+	if( hasValidMidiClip() && ke->modifiers() == Qt::NoModifier && KeyboardMode::inst()->typingToPiano() )
 	{
 		const int key_num = PianoView::getKeyFromKeyEvent( ke );
 
@@ -1556,7 +1557,7 @@ void PianoRoll::keyPressEvent(QKeyEvent* ke)
 
 void PianoRoll::keyReleaseEvent(QKeyEvent* ke )
 {
-	if( hasValidMidiClip() && ke->modifiers() == Qt::NoModifier )
+	if( hasValidMidiClip() && ke->modifiers() == Qt::NoModifier && KeyboardMode::inst()->typingToPiano() )
 	{
 		const int key_num = PianoView::getKeyFromKeyEvent( ke );
 		if (!ke->isAutoRepeat() && key_num > -1)
@@ -1778,6 +1779,21 @@ void PianoRoll::mousePressEvent(QMouseEvent * me )
 			int pos_ticks = x * TimePos::ticksPerBar() / m_ppb +
 							m_currentPosition;
 
+
+			// Paint tool (FL B): a note here, more notes while dragging right
+			if (m_editMode == EditMode::Paint && me->button() == Qt::LeftButton && !edit_note)
+			{
+				m_midiClip->addJournalCheckPoint();
+				clearSelectedNotes();
+				m_paintLength = newNoteLen();
+				const int q = std::max(1, quantization());
+				const TimePos start((pos_ticks / q) * q); // snap down to the grid
+				paintNote(start, key_num);
+				m_paintNextTick = start + m_paintLength;
+				m_painting = true;
+				update();
+				return;
+			}
 
 			// get note-vector of current MIDI clip
 			const NoteVector & notes = m_midiClip->notes();
@@ -2363,8 +2379,26 @@ void PianoRoll::computeSelectedNotes(bool shift)
 
 
 
+void PianoRoll::paintNote(const TimePos& pos, int key)
+{
+	Note note(m_paintLength, pos, key);
+	note.setSelected(true);
+	note.setPanning(m_lastNotePanning);
+	note.setVolume(m_lastNoteVolume);
+	m_midiClip->addNote(note, false);
+	Engine::getSong()->setModified();
+}
+
+
 void PianoRoll::mouseReleaseEvent( QMouseEvent * me )
 {
+	if (m_painting)
+	{
+		m_painting = false;
+		m_midiClip->rearrangeAllNotes();
+		m_midiClip->updateLength();
+		emit m_midiClip->dataChanged();
+	}
 	bool mustRepaint = false;
 
 	s_textFloat->hide();
@@ -2475,6 +2509,23 @@ void PianoRoll::mouseReleaseEvent( QMouseEvent * me )
 
 void PianoRoll::mouseMoveEvent( QMouseEvent * me )
 {
+	// Paint tool: add notes each time the mouse passes the end of the last one
+	if (m_painting && hasValidMidiClip() && (me->buttons() & Qt::LeftButton))
+	{
+		const auto mpos = position(me);
+		const int key = getKey(mpos.y());
+		const int tick = std::max(0, mpos.x() - m_whiteKeyWidth) * TimePos::ticksPerBar() / m_ppb
+			+ m_currentPosition;
+		int added = 0;
+		while (tick >= m_paintNextTick && m_paintLength > 0 && added < 64)
+		{
+			paintNote(m_paintNextTick, key);
+			m_paintNextTick = m_paintNextTick + m_paintLength;
+			++added;
+		}
+		if (added > 0) { update(); }
+		return;
+	}
 	if( ! hasValidMidiClip() )
 	{
 		update();
@@ -5499,23 +5550,26 @@ PianoRollWindow::PianoRollWindow() :
 	// FL-like tools panel on the left side (same modes as the toolbar)
 	auto tools = new EditToolStrip(this, [this]() { return m_editor->editModeIndex(); });
 	auto setMode = [this](PianoRoll::EditMode mode) { m_editor->setEditMode(static_cast<int>(mode)); };
-	tools->addTool(static_cast<int>(PianoRoll::EditMode::Draw), "tool_draw", tr("Draw"), "Shift+D",
-		[setMode]() { setMode(PianoRoll::EditMode::Draw); });
-	tools->addTool(static_cast<int>(PianoRoll::EditMode::Erase), "tool_delete", tr("Delete"), "Shift+E",
-		[setMode]() { setMode(PianoRoll::EditMode::Erase); });
-	tools->addTool(static_cast<int>(PianoRoll::EditMode::Select), "tool_select", tr("Select"), "Shift+S",
-		[setMode]() { setMode(PianoRoll::EditMode::Select); });
-	tools->addTool(static_cast<int>(PianoRoll::EditMode::Knife), "tool_slice", tr("Cut notes (scissors)"), "Shift+K",
-		[this]() { m_editor->setKnifeAction(); });
-	tools->addTool(static_cast<int>(PianoRoll::EditMode::Detuning), "tool_bend", tr("Pitch bend"), "Shift+T",
-		[setMode]() { setMode(PianoRoll::EditMode::Detuning); });
-	tools->addTool(static_cast<int>(PianoRoll::EditMode::Strum), "tool_strum", tr("Strum"), "Shift+J",
+	using M = PianoRoll::EditMode;
+	tools->addTool(static_cast<int>(M::Draw), "tool_draw", tr("Draw"), "Shift+D",
+		[setMode]() { setMode(M::Draw); }, 'P');
+	tools->addTool(static_cast<int>(M::Paint), "tool_paint", tr("Paint (drag to add notes)"), {},
+		[setMode]() { setMode(M::Paint); }, 'B');
+	tools->addTool(static_cast<int>(M::Erase), "tool_delete", tr("Delete"), "Shift+E",
+		[setMode]() { setMode(M::Erase); }, 'D');
+	tools->addTool(static_cast<int>(M::Knife), "tool_slice", tr("Cut notes (scissors)"), "Shift+K",
+		[this]() { m_editor->setKnifeAction(); }, 'C');
+	tools->addTool(static_cast<int>(M::Select), "tool_select", tr("Select"), "Shift+S",
+		[setMode]() { setMode(M::Select); }, 'E');
+	tools->addTool(static_cast<int>(M::Detuning), "tool_bend", tr("Pitch bend"), "Shift+T",
+		[setMode]() { setMode(M::Detuning); });
+	tools->addTool(static_cast<int>(M::Strum), "tool_strum", tr("Strum"), "Shift+J",
 		[this]() { m_editor->setStrumAction(); });
 	tools->addSeparator();
 	tools->addCommand("tool_zoom", tr("Zoom in"), tr("Ctrl+wheel"), [this]() {
 		m_editor->m_zoomingModel.setValue(m_editor->m_zoomingModel.value() + 1);
-	});
-	tools->addCommand("tool_play", tr("Play / pause"), "Space", [this]() { play(); });
+	}, 'Z');
+	tools->addCommand("tool_play", tr("Play / pause"), "Space", [this]() { play(); }, 'Y');
 	addToolBar(Qt::LeftToolBarArea, tools);
 }
 

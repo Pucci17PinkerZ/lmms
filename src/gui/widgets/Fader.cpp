@@ -191,6 +191,16 @@ void Fader::mousePressEvent(QMouseEvent* mouseEvent)
 {
 	const auto pos = position(mouseEvent);
 
+	// FL gesture: Alt+click puts the default value back
+	if (mouseEvent->button() == Qt::LeftButton && mouseEvent->modifiers() == Qt::AltModifier && model())
+	{
+		model()->addJournalCheckPoint();
+		model()->reset();
+		update();
+		mouseEvent->accept();
+		return;
+	}
+
 	if (mouseEvent->button() == Qt::LeftButton &&
 			!(mouseEvent->modifiers() & KBD_COPY_MODIFIER))
 	{

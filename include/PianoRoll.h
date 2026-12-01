@@ -113,7 +113,8 @@ public:
 		Select,
 		Detuning,
 		Knife,
-		Strum
+		Strum,
+		Paint // FL B: drag to add notes one after the other
 	};
 
 	/*! \brief Resets settings to default when e.g. creating a new project */
@@ -453,6 +454,12 @@ private:
 	int m_lastKey;
 
 	EditMode m_editMode;
+	// Paint tool: where the next painted note goes, and its length
+	bool m_painting = false;
+	TimePos m_paintNextTick;
+	TimePos m_paintLength;
+	//! Add one note for the paint tool (selected, last volume / panning)
+	void paintNote(const TimePos& pos, int key);
 	EditMode m_ctrlMode; // mode they were in before they hit ctrl
 	EditMode m_knifeMode; // mode they where in before entering knife mode
 	EditMode m_strumMode; //< mode they where in before entering strum mode
