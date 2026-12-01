@@ -85,6 +85,13 @@ scn_project_browser() { # Lot 3: current project in the tree, mixer link
 	shot mixer_linked
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser"
+scn_comfort() {         # Lot 4: theme adjust + high visibility + F8 picker
+	start "$DEMO" 'themeadjust="40,20,0,10" highvis="1"'
+	xdotool mousemove 1052 584; sleep 0.6; shot comfort_theme_highvis
+	key F8; sleep 0.6; shot comfort_plugin_picker
+	xdotool key Escape
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

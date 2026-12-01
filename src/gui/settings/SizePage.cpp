@@ -21,6 +21,7 @@
  */
 
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
 #include <QLabel>
@@ -77,6 +78,12 @@ public:
 		addZone(zones, tr("Panel tabs"), UiScale::Zone::Tabs);
 		addZone(zones, tr("Menus"), UiScale::Zone::Menus);
 		layout->addLayout(zones);
+
+		// FL "High visibility" (General settings > Display)
+		auto highVis = new QCheckBox(tr("High visibility: thick outlines on hover and focus"), this);
+		highVis->setChecked(UiScale::highVisibility());
+		connect(highVis, &QCheckBox::toggled, this, [](bool on) { UiScale::setHighVisibility(on); });
+		layout->addWidget(highVis);
 		layout->addStretch();
 	}
 

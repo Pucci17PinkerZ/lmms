@@ -210,7 +210,19 @@ QStringList DockLayout::presetIds()
 {
 	QStringList ids;
 	for (const auto& p : Presets) { ids << p.id; }
+	// The user's own layout (FL "Save custom layout"), once saved
+	if (!ConfigManager::inst()->value("ui", "dockcustom").isEmpty()) { ids << "custom"; }
 	return ids;
+}
+
+
+void DockLayout::saveCustom()
+{
+	const QByteArray state = m_manager->saveState().toBase64();
+	ConfigManager::inst()->setValue("ui", "dockcustom", QString::fromLatin1(state));
+	m_currentPreset = "custom";
+	ConfigManager::inst()->setValue("ui", "dockpreset", "custom");
+	emit presetChanged("custom");
 }
 
 
@@ -220,6 +232,7 @@ QString DockLayout::presetName(const QString& id)
 	{
 		if (id == p.id) { return tr(p.name); }
 	}
+	if (id == "custom") { return tr("My layout"); }
 	return id;
 }
 
@@ -230,6 +243,7 @@ QString DockLayout::presetDescription(const QString& id)
 	{
 		if (id == p.id) { return tr(p.description); }
 	}
+	if (id == "custom") { return tr("The layout you saved"); }
 	return {};
 }
 
@@ -244,6 +258,11 @@ QPixmap DockLayout::presetThumbnail(const QString& id, const QSize& size)
 	};
 	// Same proportions as applyPreset() (roughly)
 	QList<Box> boxes;
+	if (id == "custom" && s_instance)
+	{
+		// The real window, small
+		return s_instance->m_manager->grab().scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+	}
 	if (id == "fl")
 	{
 		boxes = {{0, 0, .18, 1, "Browser", false}, {.18, 0, .25, .65, "Pattern", true},
@@ -304,7 +323,18 @@ QPixmap DockLayout::presetThumbnail(const QString& id, const QSize& size)
 
 void DockLayout::applyPreset(const QString& idIn)
 {
-	const QString id = presetIds().contains(idIn) ? idIn : QString("hjkl");
+	if (idIn == "custom")
+	{
+		const QString saved = ConfigManager::inst()->value("ui", "dockcustom");
+		if (!saved.isEmpty() && m_manager->restoreState(QByteArray::fromBase64(saved.toLatin1())))
+		{
+			m_currentPreset = "custom";
+			ConfigManager::inst()->setValue("ui", "dockpreset", "custom");
+			emit presetChanged("custom");
+			return;
+		}
+	}
+	const QString id = presetIds().contains(idIn) && idIn != "custom" ? idIn : QString("hjkl");
 	auto browser = panel(Browser);
 	auto pattern = panel(PatternEditor);
 	auto piano = panel(PianoRoll);

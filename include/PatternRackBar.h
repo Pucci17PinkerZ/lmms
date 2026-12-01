@@ -48,6 +48,8 @@ public:
 
 	//! New instrument track in the pattern editor, playing `plugin`
 	static void addInstrument(PatternStore* ps, const QString& plugin);
+	//! The native instruments, as actions adding one to the pattern editor
+	static void fillInstrumentMenu(QMenu* menu, PatternStore* ps);
 	//! Remove `track` (asks first if the user wants the warning)
 	static void removeTrack(Track* track, QWidget* parent);
 

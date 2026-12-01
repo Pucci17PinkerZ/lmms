@@ -22,6 +22,11 @@
 
 
 #include <QButtonGroup>
+#include <QFormLayout>
+#include <QHBoxLayout>
+#include <QMap>
+#include <QPushButton>
+#include <QSlider>
 #include <QGridLayout>
 #include <QLabel>
 #include <QMessageBox>
@@ -134,10 +139,125 @@ public:
 					QMessageBox::warning(this, tr("Theme"), error);
 				}
 			});
+			m_paletteButtons.insert(id, b);
 		}
 		layout->addLayout(grid);
+
+		// FL theme knobs on top of the palette
+		auto knobsTitle = new QLabel(tr("Adjust (applied on release)"), this);
+		knobsTitle->setObjectName("settingsTitle");
+		layout->addWidget(knobsTitle);
+		auto form = new QFormLayout;
+		const ThemeBuilder::Adjust a = ThemeBuilder::adjust();
+		m_hue = addSlider(form, tr("Hue"), -180, 180, a.hue);
+		m_sat = addSlider(form, tr("Saturation"), -100, 100, a.saturation);
+		m_bright = addSlider(form, tr("Brightness"), -50, 50, a.brightness);
+		m_contrast = addSlider(form, tr("Contrast"), -50, 50, a.contrast);
+		layout->addLayout(form);
+
+		// A / B: two settings to compare (like the FL theme window)
+		auto abRow = new QHBoxLayout;
+		auto reset = new QPushButton(tr("Reset adjustments"), this);
+		connect(reset, &QPushButton::clicked, this, [this]() { setSliders({}); applyAdjust(); });
+		abRow->addWidget(reset);
+		abRow->addStretch();
+		abRow->addWidget(new QLabel(tr("Compare:"), this));
+		auto ab = new QButtonGroup(this);
+		for (const char* slot : {"A", "B"})
+		{
+			auto b = new QToolButton(this);
+			b->setObjectName("tipTopic");
+			b->setText(slot);
+			b->setCheckable(true);
+			b->setChecked(ConfigManager::inst()->value("ui", "themeslot", "A") == slot);
+			ab->addButton(b);
+			abRow->addWidget(b);
+			const QString name = slot;
+			connect(b, &QToolButton::clicked, this, [this, name]() { switchSlot(name); });
+		}
+		layout->addLayout(abRow);
 		layout->addStretch();
 	}
+
+private:
+	QSlider* addSlider(QFormLayout* form, const QString& name, int min, int max, int value)
+	{
+		auto row = new QWidget(this);
+		auto h = new QHBoxLayout(row);
+		h->setContentsMargins(0, 0, 0, 0);
+		auto slider = new QSlider(Qt::Horizontal, row);
+		slider->setRange(min, max);
+		slider->setValue(value);
+		auto label = new QLabel(QString::number(value), row);
+		label->setMinimumWidth(36);
+		h->addWidget(slider, 1);
+		h->addWidget(label);
+		connect(slider, &QSlider::valueChanged, label, [label](int v) { label->setText(QString::number(v)); });
+		connect(slider, &QSlider::sliderReleased, this, [this]() { applyAdjust(); });
+		form->addRow(name, row);
+		return slider;
+	}
+
+	ThemeBuilder::Adjust sliders() const
+	{
+		ThemeBuilder::Adjust a;
+		a.hue = m_hue->value();
+		a.saturation = m_sat->value();
+		a.brightness = m_bright->value();
+		a.contrast = m_contrast->value();
+		return a;
+	}
+
+	void setSliders(const ThemeBuilder::Adjust& a)
+	{
+		m_hue->setValue(a.hue);
+		m_sat->setValue(a.saturation);
+		m_bright->setValue(a.brightness);
+		m_contrast->setValue(a.contrast);
+	}
+
+	void applyAdjust()
+	{
+		ThemeBuilder::setAdjust(sliders());
+		QString error;
+		if (!ThemeBuilder::switchPalette(ThemeBuilder::currentPalette(), &error))
+		{
+			QMessageBox::warning(this, tr("Theme"), error);
+		}
+	}
+
+	//! Keep the current look in the slot we leave, load the other one
+	void switchSlot(const QString& slot)
+	{
+		const QString previous = ConfigManager::inst()->value("ui", "themeslot", "A");
+		if (previous == slot) { return; }
+		const ThemeBuilder::Adjust a = sliders();
+		const QString state = QString("%1|%2,%3,%4,%5").arg(ThemeBuilder::currentPalette())
+			.arg(a.hue).arg(a.saturation).arg(a.brightness).arg(a.contrast);
+		ConfigManager::inst()->setValue("ui", "themeslot" + previous, state);
+		ConfigManager::inst()->setValue("ui", "themeslot", slot);
+
+		const QString saved = ConfigManager::inst()->value("ui", "themeslot" + slot);
+		if (saved.isEmpty()) { return; } // first time: B starts as a copy of A
+		const QStringList parts = saved.split('|');
+		const QStringList v = parts.value(1).split(',');
+		ThemeBuilder::Adjust b;
+		if (v.size() == 4) { b = {v[0].toInt(), v[1].toInt(), v[2].toInt(), v[3].toInt()}; }
+		setSliders(b);
+		ThemeBuilder::setAdjust(b);
+		QString error;
+		ThemeBuilder::switchPalette(parts.value(0), &error);
+		for (auto it = m_paletteButtons.begin(); it != m_paletteButtons.end(); ++it)
+		{
+			it.value()->setChecked(it.key() == parts.value(0));
+		}
+	}
+
+	QSlider* m_hue;
+	QSlider* m_sat;
+	QSlider* m_bright;
+	QSlider* m_contrast;
+	QMap<QString, QToolButton*> m_paletteButtons;
 };
 
 } // namespace

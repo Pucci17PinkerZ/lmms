@@ -266,10 +266,8 @@ void PatternRackBar::groupSelected()
 }
 
 
-void PatternRackBar::fillAddMenu()
+void PatternRackBar::fillInstrumentMenu(QMenu* menu, PatternStore* ps)
 {
-	m_addMenu->clear();
-
 	// Native instruments (plugins with sub-plugins, like LADSPA, are in the browser)
 	auto descs = getPluginFactory()->descriptors(Plugin::Type::Instrument);
 	std::sort(descs.begin(), descs.end(), [](auto a, auto b) { return qstricmp(a->displayName, b->displayName) < 0; });
@@ -277,10 +275,17 @@ void PatternRackBar::fillAddMenu()
 	{
 		if (desc->subPluginFeatures) { continue; }
 		const QString name = desc->name;
-		QAction* a = m_addMenu->addAction(desc->logo ? desc->logo->pixmap() : QPixmap(),
-			desc->displayName, this, [this, name]() { addInstrument(m_ps, name); });
+		QAction* a = menu->addAction(desc->logo ? desc->logo->pixmap() : QPixmap(),
+			desc->displayName, menu, [ps, name]() { addInstrument(ps, name); });
 		a->setToolTip(tr(desc->description));
 	}
+}
+
+
+void PatternRackBar::fillAddMenu()
+{
+	m_addMenu->clear();
+	fillInstrumentMenu(m_addMenu, m_ps);
 
 	m_addMenu->addSeparator();
 	m_addMenu->addAction(embed::getIconPixmap("add_sample_track"), tr("Sample track"), this,

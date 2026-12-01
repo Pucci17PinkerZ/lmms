@@ -23,6 +23,9 @@
 
 #include "ThemeBuilder.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <QApplication>
 #include <QDir>
 #include <QFile>
@@ -122,9 +125,62 @@ bool ThemeBuilder::canBuild(const QString& themeDir)
 }
 
 
+ThemeBuilder::Adjust ThemeBuilder::adjust()
+{
+	const QStringList v = ConfigManager::inst()->value("ui", "themeadjust", "0,0,0,0").split(',');
+	Adjust a;
+	if (v.size() == 4)
+	{
+		a.hue = std::clamp(v[0].toInt(), -180, 180);
+		a.saturation = std::clamp(v[1].toInt(), -100, 100);
+		a.brightness = std::clamp(v[2].toInt(), -50, 50);
+		a.contrast = std::clamp(v[3].toInt(), -50, 50);
+	}
+	return a;
+}
+
+
+void ThemeBuilder::setAdjust(const Adjust& a)
+{
+	ConfigManager::inst()->setValue("ui", "themeadjust",
+		QString("%1,%2,%3,%4").arg(a.hue).arg(a.saturation).arg(a.brightness).arg(a.contrast));
+}
+
+
+QString ThemeBuilder::currentPalette()
+{
+	return ConfigManager::inst()->value("ui", "themepalette");
+}
+
+
+QColor ThemeBuilder::adjusted(const QColor& c, const Adjust& a)
+{
+	if (a.isZero()) { return c; }
+	// qreal in Qt5, float in Qt6: read one by one
+	float h = static_cast<float>(c.hslHueF());
+	float s = static_cast<float>(c.hslSaturationF());
+	float l = static_cast<float>(c.lightnessF());
+	const float alpha = static_cast<float>(c.alphaF());
+	if (h >= 0) { h = std::fmod(h + a.hue / 360.f + 1.f, 1.f); }
+	s = std::clamp(s * (1.f + a.saturation / 100.f), 0.f, 1.f);
+	l = std::clamp(l + a.brightness / 100.f, 0.f, 1.f);
+	l = std::clamp(0.5f + (l - 0.5f) * (1.f + a.contrast / 50.f), 0.f, 1.f);
+	return QColor::fromHslF(h, s, l, alpha);
+}
+
+
 bool ThemeBuilder::build(const QString& themeDir, const QString& palette, const QString& outDir, QString* error)
 {
-	const auto colors = readPalette(themeDir, palette);
+	auto colors = readPalette(themeDir, palette);
+	// Theme knobs (hue, saturation, ...) on every color
+	const Adjust a = adjust();
+	if (!a.isZero())
+	{
+		for (auto it = colors.begin(); it != colors.end(); ++it)
+		{
+			it.value() = adjusted(QColor(it.value()), a).name();
+		}
+	}
 	if (colors.isEmpty())
 	{
 		if (error) { *error = QObject::tr("Palette not found: %1").arg(palettePath(themeDir, palette)); }
@@ -185,7 +241,7 @@ void ThemeBuilder::applySavedPalette()
 {
 	const QString palette = ConfigManager::inst()->value("ui", "themepalette");
 	const QString dir = themeDir();
-	if (palette.isEmpty() || !canBuild(dir)) { return; }
+	if ((palette.isEmpty() && adjust().isZero()) || !canBuild(dir)) { return; }
 	const QString out = outputDir(palette);
 	if (!build(dir, palette, out, nullptr)) { return; }
 	putFirst("resources", out);
@@ -202,7 +258,7 @@ bool ThemeBuilder::switchPalette(const QString& palette, QString* error)
 		return false;
 	}
 
-	if (palette.isEmpty())
+	if (palette.isEmpty() && adjust().isZero())
 	{
 		// Back to the files shipped with the theme
 		putFirst("resources", {});

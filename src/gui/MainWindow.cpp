@@ -69,6 +69,7 @@
 #include "InstrumentTrackWindow.h"
 #include "MicrotunerConfig.h"
 #include "PatternEditor.h"
+#include "PatternRackBar.h"
 #include "PatternRenameDialog.h"
 #include "PianoRoll.h"
 #include "PianoView.h"
@@ -703,11 +704,20 @@ void MainWindow::createSettingsMenu()
 		auto layoutMenu = menu->addMenu(embed::getIconPixmap("songeditor"), tr("Layout"));
 		for (const QString& id : DockLayout::presetIds())
 		{
+			if (id == "custom") { continue; } // own entry below
 			sm->registerAction("layout.preset." + id, tr("Layout: %1").arg(DockLayout::presetName(id)),
 				tr("Layout"), layoutMenu->addAction(DockLayout::presetName(id),
 					this, [this, id]() { m_dock->applyPreset(id); }), {});
 		}
 		layoutMenu->addSeparator();
+		sm->registerAction("layout.saveCustom", tr("Save current layout as My layout"), tr("Layout"),
+			layoutMenu->addAction(tr("Save current layout as My layout"), this, [this]() {
+				m_dock->saveCustom();
+				TextFloat::displayMessage(tr("Layout"), tr("Saved as \"My layout\". Ctrl+Alt+L or Settings > Layout to come back to it."),
+					embed::getIconPixmap("songeditor"), 3000);
+			}), {});
+		sm->registerAction("layout.custom", tr("Layout: My layout"), tr("Layout"),
+			layoutMenu->addAction(tr("My layout"), this, [this]() { m_dock->applyPreset("custom"); }), {});
 		sm->registerAction("layout.settings", tr("Choose a layout"), tr("Layout"),
 			layoutMenu->addAction(tr("Choose..."),
 				this, [this]() { FlSettingsDialog::open(this, FlSettingsDialog::Page::Layout); }), {});
@@ -808,6 +818,25 @@ void MainWindow::registerWindowShortcuts()
 		[]() { getGUI()->patternEditor()->m_editor->cloneClip(); },
 		embed::getIconPixmap("clone_pattern_track_clip"));
 
+	// FL F8: plugin picker (instruments, added to the pattern editor)
+	sm->add("window.pluginPicker", tr("Add an instrument (plugin picker)"), win, QKeySequence(Qt::Key_F8), this,
+		[this]() {
+			QMenu menu(this);
+			menu.setObjectName("pluginPicker");
+			menu.addSection(tr("Add to the pattern editor"));
+			PatternRackBar::fillInstrumentMenu(&menu, Engine::patternStore());
+			if (menu.exec(QCursor::pos())) { showEditorWindow(getGUI()->patternEditor()); }
+		}, embed::getIconPixmap("tree_instruments"));
+	// FL F12: close all plugin / instrument windows (editors stay)
+	sm->add("window.closePlugins", tr("Close all plugin windows"), win, QKeySequence(Qt::Key_F12), this,
+		[this]() {
+			QWidget* playlist = getGUI()->songEditor()->parentWidget();
+			for (QMdiSubWindow* sub : workspace()->subWindowList())
+			{
+				if (sub == playlist || DockLayout::dockOf(sub->widget())) { continue; }
+				if (sub->isVisible() || (sub->widget() && sub->widget()->isVisible())) { sub->hide(); }
+			}
+		});
 	sm->add("view.fullscreen", tr("Full screen"), tr("View"), QKeySequence(Qt::Key_F11), this,
 		[this]() { toggleFullscreen(); }, embed::getIconPixmap("fullscreen"));
 	sm->add("app.commandPalette", tr("Command palette"), tr("General"), keySequence(Qt::CTRL, Qt::Key_Tab), this,

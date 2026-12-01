@@ -25,6 +25,7 @@
 #include <QCheckBox>
 #include <QGridLayout>
 #include <QLabel>
+#include <QPushButton>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -81,6 +82,13 @@ public:
 			});
 		}
 		layout->addLayout(grid);
+
+		auto save = new QPushButton(tr("Save the current layout as \"My layout\""), this);
+		save->setEnabled(dock != nullptr);
+		connect(save, &QPushButton::clicked, this, []() {
+			if (auto d = DockLayout::instance()) { d->saveCustom(); }
+		});
+		layout->addWidget(save);
 
 		auto docking = new QCheckBox(tr("Dockable panels (needs a restart)"), this);
 		docking->setChecked(DockLayout::enabled());

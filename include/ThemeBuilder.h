@@ -24,6 +24,7 @@
 #ifndef LMMS_GUI_THEME_BUILDER_H
 #define LMMS_GUI_THEME_BUILDER_H
 
+#include <QColor>
 #include <QMap>
 #include <QString>
 #include <QStringList>
@@ -37,6 +38,20 @@ namespace lmms::gui
 class ThemeBuilder
 {
 public:
+	//! FL theme knobs, applied to every palette color (0 = unchanged)
+	struct Adjust
+	{
+		int hue = 0;        //!< -180..180 degrees
+		int saturation = 0; //!< -100..100 %
+		int brightness = 0; //!< -50..50 % of lightness
+		int contrast = 0;   //!< -50..50 % (lightness pushed away from / toward the middle)
+		bool isZero() const { return !hue && !saturation && !brightness && !contrast; }
+	};
+	static Adjust adjust();               //!< saved (ui/themeadjust)
+	static void setAdjust(const Adjust& a); //!< saves; call switchPalette() to see it
+	static QString currentPalette();
+	static QColor adjusted(const QColor& c, const Adjust& a);
+
 	//! Palettes of a theme: "" (palette.ini) then palettes/*.ini base names
 	static QStringList palettes(const QString& themeDir);
 

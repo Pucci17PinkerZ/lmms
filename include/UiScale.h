@@ -55,6 +55,10 @@ public:
 	//! The theme style sheet changed (load / palette switch): keep it and
 	//! apply it with the zone rules after it
 	static void setBaseStyleSheet(const QString& css);
+
+	//! FL "High visibility": thick outlines on hover and focus (ui/highvis)
+	static bool highVisibility();
+	static void setHighVisibility(bool on);
 	static void reapply();
 
 private:

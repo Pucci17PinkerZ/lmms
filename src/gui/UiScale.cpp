@@ -27,6 +27,7 @@
 #include <QDir>
 #include <QDomDocument>
 #include <QFile>
+#include <QPalette>
 
 #include "ConfigManager.h"
 
@@ -121,10 +122,36 @@ void UiScale::reapply()
 }
 
 
+bool UiScale::highVisibility()
+{
+	return ConfigManager::inst()->value("ui", "highvis", "0") == "1";
+}
+
+
+void UiScale::setHighVisibility(bool on)
+{
+	ConfigManager::inst()->setValue("ui", "highvis", on ? "1" : "0");
+	reapply();
+}
+
+
 QString UiScale::zoneStyleSheet()
 {
 	// Only zones the user changed get a rule (100 % = the theme decides)
 	QString css;
+	if (highVisibility())
+	{
+		// Thick outlines where the mouse / keyboard is: easier to follow
+		// Theme accent (LMMS palette "windowText"); no widget creation here,
+		// this also runs while the style is being built at startup
+		const QString accent = QApplication::palette().color(QPalette::WindowText).name();
+		css += QString("\nQToolButton:hover, QPushButton:hover, QComboBox:hover, QCheckBox:hover, "
+			"QRadioButton:hover { border: 2px solid %1; }\n"
+			"QLineEdit:focus, QComboBox:focus, QAbstractSpinBox:focus, QTreeView:focus, QListView:focus, "
+			"QPushButton:focus, QToolButton:focus { border: 2px solid %1; }\n"
+			"QMenu::item:selected { border: 1px solid %1; }\n"
+			"QScrollBar:vertical { min-width: 14px; } QScrollBar:horizontal { min-height: 14px; }\n").arg(accent);
+	}
 	auto px = [](int base, int percent) { return std::max(7, base * percent / 100); };
 
 	if (const int p = zonePercent(Zone::Browser); p != 100)

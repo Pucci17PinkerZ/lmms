@@ -97,6 +97,8 @@ public:
 	QString currentPreset() const { return m_currentPreset; }
 	void applyPreset(const QString& id);
 	void nextPreset();
+	//! Save the current layout as the "custom" preset (My layout)
+	void saveCustom();
 
 	//! Move the focused panel to a side of the central area (Ctrl+Alt+arrows)
 	void moveFocusedPanel(int arrowKey);
