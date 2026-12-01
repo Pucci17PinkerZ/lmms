@@ -1370,10 +1370,6 @@ ads--CFloatingWidgetTitleBar QLabel {
 }
 
 /* Drop overlay while dragging a panel */
-ads--CDockOverlay {
-	qproperty-iconColors: "Frame=#57a64a WindowBackground=#2c3032 Overlay=#57a64a Arrow=#dadada Shadow=#40000000";
-}
-
 ads--CDockOverlayCross {
 	qproperty-iconColors: "Frame=#57a64a WindowBackground=#2c3032 Overlay=#57a64a Arrow=#dadada Shadow=#40000000";
 }
