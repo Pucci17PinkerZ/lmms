@@ -77,6 +77,7 @@ SET(LMMS_SRCS
 	gui/editors/ChannelMenu.cpp
 	gui/editors/GraphBars.cpp
 	gui/editors/GraphEditor.cpp
+	gui/editors/GraphGesture.cpp
 	gui/editors/PatternColorButton.cpp
 	gui/editors/PatternEditor.cpp
 	gui/editors/PatternRackBar.cpp

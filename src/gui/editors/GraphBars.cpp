@@ -28,7 +28,6 @@
 #include <QWheelEvent>
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 #include "Engine.h"
 #include "HintBar.h"
@@ -41,7 +40,6 @@ namespace lmms::gui
 namespace
 {
 constexpr int Margin = 4; //!< keeps the top and bottom values easy to reach
-const float NoStep = std::numeric_limits<float>::quiet_NaN();
 }
 
 
@@ -139,10 +137,9 @@ int GraphBars::yOf(float value) const
 }
 
 
-float GraphBars::baseValue() const
+QPoint GraphBars::barPoint(int index, float value) const
 {
-	const StepPropertyInfo& info = stepPropertyInfo(m_property);
-	return info.bipolar ? (info.min + info.max) / 2 : info.min;
+	return {column(index).first + column(index).second / 2, yOf(value)};
 }
 
 
@@ -164,7 +161,7 @@ void GraphBars::paintEvent(QPaintEvent*)
 	// Reference lines: the middle (pan, fine pitch) or every C (note)
 	if (stepPropertyInfo(m_property).bipolar)
 	{
-		p.fillRect(0, yOf(baseValue()), width(), 1, m_guideColor);
+		p.fillRect(0, yOf(stepBaseValue(m_property)), width(), 1, m_guideColor);
 	}
 	else if (m_property == StepProperty::Note)
 	{
@@ -173,7 +170,7 @@ void GraphBars::paintEvent(QPaintEvent*)
 		for (int key = 12; key < NumKeys; key += 12) { p.fillRect(0, yOf(key), width(), 1, octave); }
 	}
 
-	const int base = yOf(baseValue());
+	const int base = yOf(stepBaseValue(m_property));
 	for (int i = 0; m_clip && i < m_columns.size(); ++i)
 	{
 		float v = 0;
@@ -186,7 +183,7 @@ void GraphBars::paintEvent(QPaintEvent*)
 		const int bottom = std::max(y, base);
 		p.fillRect(left, top, barWidth, bottom - top + 1, m_barColor);
 		// The value end of the bar is brighter (also marks a value at the minimum)
-		const int capY = v >= baseValue() ? top : bottom - 1;
+		const int capY = v >= stepBaseValue(m_property) ? top : bottom - 1;
 		p.fillRect(left, capY, barWidth, 2, m_barTopColor);
 	}
 
@@ -202,19 +199,20 @@ void GraphBars::paintEvent(QPaintEvent*)
 void GraphBars::mousePressEvent(QMouseEvent* event)
 {
 	const int column = columnAt(event->pos().x(), false);
-	if (!m_clip || column < 0 || m_gesture != Gesture::None) { return; }
+	if (!m_clip || column < 0 || m_gesture.active()) { return; }
+	using Kind = GraphGesture::Kind;
 	const float value = valueAt(event->pos().y());
-	if (event->button() == Qt::LeftButton && (event->modifiers() & Qt::AltModifier)) { begin(Gesture::Reset, column, value); }
-	else if (event->button() == Qt::LeftButton && (event->modifiers() & Qt::ControlModifier)) { begin(Gesture::Scale, column, value); }
-	else if (event->button() == Qt::LeftButton) { begin(Gesture::Draw, column, value); }
-	else if (event->button() == Qt::RightButton) { begin(Gesture::Ramp, column, value); }
+	if (event->button() == Qt::LeftButton && (event->modifiers() & Qt::AltModifier)) { begin(Kind::Reset, column, value); }
+	else if (event->button() == Qt::LeftButton && (event->modifiers() & Qt::ControlModifier)) { begin(Kind::Scale, column, value); }
+	else if (event->button() == Qt::LeftButton) { begin(Kind::Draw, column, value); }
+	else if (event->button() == Qt::RightButton) { begin(Kind::Ramp, column, value); }
 	event->accept();
 }
 
 
 void GraphBars::mouseMoveEvent(QMouseEvent* event)
 {
-	if (m_gesture == Gesture::None)
+	if (!m_gesture.active())
 	{
 		const int column = columnAt(event->pos().x(), false);
 		if (column != m_hoverColumn)
@@ -246,7 +244,7 @@ void GraphBars::wheelEvent(QWheelEvent* event)
 {
 	const int column = columnAt(event->position().toPoint().x(), false);
 	float v = 0;
-	if (!m_clip || column < 0 || m_gesture != Gesture::None || event->angleDelta().y() == 0
+	if (!m_clip || column < 0 || m_gesture.active() || event->angleDelta().y() == 0
 		|| !stepValue(m_clip, column, m_property, v))
 	{
 		event->ignore();
@@ -254,87 +252,27 @@ void GraphBars::wheelEvent(QWheelEvent* event)
 	}
 	const int direction = (event->angleDelta().y() > 0 ? 1 : -1) * (event->inverted() ? -1 : 1);
 	m_clip->addJournalCheckPoint();
-	apply(column, v + direction * stepWheelIncrement(m_property));
+	setStepValue(m_clip, column, m_property, v + direction * stepWheelIncrement(m_property));
 	notifyChanged();
 	describe(column);
 	event->accept();
 }
 
 
-void GraphBars::begin(Gesture gesture, int column, float value)
+void GraphBars::begin(GraphGesture::Kind kind, int column, float value)
 {
-	m_before.resize(m_columns.size());
-	for (int i = 0; i < m_columns.size(); ++i)
-	{
-		float v = 0;
-		m_before[i] = stepValue(m_clip, i, m_property, v) ? v : NoStep;
-	}
-	// Ctrl+drag moves the others relative to the bar under the mouse: it needs one
-	if (gesture == Gesture::Scale && std::isnan(m_before[column])) { return; }
-
-	m_clip->addJournalCheckPoint(); // one undo step for the whole gesture
-	m_gesture = gesture;
-	m_anchorColumn = m_lastColumn = column;
-	m_anchorValue = gesture == Gesture::Scale ? m_before[column] : value;
-	m_lastValue = value;
-	if (gesture == Gesture::Ramp)
-	{
-		const QPoint start(this->column(column).first + this->column(column).second / 2, yOf(value));
-		m_rampLine = QLine(start, start);
-	}
-	drag(column, value);
+	if (!m_gesture.begin(m_clip, m_property, m_columns.size(), kind, column, value)) { return; }
+	if (kind == GraphGesture::Kind::Ramp) { m_rampLine = QLine(barPoint(column, value), barPoint(column, value)); }
+	notifyChanged();
+	describe(column);
 }
 
 
 void GraphBars::drag(int column, float value)
 {
-	if (column < 0 || !m_clip) { return; }
-	const StepPropertyInfo& info = stepPropertyInfo(m_property);
-	// Linear steps from one column to another, both included (fast moves skip no column)
-	const auto line = [](int from, float fromValue, int to, float toValue, auto set) {
-		const int dir = to >= from ? 1 : -1;
-		for (int c = from;; c += dir)
-		{
-			const float t = to == from ? 1.f : static_cast<float>(c - from) / (to - from);
-			set(c, fromValue + (toValue - fromValue) * t);
-			if (c == to) { break; }
-		}
-	};
-	const auto set = [this](int c, float v) { apply(c, v); };
-
-	switch (m_gesture)
-	{
-		case Gesture::Draw:
-			line(m_lastColumn, m_lastValue, column, value, set);
-			break;
-		case Gesture::Reset:
-			line(m_lastColumn, info.def, column, info.def, set);
-			break;
-		case Gesture::Scale:
-		{
-			const float center = baseValue();
-			const float held = m_anchorValue - center;
-			for (int c = 0; c < m_before.size(); ++c)
-			{
-				if (std::isnan(m_before[c])) { continue; }
-				if (info.scaleByRatio && std::abs(held) > 1e-3f)
-				{
-					apply(c, center + (m_before[c] - center) * (value - center) / held);
-				}
-				else { apply(c, m_before[c] + (value - m_anchorValue)); }
-			}
-			break;
-		}
-		case Gesture::Ramp:
-			for (int c = 0; c < m_before.size(); ++c) { restoreColumn(c); }
-			line(m_anchorColumn, m_anchorValue, column, value, set);
-			m_rampLine.setP2(QPoint(this->column(column).first + this->column(column).second / 2, yOf(value)));
-			break;
-		case Gesture::None:
-			return;
-	}
-	m_lastColumn = column;
-	m_lastValue = value;
+	if (column < 0 || !m_gesture.active()) { return; }
+	m_gesture.drag(column, value);
+	if (m_gesture.kind() == GraphGesture::Kind::Ramp) { m_rampLine.setP2(barPoint(column, value)); }
 	notifyChanged();
 	describe(column);
 }
@@ -342,26 +280,10 @@ void GraphBars::drag(int column, float value)
 
 void GraphBars::finish()
 {
-	if (m_gesture == Gesture::None) { return; }
-	m_gesture = Gesture::None;
+	if (!m_gesture.active()) { return; }
+	m_gesture.finish();
 	m_rampLine = QLine();
-	m_before.clear();
 	update();
-}
-
-
-void GraphBars::apply(int column, float value)
-{
-	setStepValue(m_clip, column, m_property, value);
-}
-
-
-void GraphBars::restoreColumn(int column)
-{
-	if (column < m_before.size() && !std::isnan(m_before[column]))
-	{
-		setStepValue(m_clip, column, m_property, m_before[column]);
-	}
 }
 
 

@@ -190,4 +190,11 @@ float stepWheelIncrement(StepProperty property)
 	return stepPropertyInfo(property).wheelStep;
 }
 
+
+float stepBaseValue(StepProperty property)
+{
+	const StepPropertyInfo& info = stepPropertyInfo(property);
+	return info.bipolar ? (info.min + info.max) / 2 : info.min;
+}
+
 } // namespace lmms::gui

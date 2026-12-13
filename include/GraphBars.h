@@ -29,6 +29,7 @@
 #include <QVector>
 #include <QWidget>
 
+#include "GraphGesture.h"
 #include "MidiClip.h"
 #include "StepProperties.h"
 
@@ -68,20 +69,16 @@ protected:
 	void leaveEvent(QEvent* event) override;
 
 private:
-	enum class Gesture { None, Draw, Scale, Ramp, Reset };
-
 	QPair<int, int> column(int index) const; //!< x and width in this widget
 	int columnAt(int x, bool clampToEdges) const;
 	float valueAt(int y) const;
 	int yOf(float value) const;
-	float baseValue() const; //!< where bars start: the middle line for pan / fine pitch
 	QRect graphRect() const;
+	QPoint barPoint(int column, float value) const; //!< middle of a column, at a value
 
-	void begin(Gesture gesture, int column, float value);
+	void begin(GraphGesture::Kind kind, int column, float value);
 	void drag(int column, float value);
 	void finish();
-	void apply(int column, float value);
-	void restoreColumn(int column);
 	void notifyChanged();
 	void describe(int column);
 
@@ -89,13 +86,8 @@ private:
 	StepProperty m_property = StepProperty::Velocity;
 	QVector<QPair<int, int>> m_columns;
 
-	Gesture m_gesture = Gesture::None;
-	int m_lastColumn = -1;
-	float m_lastValue = 0;
-	int m_anchorColumn = -1;
-	float m_anchorValue = 0;
-	QVector<float> m_before; //!< values when the gesture started (NaN = step off)
-	QLine m_rampLine;        //!< right-drag preview
+	GraphGesture m_gesture;
+	QLine m_rampLine; //!< right-drag preview
 	int m_hoverColumn = -1;
 
 	QColor m_barColor;

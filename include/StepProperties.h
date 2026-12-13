@@ -75,6 +75,9 @@ LMMS_EXPORT QString stepValueText(StepProperty property, float value);
 //! Smallest change that does something (mouse wheel): 1 unit, or 1 tick for Shift
 LMMS_EXPORT float stepWheelIncrement(StepProperty property);
 
+//! Where the bars start: the middle line for pan and fine pitch, the minimum otherwise
+LMMS_EXPORT float stepBaseValue(StepProperty property);
+
 } // namespace lmms::gui
 
 #endif // LMMS_GUI_STEP_PROPERTIES_H
