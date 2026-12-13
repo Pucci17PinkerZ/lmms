@@ -25,6 +25,7 @@
 #define LMMS_GUI_PATTERN_RENAME_DIALOG_H
 
 #include <QDialog>
+#include <QPointer>
 
 class QLineEdit;
 class QToolButton;
@@ -55,7 +56,8 @@ private:
 	void apply();
 	void updateSwatch();
 
-	Track* m_track;
+	//! Guarded: the window is not modal, the project can change while it is open
+	QPointer<Track> m_track;
 	QLineEdit* m_name;
 	QToolButton* m_swatch;
 	int m_colorIndex = -1;

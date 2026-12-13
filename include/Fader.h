@@ -181,6 +181,9 @@ private:
 	 */
 	int m_knobCenterOffset {0};
 
+	//! Alt+click reset is in progress: ignore moves until the button is released
+	bool m_altResetPress {false};
+
 	bool m_levelsDisplayedInDBFS {true};
 	bool m_modelIsLinear {false};
 

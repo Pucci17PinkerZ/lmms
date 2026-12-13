@@ -208,7 +208,8 @@ void Track::saveTrack(QDomDocument& doc, QDomElement& element, bool presetMode)
 		element.setAttribute("color", m_color->name());
 	}
 
-	if (!m_channelGroup.isEmpty())
+	// The group belongs to the project, not to an instrument preset
+	if (!presetMode && !m_channelGroup.isEmpty())
 	{
 		element.setAttribute("flgroup", m_channelGroup);
 	}
@@ -265,7 +266,8 @@ void Track::loadTrack(const QDomElement& element, bool presetMode)
 		setColor(QColor{element.attribute("color")});
 	}
 
-	setChannelGroup(element.attribute("flgroup"));
+	// Loading a preset onto a track keeps the track's own group
+	if (!presetMode) { setChannelGroup(element.attribute("flgroup")); }
 
 	if (presetMode)
 	{

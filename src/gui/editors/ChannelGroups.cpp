@@ -42,7 +42,7 @@ ChannelGroups* ChannelGroups::inst()
 void ChannelGroups::setEditor(PatternEditor* editor)
 {
 	m_editor = editor;
-	// realignTracks() shows every view again: filter after it
+	// Tracks added or moved: filter the new views too (realignTracks() keeps the hidden ones hidden)
 	connect(editor, &TrackContainerView::tracksRealigned, this, [this]() {
 		QTimer::singleShot(0, this, &ChannelGroups::apply);
 	});
@@ -94,7 +94,7 @@ void ChannelGroups::apply()
 	for (TrackView* view : m_editor->trackViews())
 	{
 		const bool shown = m_current.isEmpty() || view->getTrack()->channelGroup() == m_current;
-		view->setVisible(shown);
+		view->setFilteredOut(!shown);
 	}
 }
 

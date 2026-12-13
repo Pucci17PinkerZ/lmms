@@ -4,8 +4,9 @@
 # Run from the repo root after building (build/lmms).
 set -u
 OUT="$1"; PROJECT="${2:-}"; THEME="${3:-$PWD/data/themes/flstudio}"
-export DISPLAY=:99 LMMS_THEME_PATH="$THEME"
-pgrep -x Xvfb >/dev/null || { Xvfb :99 -screen 0 1600x1000x24 -nolisten tcp >/dev/null 2>&1 & sleep 2; }
+SCREEN="${LMMS_UI_DISPLAY:-99}"   # virtual screen number: pick another one if :99 is busy
+export DISPLAY=":$SCREEN" LMMS_THEME_PATH="$THEME"
+[ -e "/tmp/.X11-unix/X$SCREEN" ] || { Xvfb ":$SCREEN" -screen 0 1600x1000x24 -nolisten tcp >/dev/null 2>&1 & sleep 2; }
 pkill -x lmms; sleep 1
 # Fresh config + working dir for every shot: no recovery prompt, no first-run
 # dialog, and the user's real LMMS data is never touched.

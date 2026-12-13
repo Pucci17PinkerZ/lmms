@@ -194,6 +194,13 @@ private:
 		h->addWidget(label);
 		connect(slider, &QSlider::valueChanged, label, [label](int v) { label->setText(QString::number(v)); });
 		connect(slider, &QSlider::sliderReleased, this, [this]() { applyAdjust(); });
+		// Keyboard, wheel and clicks on the groove do not "release" the handle: apply them too
+		connect(slider, &QSlider::actionTriggered, this, [this](int action) {
+			if (action != QAbstractSlider::SliderMove)
+			{
+				QMetaObject::invokeMethod(this, [this]() { applyAdjust(); }, Qt::QueuedConnection);
+			}
+		});
 		form->addRow(name, row);
 		return slider;
 	}

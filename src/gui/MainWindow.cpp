@@ -1052,8 +1052,13 @@ void MainWindow::saveWidgetState(QWidget* w, QDomElement& de)
 void MainWindow::restoreWidgetState(QWidget* w, const QDomElement& de)
 {
 	if (DockLayout::dockOf(w)) { return; }
-	// With docking, the playlist always fills the central area
-	if (DockLayout::instance() && getGUI() && w == getGUI()->songEditor()->parentWidget()) { return; }
+	// With docking, the playlist always fills the central area. SongEditor passes its
+	// window (SongEditorWindow); its SubWindow is checked too in case a caller passes it.
+	if (DockLayout::instance() && getGUI() && getGUI()->songEditor()
+		&& (w == getGUI()->songEditor() || w == getGUI()->songEditor()->parentWidget()))
+	{
+		return;
+	}
 
 	// TODO: Only use one of these
 	auto win = qobject_cast<SubWindow*>(w);

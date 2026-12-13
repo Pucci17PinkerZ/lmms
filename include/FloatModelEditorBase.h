@@ -220,6 +220,9 @@ private slots:
 private:
 	InteractionType m_interaction = InteractionType::None;
 
+	//! Alt+click reset is in progress: ignore moves until the button is released
+	bool m_altResetPress = false;
+
 	DirectionOfManipulation m_directionOfManipulation;
 
 	std::optional<QString> m_staticToolTip;

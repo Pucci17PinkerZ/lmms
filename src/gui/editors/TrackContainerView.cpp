@@ -214,9 +214,11 @@ void TrackContainerView::moveTrackView( TrackView * trackView, int indexTo )
 
 void TrackContainerView::moveTrackViewUp( TrackView * trackView )
 {
-	int index = m_trackViews.indexOf( trackView );
-
-	moveTrackView( trackView, index - 1 );
+	// Jump over tracks hidden by the group filter: the move must be visible
+	if (TrackView* target = shownNeighbour(trackView, true))
+	{
+		moveTrackView(trackView, m_trackViews.indexOf(target));
+	}
 }
 
 
@@ -224,9 +226,24 @@ void TrackContainerView::moveTrackViewUp( TrackView * trackView )
 
 void TrackContainerView::moveTrackViewDown( TrackView * trackView )
 {
-	int index = m_trackViews.indexOf( trackView );
+	if (TrackView* target = shownNeighbour(trackView, false))
+	{
+		moveTrackView(trackView, m_trackViews.indexOf(target));
+	}
+}
 
-	moveTrackView( trackView, index + 1 );
+
+
+
+TrackView* TrackContainerView::shownNeighbour(const TrackView* trackView, bool above) const
+{
+	const int step = above ? -1 : 1;
+	for (int i = m_trackViews.indexOf(const_cast<TrackView*>(trackView)) + step;
+		i >= 0 && i < m_trackViews.size(); i += step)
+	{
+		if (!m_trackViews[i]->isFilteredOut()) { return m_trackViews[i]; }
+	}
+	return nullptr;
 }
 
 void TrackContainerView::scrollToTrackView( TrackView * _tv )
@@ -259,7 +276,8 @@ void TrackContainerView::realignTracks()
 {
 	for (const auto& trackView : m_trackViews)
 	{
-		trackView->show();
+		// Views hidden by the pattern editor's group filter stay hidden
+		trackView->setVisible(!trackView->isFilteredOut());
 		trackView->update();
 	}
 
@@ -311,6 +329,7 @@ const TrackView * TrackContainerView::trackViewAt( const int _y ) const
 
 	for (const auto& trackView : m_trackViews)
 	{
+		if (trackView->isFilteredOut()) { continue; } // takes no room on screen
 		const int y_cnt1 = y_cnt;
 		y_cnt += trackView->height();
 		if (abs_y >= y_cnt1 && abs_y < y_cnt) { return trackView; }

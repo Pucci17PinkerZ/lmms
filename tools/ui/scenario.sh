@@ -7,8 +7,9 @@ OUT="${1:-/tmp/lmms-scenarios}"; shift || true
 mkdir -p "$OUT"
 THEME="$PWD/data/themes/flstudio"
 DEMO="$PWD/tools/music/out/demo_boombap.mmp"
-export DISPLAY=:99 LMMS_THEME_PATH="$THEME"
-pgrep -x Xvfb >/dev/null || { Xvfb :99 -screen 0 1600x1000x24 -nolisten tcp >/dev/null 2>&1 & sleep 2; }
+SCREEN="${LMMS_UI_DISPLAY:-99}"   # virtual screen number: pick another one if :99 is busy
+export DISPLAY=":$SCREEN" LMMS_THEME_PATH="$THEME"
+[ -e "/tmp/.X11-unix/X$SCREEN" ] || { Xvfb ":$SCREEN" -screen 0 1600x1000x24 -nolisten tcp >/dev/null 2>&1 & sleep 2; }
 
 # start [project] [extra <ui .../> attributes]: fresh LMMS, main window focused
 start() {
@@ -102,6 +103,40 @@ scn_audit() {           # Audit FL manual: drag-delete, context tool menu, Ctrl+
 	key F12; shot audit_f12
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit"
+scn_fixes() {           # fl-v1.1 review: each fixed bug replayed
+	start "$DEMO"
+	# Fader: drag down, then Alt+click the knob and keep moving down -> back to default, stays there
+	xdotool mousemove 369 884 mousedown 1 mousemove 369 910 mousemove 369 940 mouseup 1; sleep 0.5
+	shot fix_fader_dragged
+	xdotool mousemove 369 940 keydown alt mousedown 1 mousemove 369 965 mousemove 369 990 mouseup 1 keyup alt; sleep 0.5
+	shot fix_fader_alt_reset
+	# Mixer: select Snare, Alt+Right moves it after Hat
+	click 369 760; key alt+Right; shot fix_mixer_alt_right
+	# Move selected up at the top: Kick + Snare stay in order
+	xdotool keydown ctrl; click 985 182; click 985 214; xdotool keyup ctrl
+	click 1200 450; key alt+Up; shot fix_move_edge
+	# Group filter: Kick + Hat in "Drums", filter, drag Hat above Kick
+	xdotool key Escape; click 1200 450
+	xdotool keydown ctrl; click 985 182; click 985 214; xdotool keyup ctrl   # clear selection
+	xdotool keydown ctrl; click 985 182; click 985 246; xdotool keyup ctrl
+	click 1052 584; for i in 1 2 3 4 5 6 7 8 9; do xdotool key Down; done; xdotool key Return; sleep 0.8
+	DLG=$(xdotool search --name "Group selected tracks" | tail -1); xdotool windowfocus "$DLG"; sleep 0.3
+	xdotool key ctrl+a; xdotool type --delay 40 "Drums"; xdotool key Return; sleep 0.6
+	click 1200 450; xdotool key Next; sleep 0.6
+	xdotool mousemove 869 214 mousedown 1 mousemove 869 200 mousemove 869 185 mousemove 869 172 mouseup 1; sleep 0.8
+	shot fix_group_drag_filtered
+	click 1200 450; xdotool key Next; sleep 0.6; shot fix_group_drag_all
+	# F4 rename window open, then a new project: the window closes, no crash
+	click 1200 450; key F4; sleep 0.6; shot fix_f4_open
+	xdotool windowfocus "$WIN"; xdotool key ctrl+n; sleep 1.5
+	shot fix_f4_prompt
+	xdotool search --name "Project not saved" >/dev/null && { click 900 482; sleep 2; }   # Discard
+	shot fix_f4_new_project
+	pgrep -x lmms >/dev/null && echo "  ok: lmms still running" || echo "  FAIL: LMMS CRASHED"
+	xdotool search --onlyvisible --name "Pattern name and color" >/dev/null \
+		&& echo "  FAIL: rename window still open" || echo "  ok: rename window closed with its pattern"
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

@@ -137,6 +137,8 @@ public:
 	void moveTrackView( TrackView * trackView, int indexTo );
 	void moveTrackViewUp( TrackView * trackView );
 	void moveTrackViewDown( TrackView * trackView );
+	//! Nearest track view above/below that the group filter does not hide (nullptr at the edge)
+	TrackView* shownNeighbour(const TrackView* trackView, bool above) const;
 	void scrollToTrackView( TrackView * _tv );
 
 	// -- for usage by trackView only ---------------

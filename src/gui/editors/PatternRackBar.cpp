@@ -210,11 +210,16 @@ void PatternRackBar::moveSelected(bool up)
 	auto editor = getGUI()->patternEditor()->m_editor;
 	QList<Track*> tracks = TrackSelection::inst()->tracks(editor);
 	if (!up) { std::reverse(tracks.begin(), tracks.end()); }
+	// A selected track stays in place at the edge, and so does every selected track
+	// stacked right behind it: the selection keeps its order (FL "Move selected up/down")
+	QList<const TrackView*> blocked;
 	for (Track* t : tracks)
 	{
 		for (TrackView* view : editor->trackViews())
 		{
 			if (view->getTrack() != t) { continue; }
+			const TrackView* neighbour = editor->shownNeighbour(view, up);
+			if (!neighbour || blocked.contains(neighbour)) { blocked.append(view); break; }
 			if (up) { editor->moveTrackViewUp(view); }
 			else { editor->moveTrackViewDown(view); }
 			break;

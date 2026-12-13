@@ -1557,12 +1557,16 @@ void PianoRoll::keyPressEvent(QKeyEvent* ke)
 
 void PianoRoll::keyReleaseEvent(QKeyEvent* ke )
 {
-	if( hasValidMidiClip() && ke->modifiers() == Qt::NoModifier && KeyboardMode::inst()->typingToPiano() )
+	if( hasValidMidiClip() && ke->modifiers() == Qt::NoModifier )
 	{
 		const int key_num = PianoView::getKeyFromKeyEvent( ke );
-		if (!ke->isAutoRepeat() && key_num > -1)
+		Piano* piano = m_midiClip->instrumentTrack()->pianoModel();
+		// A note still held must be released even if Ctrl+T switched typing off meanwhile
+		const bool release = key_num > -1
+			&& (KeyboardMode::inst()->typingToPiano() || piano->isKeyPressed(key_num));
+		if (!ke->isAutoRepeat() && release)
 		{
-			m_midiClip->instrumentTrack()->pianoModel()->handleKeyRelease(key_num);
+			piano->handleKeyRelease(key_num);
 			// if a chord is set, simulate click release on all chord notes
 			pauseChordNotes(key_num);
 			ke->accept();
@@ -2008,10 +2012,10 @@ void PianoRoll::mousePressEvent(QMouseEvent * me )
 				Engine::getSong()->setModified();
 			}
 			else if( ( me->buttons() == Qt::RightButton &&
-							m_editMode == EditMode::Draw ) ||
+							(m_editMode == EditMode::Draw || m_editMode == EditMode::Paint) ) ||
 					m_editMode == EditMode::Erase )
 			{
-				// erase single note
+				// erase single note (FL: right-click erases with the pencil and the brush)
 				m_mouseDownRight = true;
 				if (it != notes.rend())
 				{
@@ -2810,7 +2814,7 @@ void PianoRoll::mouseMoveEvent( QMouseEvent * me )
 				--m_selectedKeys;
 			}
 		}
-		else if( ( m_editMode == EditMode::Draw && me->buttons() & Qt::RightButton )
+		else if( ( (m_editMode == EditMode::Draw || m_editMode == EditMode::Paint) && me->buttons() & Qt::RightButton )
 				|| ( m_editMode == EditMode::Erase && me->buttons() ) )
 		{
 			// holding down right-click to delete notes or holding down
@@ -4075,6 +4079,9 @@ void PianoRoll::paintEvent(QPaintEvent * pe )
 				break;
 			case EditMode::Strum:
 				cursor = &m_toolStrum;
+				break;
+			case EditMode::Paint:
+				cursor = m_mouseDownRight ? &m_toolErase : &m_toolPaint;
 				break;
 		}
 		QPoint mousePosition = mapFromGlobal( QCursor::pos() );

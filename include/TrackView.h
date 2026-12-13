@@ -98,6 +98,15 @@ public:
 		return m_action == Action::Move;
 	}
 
+	//! Hidden by the pattern editor's channel group filter (FL display filter).
+	//! Filtered-out views stay hidden when the container realigns its tracks.
+	bool isFilteredOut() const { return m_filteredOut; }
+	void setFilteredOut(bool filteredOut)
+	{
+		m_filteredOut = filteredOut;
+		setVisible(!filteredOut);
+	}
+
 	virtual void update();
 
 	// Create a menu for assigning/creating channels for this track
@@ -157,6 +166,8 @@ private:
 	TrackContentWidget m_trackContentWidget;
 
 	Action m_action;
+
+	bool m_filteredOut = false;
 
 	virtual FadeButton * getActivityIndicator()
 	{

@@ -73,6 +73,8 @@ PatternRenameDialog::PatternRenameDialog(Track* patternTrack, QWidget* parent) :
 	}
 	updateSwatch();
 
+	// The pattern disappears (new project, track deleted): nothing left to rename
+	connect(patternTrack, &QObject::destroyed, this, &QDialog::reject);
 	connect(m_swatch, &QToolButton::clicked, this, &PatternRenameDialog::nextColor);
 	connect(m_name, &QLineEdit::returnPressed, this, &QDialog::accept);
 	connect(this, &QDialog::accepted, this, &PatternRenameDialog::apply);
@@ -115,6 +117,7 @@ void PatternRenameDialog::updateSwatch()
 
 void PatternRenameDialog::apply()
 {
+	if (!m_track) { return; }
 	m_track->addJournalCheckPoint();
 	const QString name = m_name->text().trimmed();
 	if (!name.isEmpty()) { m_track->setName(name); }

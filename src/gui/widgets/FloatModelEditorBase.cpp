@@ -198,17 +198,19 @@ void FloatModelEditorBase::dropEvent(QDropEvent * de)
 
 void FloatModelEditorBase::mousePressEvent(QMouseEvent * me)
 {
-	updateInteractionState(me);
-
-	// FL gesture: Alt+click puts the default value back (like the middle click)
+	// FL gesture: Alt+click puts the default value back (like the middle click).
+	// Handled before the drag state machine: the press must not start a drag.
 	if (me->button() == Qt::LeftButton && me->modifiers() == Qt::AltModifier && model())
 	{
+		m_altResetPress = true;
 		model()->addJournalCheckPoint();
 		model()->reset();
 		showTextFloat(true);
 		me->accept();
 		return;
 	}
+
+	updateInteractionState(me);
 
 	if (isMouseDragAdjustment(me))
 	{
@@ -242,6 +244,8 @@ void FloatModelEditorBase::mousePressEvent(QMouseEvent * me)
 
 void FloatModelEditorBase::mouseMoveEvent(QMouseEvent * me)
 {
+	if (m_altResetPress) { return; }
+
 	updateInteractionState(me);
 
 	const auto pos = position(me);
@@ -260,6 +264,14 @@ void FloatModelEditorBase::mouseMoveEvent(QMouseEvent * me)
 
 void FloatModelEditorBase::mouseReleaseEvent(QMouseEvent* event)
 {
+	if (m_altResetPress && event && event->button() == Qt::LeftButton)
+	{
+		// Alt+click reset: no drag was started, so no journalling state to restore
+		m_altResetPress = false;
+		s_textFloat->hide();
+		return;
+	}
+
 	updateInteractionState(event);
 
 	if (event && event->button() == Qt::LeftButton)

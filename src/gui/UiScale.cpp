@@ -27,7 +27,9 @@
 #include <QDir>
 #include <QDomDocument>
 #include <QFile>
+#include <QFileInfo>
 #include <QPalette>
+#include <QTextStream>
 
 #include "ConfigManager.h"
 
@@ -50,6 +52,42 @@ const char* zoneKey(UiScale::Zone zone)
 	return "scalebrowser";
 }
 
+//! The config file ConfigManager will use, found before QApplication exists.
+//! Same priority as ConfigManager: -c/--config, then a development build
+//! (CMakeCache.txt next to the program), then portable mode, then ~/.lmmsrc.xml.
+QString startupConfigFile(int argc, char** argv)
+{
+	for (int i = 1; i + 1 < argc; ++i)
+	{
+		const QString arg = QString::fromLocal8Bit(argv[i]);
+		if (arg == "-c" || arg == "--config") { return QString::fromLocal8Bit(argv[i + 1]); }
+	}
+
+	QString exe = QFileInfo(QStringLiteral("/proc/self/exe")).symLinkTarget();
+	if (exe.isEmpty() && argc > 0) { exe = QFileInfo(QString::fromLocal8Bit(argv[0])).absoluteFilePath(); }
+	QDir appDir = QFileInfo(exe).absoluteDir();
+	if (appDir.dirName() == "tests") { appDir.cdUp(); }
+
+	QFile cmakeCache(appDir.absoluteFilePath("CMakeCache.txt"));
+	if (cmakeCache.open(QIODevice::ReadOnly))
+	{
+		QTextStream stream(&cmakeCache);
+		while (!stream.atEnd())
+		{
+			const QString line = stream.readLine();
+			if (line.startsWith("lmms_BINARY_DIR:"))
+			{
+				return line.section('=', -1).trimmed() + "/.lmmsrc.xml";
+			}
+		}
+	}
+
+	const QString programDir = QFileInfo(exe).absolutePath();
+	if (QFileInfo::exists(programDir + PORTABLE_MODE_FILE)) { return programDir + "/.lmmsrc.xml"; }
+
+	return QDir::home().absolutePath() + "/.lmmsrc.xml";
+}
+
 } // namespace
 
 
@@ -58,14 +96,7 @@ void UiScale::applyEnvironment(int argc, char** argv)
 	// The user (or the desktop) already chose a factor: keep it
 	if (qEnvironmentVariableIsSet("QT_SCALE_FACTOR")) { return; }
 
-	QString configFile = QDir::home().absolutePath() + "/.lmmsrc.xml";
-	for (int i = 1; i + 1 < argc; ++i)
-	{
-		const QString arg = QString::fromLocal8Bit(argv[i]);
-		if (arg == "-c" || arg == "--config") { configFile = QString::fromLocal8Bit(argv[i + 1]); }
-	}
-
-	QFile file(configFile);
+	QFile file(startupConfigFile(argc, argv));
 	if (!file.open(QIODevice::ReadOnly)) { return; }
 	QDomDocument doc;
 	if (!doc.setContent(&file)) { return; }

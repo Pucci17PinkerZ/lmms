@@ -174,6 +174,9 @@ void Fader::contextMenuEvent(QContextMenuEvent* ev)
 
 void Fader::mouseMoveEvent(QMouseEvent* mouseEvent)
 {
+	// After an Alt+click reset the fader keeps its default value until release
+	if (m_altResetPress) { mouseEvent->accept(); return; }
+
 	const int localY = position(mouseEvent).y();
 
 	setVolumeByLocalPixelValue(localY);
@@ -194,6 +197,7 @@ void Fader::mousePressEvent(QMouseEvent* mouseEvent)
 	// FL gesture: Alt+click puts the default value back
 	if (mouseEvent->button() == Qt::LeftButton && mouseEvent->modifiers() == Qt::AltModifier && model())
 	{
+		m_altResetPress = true;
 		model()->addJournalCheckPoint();
 		model()->reset();
 		update();
@@ -262,6 +266,14 @@ void Fader::mouseDoubleClickEvent(QMouseEvent* mouseEvent)
 
 void Fader::mouseReleaseEvent(QMouseEvent* mouseEvent)
 {
+	if (m_altResetPress && mouseEvent && mouseEvent->button() == Qt::LeftButton)
+	{
+		// Alt+click reset: no drag was started, so no journalling state to restore
+		m_altResetPress = false;
+		s_textFloat->hide();
+		return;
+	}
+
 	if (mouseEvent && mouseEvent->button() == Qt::LeftButton)
 	{
 		AutomatableModel* thisModel = model();

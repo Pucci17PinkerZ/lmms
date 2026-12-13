@@ -131,7 +131,7 @@ QWidget* DockLayout::widget() const
 
 void DockLayout::setCentral(QWidget* w)
 {
-	m_central = new ads::CDockWidget(tr("Workspace"));
+	m_central = new ads::CDockWidget(m_manager, tr("Workspace"));
 	m_central->setObjectName("workspace");
 	m_central->setWidget(w, ads::CDockWidget::ForceNoScrollArea);
 	m_central->setFeature(ads::CDockWidget::NoTab, true);
@@ -141,7 +141,7 @@ void DockLayout::setCentral(QWidget* w)
 
 ads::CDockWidget* DockLayout::addPanel(QWidget* w, const QString& id, const QString& title, const QPixmap& icon)
 {
-	auto dock = new ads::CDockWidget(title);
+	auto dock = new ads::CDockWidget(m_manager, title);
 	dock->setObjectName(id);
 	dock->setWidget(w, ads::CDockWidget::ForceNoScrollArea);
 	if (!icon.isNull()) { dock->setIcon(QIcon(icon)); }
