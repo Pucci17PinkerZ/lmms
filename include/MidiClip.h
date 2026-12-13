@@ -125,6 +125,11 @@ public:
 
 	using Model::dataChanged;
 
+	//! Number of step buttons (pattern editor)
+	int steps() const { return m_steps; }
+	//! Refresh the pattern track views and the piano roll after notes changed
+	void updatePatternTrack();
+
 public slots:
 	void addSteps();
 	void cloneSteps();
@@ -133,7 +138,6 @@ public slots:
 
 protected:
 	MidiClip( const MidiClip& other );
-	void updatePatternTrack();
 
 protected slots:
 	void changeTimeSignature();

@@ -105,11 +105,26 @@ HintBar::HintBar(QWidget* parent) :
 	// Watch the whole application for "mouse entered a widget".
 	qApp->installEventFilter(this);
 	clear();
+	s_instance = this;
 }
 
 HintBar::~HintBar()
 {
+	if (s_instance == this) { s_instance = nullptr; }
 	if (qApp) { qApp->removeEventFilter(this); }
+}
+
+HintBar* HintBar::s_instance = nullptr;
+
+void HintBar::describe(QWidget* source, const QString& title, const QString& value, const QString& gestures)
+{
+	if (!s_instance) { return; }
+	QObject::disconnect(s_instance->m_modelConnection);
+	s_instance->m_hovered = source;
+	s_instance->m_model = nullptr;
+	s_instance->m_title->setText(title);
+	s_instance->m_value->setText(value);
+	s_instance->m_gestures->setText(gestures);
 }
 
 bool HintBar::eventFilter(QObject* watched, QEvent* event)

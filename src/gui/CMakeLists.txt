@@ -74,6 +74,9 @@ SET(LMMS_SRCS
 	gui/editors/AutomationEditor.cpp
 	gui/editors/Editor.cpp
 	gui/editors/ChannelGroups.cpp
+	gui/editors/ChannelMenu.cpp
+	gui/editors/GraphBars.cpp
+	gui/editors/GraphEditor.cpp
 	gui/editors/PatternColorButton.cpp
 	gui/editors/PatternEditor.cpp
 	gui/editors/PatternRackBar.cpp
@@ -82,6 +85,7 @@ SET(LMMS_SRCS
 	gui/editors/PositionLine.cpp
 	gui/editors/Rubberband.cpp
 	gui/editors/SongEditor.cpp
+	gui/editors/StepProperties.cpp
 	gui/editors/StepRecorderWidget.cpp
 	gui/editors/TimeLineWidget.cpp
 	gui/editors/TrackContainerView.cpp

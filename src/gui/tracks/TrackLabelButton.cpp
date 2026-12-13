@@ -25,6 +25,7 @@
 
 
 #include "TrackLabelButton.h"
+#include "ChannelMenu.h"
 #include "PatternEditor.h"
 #include "TrackSelection.h"
 
@@ -162,6 +163,8 @@ void TrackLabelButton::mousePressEvent( QMouseEvent * _me )
 {
 	// Pattern editor, FL channel LEDs: Ctrl+click selects, Shift+click a range
 	auto editor = dynamic_cast<PatternEditor*>(m_trackView->trackContainerView());
+	// FL: the clicked channel becomes the selected one (the graph editor follows it)
+	if (editor && _me->button() == Qt::LeftButton) { editor->focusTrack(m_trackView->getTrack()); }
 	if (editor && _me->button() == Qt::LeftButton
 		&& (_me->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
 	{
@@ -175,6 +178,13 @@ void TrackLabelButton::mousePressEvent( QMouseEvent * _me )
 
 	if( _me->button() == Qt::RightButton )
 	{
+		// Pattern editor: the FL channel menu (piano roll, graph editor, rename, fill)
+		if (editor && m_trackView->getTrack()->type() == Track::Type::Instrument)
+		{
+			ChannelMenu::exec(m_trackView, this, mapToGlobal(_me->pos()));
+			_me->accept();
+			return;
+		}
 		rename();
 	}
 	else

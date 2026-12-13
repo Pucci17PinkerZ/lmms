@@ -25,6 +25,7 @@
 #ifndef LMMS_GUI_TRACK_CONTAINER_VIEW_H
 #define LMMS_GUI_TRACK_CONTAINER_VIEW_H
 
+#include <QPointer>
 #include <QVector>
 #include <QScrollArea>
 #include <QWidget>
@@ -139,6 +140,12 @@ public:
 	void moveTrackViewDown( TrackView * trackView );
 	//! Nearest track view above/below that the group filter does not hide (nullptr at the edge)
 	TrackView* shownNeighbour(const TrackView* trackView, bool above) const;
+
+	//! A widget shown right below one track view and moving with it (the pattern
+	//! editor's graph editor, like FL). `below` = nullptr hides it.
+	void setTrackFooter(QWidget* footer, TrackView* below);
+	//! Put the footer back under its track (after moves, filters, deletions)
+	void updateTrackFooter();
 	void scrollToTrackView( TrackView * _tv );
 
 	// -- for usage by trackView only ---------------
@@ -203,6 +210,9 @@ private:
 	float m_ppb;
 
 	RubberBand * m_rubberBand;
+
+	QPointer<QWidget> m_trackFooter;
+	QPointer<TrackView> m_trackFooterAnchor;
 
 signals:
 	void positionChanged( const lmms::TimePos & _pos );

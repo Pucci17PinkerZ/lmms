@@ -1564,6 +1564,42 @@ QMenuBar::item:selected {
 	image: none;
 }
 
+/* Graph editor (Ctrl+K): values of each step, under a pattern editor track (FL) */
+#graphEditor {
+	background: #2c3032;
+	border-top: 1px solid #1b1e1f;
+	border-bottom: 1px solid #1b1e1f;
+}
+
+#graphEditorTab {
+	font-size: 10px;
+	color: #9a9a9a;
+	border: 1px solid transparent;
+	border-radius: 2px;
+	background: transparent;
+	padding: 0px 4px;
+}
+
+#graphEditorTab:hover {
+	color: #dadada;
+	background: #45494b;
+}
+
+#graphEditorTab:checked {
+	color: #dadada;
+	border: 1px solid #57a64a;
+	background: #2d6b45;
+}
+
+lmms--gui--GraphBars {
+	qproperty-barColor: #57a64a;
+	qproperty-barTopColor: #66c566;
+	qproperty-backgroundDark: #2e3335;
+	qproperty-backgroundLight: #383d40;
+	qproperty-lineColor: #23272a;
+	qproperty-guideColor: #9a9a9a;
+}
+
 /* Tools panel (left of the piano roll and playlist) */
 #editToolStrip {
 	background: #2c3032;

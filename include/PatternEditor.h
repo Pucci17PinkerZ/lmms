@@ -37,6 +37,7 @@ namespace gui
 {
 
 class ComboBox;
+class GraphEditor;
 class TimeLineWidget;
 
 
@@ -55,6 +56,12 @@ public:
 
 	void saveSettings(QDomDocument& doc, QDomElement& element) override;
 	void loadSettings(const QDomElement& element) override;
+
+	//! A track was clicked (FL: the selected channel); the graph editor follows it
+	void focusTrack(lmms::Track* track) { emit trackFocused(track); }
+
+signals:
+	void trackFocused(lmms::Track* track);
 
 public slots:
 	void addSteps();
@@ -91,12 +98,16 @@ public:
 
 	PatternEditor* m_editor;
 
+	//! FL graph editor (per-step values), shown under a track of m_editor
+	GraphEditor* graphEditor() const { return m_graphEditor; }
+
 public slots:
 	void play() override;
 	void stop() override;
 
 private:
 	ComboBox* m_patternComboBox;
+	GraphEditor* m_graphEditor;
 };
 
 

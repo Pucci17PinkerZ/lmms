@@ -46,6 +46,10 @@ public:
 	explicit HintBar(QWidget* parent = nullptr);
 	~HintBar() override;
 
+	//! For widgets that paint their own items (graph editor bars...): describe the
+	//! spot under the mouse. Shown until the mouse leaves `source`.
+	static void describe(QWidget* source, const QString& title, const QString& value, const QString& gestures);
+
 protected:
 	bool eventFilter(QObject* watched, QEvent* event) override;
 
@@ -61,6 +65,8 @@ private:
 	QPointer<AutomatableModel> m_model;       //!< its model, if it has one
 	QMetaObject::Connection m_modelConnection;
 	bool m_automated = false;                 //!< cached: computing it walks the whole song
+
+	static HintBar* s_instance;               //!< the one in the main toolbar
 };
 
 } // namespace lmms::gui

@@ -96,6 +96,8 @@ void ChannelGroups::apply()
 		const bool shown = m_current.isEmpty() || view->getTrack()->channelGroup() == m_current;
 		view->setFilteredOut(!shown);
 	}
+	// The graph editor hides with its track, and comes back with it
+	m_editor->updateTrackFooter();
 }
 
 } // namespace lmms::gui

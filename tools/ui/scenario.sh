@@ -137,6 +137,31 @@ scn_fixes() {           # fl-v1.1 review: each fixed bug replayed
 		&& echo "  FAIL: rename window still open" || echo "  ok: rename window closed with its pattern"
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes"
+scn_graph_editor() {    # fl-v1.1 lot 1: graph editor under the Kick (Ctrl+K), tabs, gestures
+	start "$DEMO"
+	click 985 182; key ctrl+k; sleep 0.5; shot graph_open
+	# Kick steps 1, 8, 11 -> bar centers x 1216, 1387, 1460; bars y 201 (max) .. 307 (min)
+	xdotool mousemove 1216 290 mousedown 1 mousemove 1300 270 mousemove 1387 250 mousemove 1460 225 mouseup 1; sleep 0.4
+	shot graph_draw                                  # drag across: a rising line of velocities
+	xdotool mousemove 1387 280 keydown alt click 1 keyup alt; sleep 0.4
+	shot graph_alt_reset                             # step 8 back to 100 %
+	xdotool mousemove 1460 225 keydown ctrl mousedown 1 mousemove 1460 245 mousemove 1460 265 mouseup 1 keyup ctrl; sleep 0.4
+	shot graph_ctrl_scale                            # all bars follow the one held
+	xdotool mousemove 1216 300 mousedown 3 mousemove 1300 260 mousemove 1460 210; sleep 0.4
+	shot graph_ramp_preview
+	xdotool mouseup 3; sleep 0.4; shot graph_ramp_done
+	key ctrl+z; sleep 0.4; shot graph_ramp_undone                                   # one undo = the whole ramp
+	click 1157 253; xdotool mousemove 1216 215 mousedown 1 mouseup 1; sleep 0.3   # Pan: step 1 to the right
+	xdotool mousemove 1387 254 click --repeat 3 4; sleep 0.4                       # wheel: step 8 +3
+	shot graph_pan
+	click 1157 211; sleep 0.4; shot graph_note
+	key ctrl+z; sleep 0.4; shot graph_undo                                          # undo the wheel step
+	xdotool mousemove 1387 254; sleep 0.6; shot graph_hint
+	click 985 182 3; sleep 0.6; shot graph_menu; xdotool key Escape; sleep 0.3
+	click 985 327; sleep 0.6; shot graph_follow                                   # click Snare (below the editor): it moves there
+	key ctrl+k; sleep 0.5; shot graph_closed
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

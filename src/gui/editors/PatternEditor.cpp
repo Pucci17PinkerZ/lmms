@@ -30,13 +30,16 @@
 #include "ClipView.h"
 #include "ComboBox.h"
 #include "DataFile.h"
+#include "DeprecationHelper.h"
 #include "embed.h"
+#include "GraphEditor.h"
 #include "MainWindow.h"
 #include "ChannelGroups.h"
 #include "PatternColorButton.h"
 #include "PatternRackBar.h"
 #include "PatternStore.h"
 #include "PatternTrack.h"
+#include "ShortcutManager.h"
 #include "Song.h"
 #include "StringPairDrag.h"
 #include "TimeLineWidget.h"
@@ -354,6 +357,16 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	stretch->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 	trackAndStepActionsToolBar->addWidget(stretch);
 
+
+	// FL graph editor (Ctrl+K): note, velocity, pan, fine pitch and shift of each step,
+	// right under the chosen track
+	m_graphEditor = new GraphEditor(m_editor);
+	QAction* graphAction = ShortcutManager::inst()->add("pattern.graphEditor",
+		tr("Graph editor (values of each step)"), tr("Patterns"), keySequence(Qt::CTRL, Qt::Key_K), this,
+		[this]() { m_graphEditor->toggle(); }, embed::getIconPixmap("graph_editor"));
+	graphAction->setCheckable(true);
+	connect(m_graphEditor, &GraphEditor::openChanged, graphAction, &QAction::setChecked);
+	trackAndStepActionsToolBar->addAction(graphAction);
 
 	// Step actions
 	trackAndStepActionsToolBar->addAction(embed::getIconPixmap("step_btn_remove"), tr("Remove steps"),

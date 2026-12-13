@@ -201,6 +201,8 @@ void TrackContainerView::moveTrackView( TrackView * trackView, int indexTo )
 
 	m_tc->moveTrack(trackView->getTrack(), indexTo);
 
+	// Layout positions must match track indexes: take the footer out first
+	if (m_trackFooter) { m_scrollLayout->removeWidget(m_trackFooter); }
 	m_scrollLayout->removeWidget( trackView );
 	m_scrollLayout->insertWidget( indexTo, trackView );
 
@@ -230,6 +232,38 @@ void TrackContainerView::moveTrackViewDown( TrackView * trackView )
 	{
 		moveTrackView(trackView, m_trackViews.indexOf(target));
 	}
+}
+
+
+
+
+void TrackContainerView::setTrackFooter(QWidget* footer, TrackView* below)
+{
+	if (m_trackFooter && m_trackFooter != footer)
+	{
+		m_scrollLayout->removeWidget(m_trackFooter);
+		m_trackFooter->hide();
+	}
+	m_trackFooter = footer;
+	m_trackFooterAnchor = below;
+	updateTrackFooter();
+}
+
+
+
+
+void TrackContainerView::updateTrackFooter()
+{
+	if (!m_trackFooter) { return; }
+	m_scrollLayout->removeWidget(m_trackFooter);
+	const int anchorIndex = m_trackFooterAnchor ? m_scrollLayout->indexOf(m_trackFooterAnchor) : -1;
+	if (anchorIndex < 0 || m_trackFooterAnchor->isFilteredOut())
+	{
+		m_trackFooter->hide();
+		return;
+	}
+	m_scrollLayout->insertWidget(anchorIndex + 1, m_trackFooter);
+	m_trackFooter->show();
 }
 
 
@@ -280,6 +314,7 @@ void TrackContainerView::realignTracks()
 		trackView->setVisible(!trackView->isFilteredOut());
 		trackView->update();
 	}
+	updateTrackFooter();
 
 	emit tracksRealigned();
 }
@@ -333,6 +368,11 @@ const TrackView * TrackContainerView::trackViewAt( const int _y ) const
 		const int y_cnt1 = y_cnt;
 		y_cnt += trackView->height();
 		if (abs_y >= y_cnt1 && abs_y < y_cnt) { return trackView; }
+		if (trackView == m_trackFooterAnchor && m_trackFooter && m_trackFooter->isVisible())
+		{
+			y_cnt += m_trackFooter->height();
+			if (abs_y < y_cnt) { return nullptr; } // over the footer, not over a track
+		}
 	}
 	return( nullptr );
 }

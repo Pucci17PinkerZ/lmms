@@ -238,10 +238,13 @@ NoteVector::const_iterator MidiClip::removeNote(Note* note)
 // Returns a pointer to the note at specified step, or nullptr if note doesn't exist
 Note * MidiClip::noteAtStep(int step)
 {
+	// A step note may start a little after its step (graph editor "Shift", like FL):
+	// it still belongs to the step as long as it starts before the next one.
+	const TimePos start = TimePos::stepPosition(step);
+	const TimePos end = TimePos::stepPosition(step + 1);
 	for (const auto& note : m_notes)
 	{
-		if (note->pos() == TimePos::stepPosition(step)
-			&& note->type() == Note::Type::Step)
+		if (note->type() == Note::Type::Step && note->pos() >= start && note->pos() < end)
 		{
 			return note;
 		}
