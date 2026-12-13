@@ -1600,6 +1600,33 @@ lmms--gui--GraphBars {
 	qproperty-guideColor: #9a9a9a;
 }
 
+/* Mixer menu, top left of the mixer (FL rule R3), and the effects under each track (Extra large views) */
+#mixerTopBar {
+	background: #2c3032;
+	border-bottom: 1px solid #1b1e1f;
+}
+
+#mixerMenuButton {
+	font-size: 11px;
+	color: #dadada;
+	border: 1px solid transparent;
+	border-radius: 2px;
+	padding: 1px 6px;
+	background: transparent;
+}
+
+#mixerMenuButton:hover {
+	border: 1px solid #5c6163;
+	background: #45494b;
+}
+
+lmms--gui--MixerFxList {
+	qproperty-textColor: #dadada;
+	qproperty-dimTextColor: #9a9a9a;
+	qproperty-slotColor: #2c3032;
+	qproperty-hoverColor: rgba(87, 166, 74, 70);
+}
+
 /* Tools panel (left of the piano roll and playlist) */
 #editToolStrip {
 	background: #2c3032;

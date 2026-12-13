@@ -23,8 +23,10 @@
  */
 
 #include "MixerView.h"
+#include "MixerMenuButton.h"
 
 #include <QHBoxLayout>
+#include <QVBoxLayout>
 #include <QLayout>
 #include <QLineEdit>
 #include <QPushButton>
@@ -73,11 +75,25 @@ MixerView::MixerView(Mixer* mixer) :
 	setWindowTitle(tr("Mixer"));
 	setWindowIcon(embed::getIconPixmap("mixer"));
 
+	// FL: the mixer menu at the top left (layout views, track moves), then the tracks
+	auto outer = new QVBoxLayout{this};
+	outer->setContentsMargins(0, 0, 0, 0);
+	outer->setSpacing(0);
+	auto topBar = new QWidget{this};
+	topBar->setObjectName("mixerTopBar");
+	topBar->setAttribute(Qt::WA_StyledBackground); // the theme paints it
+	auto topLayout = new QHBoxLayout{topBar};
+	topLayout->setContentsMargins(2, 2, 2, 2);
+	topLayout->addWidget(new MixerMenuButton{this});
+	topLayout->addStretch();
+	outer->addWidget(topBar);
+
 	// main-layout
-	auto ml = new QHBoxLayout{this};
+	auto ml = new QHBoxLayout;
+	outer->addLayout(ml, 1);
 
 	// Set margins
-	ml->setContentsMargins(0, 4, 0, 0);
+	ml->setContentsMargins(0, 2, 0, 0);
 
 	// Channel area
 	m_channelAreaWidget = new QWidget;
@@ -142,13 +158,13 @@ MixerView::MixerView(Mixer* mixer) :
 	ml->addWidget(channelArea, 1);
 
 	// show the add new mixer channel button
-	auto newChannelBtn = new QPushButton(embed::getIconPixmap("new_channel"), QString(), this);
-	newChannelBtn->setObjectName("newChannelBtn");
-	newChannelBtn->setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Expanding);
-	newChannelBtn->setFixedWidth(mixerChannelSize.width());
-	newChannelBtn->setFocusPolicy(Qt::NoFocus);
-	connect(newChannelBtn, SIGNAL(clicked()), this, SLOT(addNewChannel()));
-	ml->addWidget(newChannelBtn, 0);
+	m_newChannelBtn = new QPushButton(embed::getIconPixmap("new_channel"), QString(), this);
+	m_newChannelBtn->setObjectName("newChannelBtn");
+	m_newChannelBtn->setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Expanding);
+	m_newChannelBtn->setFixedWidth(mixerChannelSize.width());
+	m_newChannelBtn->setFocusPolicy(Qt::NoFocus);
+	connect(m_newChannelBtn, SIGNAL(clicked()), this, SLOT(addNewChannel()));
+	ml->addWidget(m_newChannelBtn, 0);
 
 
 	// add the stacked layout for the effect racks of mixer channels
@@ -470,6 +486,23 @@ void MixerView::renameChannel(int index)
 
 
 
+void MixerView::setLayoutMode(const MixerLayout::Mode& mode)
+{
+	MixerLayout::setCurrent(mode);
+	for (MixerChannelView* view : m_mixerChannelViews)
+	{
+		if (view) { view->setLayoutMode(mode); }
+	}
+	// The "+" button keeps the width of a track
+	if (m_newChannelBtn && !m_mixerChannelViews.isEmpty())
+	{
+		m_newChannelBtn->setFixedWidth(m_mixerChannelViews[0]->sizeHint().width());
+	}
+	updateGeometry();
+}
+
+
+
 void MixerView::keyPressEvent(QKeyEvent * e)
 {
 	auto adjustCurrentFader = [this](const Qt::KeyboardModifiers& modifiers, Fader::AdjustmentDirection direction)
@@ -488,7 +521,8 @@ void MixerView::keyPressEvent(QKeyEvent * e)
 			deleteChannel(m_currentMixerChannel->channelIndex());
 			break;
 		case Qt::Key_Left:
-			if (e->modifiers() & Qt::AltModifier)
+			// FL: Alt+arrows (Mixer page) or Shift+arrows (mixer menu, Layout) move the track
+			if (e->modifiers() & (Qt::AltModifier | Qt::ShiftModifier))
 			{
 				moveChannelLeft(m_currentMixerChannel->channelIndex());
 			}
@@ -499,7 +533,7 @@ void MixerView::keyPressEvent(QKeyEvent * e)
 			}
 			break;
 		case Qt::Key_Right:
-			if (e->modifiers() & Qt::AltModifier)
+			if (e->modifiers() & (Qt::AltModifier | Qt::ShiftModifier))
 			{
 				moveChannelRight(m_currentMixerChannel->channelIndex());
 			}

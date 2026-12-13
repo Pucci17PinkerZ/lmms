@@ -49,15 +49,26 @@ public:
 
 	static constexpr int DEFAULT_WIDTH = 245;
 
+	//! The effects in rack order, for the mixer's effects list (FL Extra large view)
+	int effectCount() const { return m_effectViews.size(); }
+	EffectView* effectView(int index) const
+	{
+		return index >= 0 && index < m_effectViews.size() ? m_effectViews[index] : nullptr;
+	}
+
+signals:
+	//! Effects added, removed or moved
+	void effectsChanged();
+
 public slots:
 	void clearViews();
 	void moveUp(EffectView* view);
 	void moveDown(EffectView* view);
 	void deletePlugin(EffectView* view);
+	void addEffect();
 
 private slots:
 	virtual void update();
-	void addEffect();
 
 
 private:

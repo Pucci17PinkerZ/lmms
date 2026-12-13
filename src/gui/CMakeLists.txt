@@ -49,6 +49,10 @@ SET(LMMS_SRCS
 	gui/MidiSetupWidget.cpp
 	gui/MixerChannelView.cpp
 	gui/MixerLink.cpp
+	gui/MixerChannelViewFL.cpp
+	gui/MixerFxList.cpp
+	gui/MixerLayout.cpp
+	gui/MixerMenuButton.cpp
 	gui/MixerView.cpp
 	gui/ModelView.cpp
 	gui/PeakControllerDialog.cpp

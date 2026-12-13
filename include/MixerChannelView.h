@@ -27,7 +27,11 @@
 
 #include <QWidget>
 
+#include "MixerLayout.h"
+
+class QGraphicsProxyWidget;
 class QGraphicsView;
+class QWheelEvent;
 class QLabel;
 class QLineEdit;
 class QStackedWidget;
@@ -42,6 +46,7 @@ class EffectRackView;
 class Fader;
 class Knob;
 class LcdWidget;
+class MixerFxList;
 class MixerView;
 class PeakIndicator;
 class SendButtonIndicator;
@@ -85,6 +90,10 @@ public:
 
 	Fader* fader() const { return m_fader; }
 
+	//! FL mixer layouts: track width, name along or across, name under the
+	//! meter ("Alt" views), effects listed under the track (MixerChannelViewFL.cpp)
+	void setLayoutMode(const MixerLayout::Mode& mode);
+
 public slots:
 	void renameChannel();
 	void resetColor();
@@ -99,10 +108,13 @@ private slots:
 	void moveChannelRight();
 
 protected:
-	//! Ctrl+click on the mute button solos the channel (FL)
+	//! Ctrl+click on the mute button solos the channel; Shift+wheel moves the track (FL)
 	bool eventFilter(QObject* watched, QEvent* event) override;
+	void wheelEvent(QWheelEvent* event) override;
 
 private:
+	//! FL: Shift+wheel over a track moves it left or right; false if not that gesture
+	bool moveByWheel(QWheelEvent* event);
 	bool confirmRemoval(int index);
 	QString elideName(const QString& name);
 	MixerChannel* mixerChannel() const;
@@ -128,6 +140,10 @@ private:
 	MixerView* m_mixerView;
 	int m_channelIndex = 0;
 	bool m_inRename = false;
+
+	QGraphicsProxyWidget* m_renameProxy = nullptr;
+	MixerFxList* m_fxList = nullptr;
+	int m_naturalWidth = 0; //!< LMMS width, before any layout
 
 	QBrush m_backgroundActive;
 	QColor m_strokeOuterActive;

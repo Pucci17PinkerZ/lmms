@@ -28,12 +28,14 @@
 #include <QWidget>
 
 #include "MixerChannelView.h"
+#include "MixerLayout.h"
 #include "ModelView.h"
 #include "SerializingObject.h"
 
 class QDomDocument;  // IWYU pragma: keep
 class QDomElement;  // IWYU pragma: keep
 class QHBoxLayout;
+class QPushButton;
 class QStackedLayout;
 class QScrollArea;
 
@@ -90,6 +92,9 @@ public:
 
 	void renameChannel(int index);
 
+	//! FL layout views (mixer menu): applied to every track, kept in the user settings
+	void setLayoutMode(const MixerLayout::Mode& mode);
+
 	// make sure the display syncs up with the mixer.
 	// useful for loading projects
 	void refreshDisplay();
@@ -122,6 +127,7 @@ private:
 	QStackedLayout* m_racksLayout;
 	QWidget* m_racksWidget;
 	Mixer* m_mixer;
+	QPushButton* m_newChannelBtn = nullptr;
 
 	void updateMaxChannelSelector();
 

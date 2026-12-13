@@ -50,6 +50,7 @@
 #include "LcdWidget.h"
 #include "lmms_math.h"
 #include "Mixer.h"
+#include "MixerFxList.h"
 #include "MixerView.h"
 #include "PeakIndicator.h"
 #include "SendButtonIndicator.h"
@@ -115,8 +116,8 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 	m_renameLineEditView->setAttribute(Qt::WA_TransparentForMouseEvents, true);
 	m_renameLineEditView->setScene(renameLineEditScene);
 
-	auto renameLineEditProxy = renameLineEditScene->addWidget(m_renameLineEdit);
-	renameLineEditProxy->setRotation(-90);
+	m_renameProxy = renameLineEditScene->addWidget(m_renameLineEdit);
+	m_renameProxy->setRotation(-90);
 	m_renameLineEditView->setFixedSize(m_renameLineEdit->height() + 5, m_renameLineEdit->width() + 5);
 
 	m_muteButton = new AutomatableButton(this, tr("Mute"));
@@ -161,9 +162,26 @@ MixerChannelView::MixerChannelView(QWidget* parent, MixerView* mixerView, int ch
 	mainLayout->addWidget(m_peakIndicator);
 	mainLayout->addWidget(m_fader, 1, Qt::AlignHCenter);
 
+	// FL Extra large view: the effects in use, under the track (hidden in the other views)
+	m_fxList = new MixerFxList(m_effectRackView, this);
+	m_fxList->hide();
+	mainLayout->addWidget(m_fxList);
+
 	connect(m_renameLineEdit, &QLineEdit::editingFinished, this, &MixerChannelView::renameFinished);
 
 	setFocusPolicy(Qt::StrongFocus);
+
+	// FL: Shift+wheel over the track moves it (the fader and the send knob keep their own wheel)
+	for (QWidget* w : {static_cast<QWidget*>(m_channelNumberLcd), static_cast<QWidget*>(m_soloButton),
+		static_cast<QWidget*>(m_peakIndicator), static_cast<QWidget*>(m_receiveArrowOrSendButton),
+		static_cast<QWidget*>(m_sendArrow), static_cast<QWidget*>(m_fxList)})
+	{
+		w->installEventFilter(this);
+	}
+	setProperty("hintGestures", tr("Right-click: menu | Shift+wheel, Alt+arrows: move"));
+
+	m_naturalWidth = sizeHint().width();
+	setLayoutMode(MixerLayout::current());
 }
 
 void MixerChannelView::contextMenuEvent(QContextMenuEvent*)
@@ -413,6 +431,7 @@ void MixerChannelView::reset()
 
 bool MixerChannelView::eventFilter(QObject* watched, QEvent* event)
 {
+	if (event->type() == QEvent::Wheel && moveByWheel(static_cast<QWheelEvent*>(event))) { return true; }
 	if (watched == m_muteButton && event->type() == QEvent::MouseButtonPress)
 	{
 		auto me = static_cast<QMouseEvent*>(event);

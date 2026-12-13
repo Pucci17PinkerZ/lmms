@@ -60,6 +60,8 @@ QString gesturesOf(QWidget* w)
 {
 	for (int i = 0; w && i <= TooltipSearchDepth; ++i, w = w->parentWidget())
 	{
+		// A widget can list its hidden gestures itself (e.g. a mixer track)
+		if (const QVariant own = w->property("hintGestures"); own.isValid()) { return own.toString(); }
 		if (auto button = qobject_cast<QToolButton*>(w); button && button->menu())
 		{
 			return button->popupMode() == QToolButton::InstantPopup

@@ -162,6 +162,27 @@ scn_graph_editor() {    # fl-v1.1 lot 1: graph editor under the Kick (Ctrl+K), t
 	key ctrl+k; sleep 0.5; shot graph_closed
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor"
+mixer_view() {          # mixer menu > layout view number $1 (1 Compact ... 8 Extra large Alt)
+	click 292 621; for i in $(seq "$1"); do xdotool key Down; done; xdotool key Return; sleep 0.8
+}
+scn_mixer() {           # fl-v1.1 lot 2: mixer menu, the 8 layout views, effects list, moves
+	start "$DEMO"
+	shot mixer_compact
+	click 292 621; sleep 0.5; shot mixer_menu; xdotool key Escape; sleep 0.3
+	mixer_view 2; shot mixer_compact_alt
+	mixer_view 3; shot mixer_wide
+	mixer_view 5; shot mixer_xwide
+	mixer_view 7; shot mixer_xlarge
+	click 407 938; sleep 1.5; shot mixer_add_dialog                          # Kick: "+" slot
+	xdotool key Return; sleep 1.5                                             # modal selector: first effect
+	shot mixer_fx_added
+	xdotool mousemove 407 731 keydown shift click 5 keyup shift; sleep 0.6; shot mixer_shift_wheel   # Kick moves right
+	mixer_view 8; shot mixer_xlarge_alt
+	xdotool mousemove 407 945; sleep 0.6; shot mixer_fx_hint                      # hint bar on the effect
+	# The view chosen in the menu comes back at the next start (user settings)
+	start "$DEMO" 'mixerlayout="2,1"'; shot mixer_saved_view
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

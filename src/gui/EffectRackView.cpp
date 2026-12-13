@@ -229,6 +229,7 @@ void EffectRackView::update()
 	w->setFixedSize(EffectView::DEFAULT_WIDTH + 2 * EffectViewMargin, m_lastY);
 
 	QWidget::update();
+	emit effectsChanged();
 }
 
 
