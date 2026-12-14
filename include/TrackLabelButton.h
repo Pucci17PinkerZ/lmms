@@ -57,6 +57,7 @@ protected:
 	void mousePressEvent( QMouseEvent * _me ) override;
 	void mouseDoubleClickEvent( QMouseEvent * _me ) override;
 	void mouseReleaseEvent( QMouseEvent * _me ) override;
+	void wheelEvent(QWheelEvent* we) override;
 	void paintEvent(QPaintEvent* pe) override;
 	void resizeEvent( QResizeEvent * _re ) override;
 
@@ -66,6 +67,7 @@ private:
 private:
 	TrackView * m_trackView;
 	bool m_selectClick = false; //!< the press was a selection click (no instrument window)
+	bool m_previewing = false;  //!< Ctrl+click: a preview note is playing until the release
 	std::string m_iconName;
 	TrackRenameLineEdit * m_renameLineEdit;
 	QRect m_buttonRect;

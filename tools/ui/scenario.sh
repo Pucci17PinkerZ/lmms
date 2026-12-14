@@ -31,6 +31,9 @@ XML
 		(gdb -batch -ex "set disable-randomization off" -ex run -ex bt \
 			--args ./build/lmms -c "$WORK/lmmsrc.xml" ${1:-} > "$WORK/lmms.log" 2>&1 &)
 		sleep 6
+	elif [ -n "${LMMS_UI_PRELOAD:-}" ]; then
+		# LMMS_UI_PRELOAD=lib.so: preloaded into LMMS only (e.g. a crash tracer)
+		(LD_PRELOAD="$LMMS_UI_PRELOAD" ./build/lmms -c "$WORK/lmmsrc.xml" ${1:-} > "$WORK/lmms.log" 2>&1 &)
 	else
 		(./build/lmms -c "$WORK/lmmsrc.xml" ${1:-} > "$WORK/lmms.log" 2>&1 &)
 	fi
@@ -67,7 +70,7 @@ scn_tools_pianoroll() { # Lot 1: paint notes in the piano roll
 
 scn_channel_rack() {    # Lot 2: select tracks, group them, filter, F2 rename pattern
 	start "$DEMO"
-	xdotool keydown ctrl; click 985 180; click 985 244; xdotool keyup ctrl; shot rack_selected
+	click 1192 180 3; click 1192 244 3; shot rack_selected
 	click 1052 584; shot rack_selection_menu
 	xdotool key Escape; sleep 0.3
 	key F2; sleep 0.8
@@ -78,7 +81,7 @@ scn_channel_rack() {    # Lot 2: select tracks, group them, filter, F2 rename pa
 
 scn_channel_groups() {  # Lot 2: group Kick + Hat as "Drums", filter with PgDn
 	start "$DEMO"
-	xdotool keydown ctrl; click 985 180; click 985 244; xdotool keyup ctrl
+	click 1192 180 3; click 1192 244 3
 	click 1052 584; for i in 1 2 3 4 5 6 7 8 9; do xdotool key Down; done; xdotool key Return; sleep 0.8
 	DLG=$(xdotool search --name "Group selected tracks" | tail -1); xdotool windowfocus "$DLG"; sleep 0.3
 	xdotool key ctrl+a; xdotool type --delay 40 "Drums"; xdotool key Return; sleep 0.6; shot groups_set
@@ -89,7 +92,7 @@ scn_channel_groups() {  # Lot 2: group Kick + Hat as "Drums", filter with PgDn
 scn_project_browser() { # Lot 3: current project in the tree, mixer link
 	start "$DEMO"
 	shot project_tree
-	xdotool keydown ctrl; click 985 180; xdotool keyup ctrl
+	click 1192 180 3
 	click 1052 584; for i in 1 2 3 4 5 6 7 8; do xdotool key Down; done; xdotool key Return; sleep 1
 	shot mixer_linked
 }
@@ -121,12 +124,12 @@ scn_fixes() {           # fl-v1.1 review: each fixed bug replayed
 	# Mixer: select Snare, Alt+Right moves it after Hat
 	click 369 760; key alt+Right; shot fix_mixer_alt_right
 	# Move selected up at the top: Kick + Snare stay in order
-	xdotool keydown ctrl; click 985 182; click 985 214; xdotool keyup ctrl
+	click 1192 182 3; click 1192 214 3
 	click 1200 450; key alt+Up; shot fix_move_edge
 	# Group filter: Kick + Hat in "Drums", filter, drag Hat above Kick
 	xdotool key Escape; click 1200 450
-	xdotool keydown ctrl; click 985 182; click 985 214; xdotool keyup ctrl   # clear selection
-	xdotool keydown ctrl; click 985 182; click 985 246; xdotool keyup ctrl
+	click 1192 182 3; click 1192 214 3   # clear selection
+	click 1192 182 3; click 1192 246 3
 	click 1052 584; for i in 1 2 3 4 5 6 7 8 9; do xdotool key Down; done; xdotool key Return; sleep 0.8
 	DLG=$(xdotool search --name "Group selected tracks" | tail -1); xdotool windowfocus "$DLG"; sleep 0.3
 	xdotool key ctrl+a; xdotool type --delay 40 "Drums"; xdotool key Return; sleep 0.6
@@ -206,6 +209,22 @@ scn_steps() {           # fl-v1.2: FL step gestures, copy / paste / rotate the s
 	key shift+ctrl+Right; shot steps_rotate
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps"
+scn_selector() {        # fl-v1.2: FL channel selector LED, arrows, Ctrl+click preview, Shift+wheel move
+	start "$DEMO"
+	# Selector LEDs at x 1192, rows Kick 182, Snare 214, Hat 246, Open Hat 278
+	click 1192 182 3                                                         # right: add Kick
+	xdotool mousemove 1192 214 mousedown 3 mousemove 1192 240 mousemove 1192 278 mouseup 3; sleep 0.4   # right drag
+	shot sel_rightdrag
+	click 1192 246; shot sel_left                                            # left: Hat alone
+	xdotool mousemove 1192 182 click --repeat 2 --delay 80 1; sleep 0.5; shot sel_all   # double: all
+	click 1192 246; key Down; shot sel_down                                  # Hat -> Open Hat
+	key shift+Up; shot sel_shift_up                                          # + Hat
+	xdotool mousemove 985 246 keydown shift click 4 keyup shift; sleep 0.5; shot sel_wheel   # move Hat + Open Hat up
+	xdotool mousemove 985 182 keydown ctrl mousedown 1; sleep 0.4; xdotool mouseup 1 keyup ctrl; sleep 0.5
+	shot sel_preview                                                         # Ctrl+click: no window opens
+	key ctrl+t; click 1200 450; key 1; shot sel_mute                         # typing off: 1 mutes channel 1
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

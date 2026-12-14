@@ -24,6 +24,9 @@
 
 #include "InstrumentTrackView.h"
 
+#include "ChannelSelector.h"
+#include "PatternEditor.h"
+
 #include <ranges>
 
 #include <QAction>
@@ -146,9 +149,17 @@ InstrumentTrackView::InstrumentTrackView( InstrumentTrack * _it, TrackContainerV
 	layout->setSpacing(0);
 	layout->addWidget(m_tlb);
 	layout->addWidget(m_mixerChannelNumber);
-	layout->addWidget(m_activityIndicator);
+	// Pattern editor (FL channel rack): the LED is the channel selector, right before the steps
+	const bool channelRack = dynamic_cast<PatternEditor*>(trackContainerView()) != nullptr;
+	if (!channelRack) { layout->addWidget(m_activityIndicator); }
 	layout->addWidget(m_volumeKnob);
 	layout->addWidget(m_panningKnob);
+	if (channelRack)
+	{
+		layout->addSpacing(2);
+		layout->addWidget(m_activityIndicator);
+		ChannelSelector::inst()->install(m_activityIndicator, this);
+	}
 	masterLayout->addLayout(layout);
 	masterLayout->addSpacerItem(new QSpacerItem(0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding));
 

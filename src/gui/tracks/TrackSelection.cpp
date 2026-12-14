@@ -57,6 +57,26 @@ void TrackSelection::toggle(Track* track)
 }
 
 
+void TrackSelection::setSelected(Track* track, bool selected)
+{
+	if (!track || isSelected(track) == selected) { return; }
+	if (selected) { m_tracks.append(track); }
+	else { m_tracks.removeAll(QPointer<Track>(track)); }
+	m_last = track;
+	emit changed();
+}
+
+
+void TrackSelection::selectOnly(Track* track)
+{
+	m_tracks.clear();
+	if (track) { m_tracks.append(track); }
+	m_last = track;
+	emit changed();
+	setCurrent(track);
+}
+
+
 void TrackSelection::selectRange(Track* track, PatternEditor* editor)
 {
 	if (!m_last || !editor) { toggle(track); return; }
@@ -94,6 +114,12 @@ void TrackSelection::selectAll(PatternEditor* editor)
 		}
 	}
 	emit changed();
+}
+
+
+Track* TrackSelection::current() const
+{
+	return m_current;
 }
 
 

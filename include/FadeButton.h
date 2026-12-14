@@ -79,6 +79,9 @@ public:
 	//! Mute or unmute the fade button.
 	void setMuted(bool mute);
 
+	//! FL channel selector: the outer border lights (normal color) when the channel is selected
+	void setSelectedOutline(bool selected);
+
 public slots:
 	void activate();
 	void activateOnce();
@@ -100,6 +103,7 @@ private:
 
 	int activeNotes;
 	bool m_muted = false;
+	bool m_selectedOutline = false;
 
 	QColor fadeToColor(QColor, QColor, QElapsedTimer, float);
 	QColor activeColor() const;

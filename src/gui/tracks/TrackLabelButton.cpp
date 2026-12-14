@@ -25,17 +25,20 @@
 
 
 #include "TrackLabelButton.h"
+#include "ChannelCommands.h"
 #include "ChannelMenu.h"
 #include "PatternEditor.h"
 #include "TrackSelection.h"
 
 #include <QMouseEvent>
+#include <QWheelEvent>
 
 #include "ConfigManager.h"
 #include "DeprecationHelper.h"
 #include "embed.h"
 #include "Instrument.h"
 #include "InstrumentTrack.h"
+#include "MidiEvent.h"
 #include "RenameDialog.h"
 #include "TrackRenameLineEdit.h"
 #include "TrackView.h"
@@ -161,20 +164,36 @@ void TrackLabelButton::dropEvent( QDropEvent * _de )
 
 void TrackLabelButton::mousePressEvent( QMouseEvent * _me )
 {
-	// Pattern editor, FL channel LEDs: Ctrl+click selects, Shift+click a range
+	// Pattern editor = FL channel rack, channel button gestures
 	auto editor = dynamic_cast<PatternEditor*>(m_trackView->trackContainerView());
-	// FL: the clicked channel becomes the selected one (the graph editor follows it)
-	if (editor && _me->button() == Qt::LeftButton) { editor->focusTrack(m_trackView->getTrack()); }
-	if (editor && _me->button() == Qt::LeftButton
-		&& (_me->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier)))
-	{
-		if (_me->modifiers() & Qt::ShiftModifier) { TrackSelection::inst()->selectRange(m_trackView->getTrack(), editor); }
-		else { TrackSelection::inst()->toggle(m_trackView->getTrack()); }
-		m_selectClick = true;
-		_me->accept();
-		return;
-	}
+	Track* track = m_trackView->getTrack();
 	m_selectClick = false;
+	if (editor && _me->button() == Qt::LeftButton)
+	{
+		if (_me->modifiers() & Qt::ControlModifier)
+		{
+			// FL: Ctrl+click previews the channel without opening it
+			if (auto it = dynamic_cast<InstrumentTrack*>(track))
+			{
+				it->processInEvent(MidiEvent(MidiNoteOn, 0, DefaultKey, MidiDefaultVelocity));
+				m_previewing = true;
+			}
+			m_selectClick = true;
+			_me->accept();
+			return;
+		}
+		if (_me->modifiers() & Qt::ShiftModifier)
+		{
+			TrackSelection::inst()->selectRange(track, editor);
+			editor->focusTrack(track);
+			m_selectClick = true;
+			_me->accept();
+			return;
+		}
+		// FL: the clicked channel is selected alone; the graph editor follows it
+		TrackSelection::inst()->selectOnly(track);
+		editor->focusTrack(track);
+	}
 
 	if( _me->button() == Qt::RightButton )
 	{
@@ -207,6 +226,14 @@ void TrackLabelButton::mouseDoubleClickEvent( QMouseEvent * _me )
 
 void TrackLabelButton::mouseReleaseEvent( QMouseEvent *_me )
 {
+	if (m_previewing)
+	{
+		if (auto it = dynamic_cast<InstrumentTrack*>(m_trackView->getTrack()))
+		{
+			it->processInEvent(MidiEvent(MidiNoteOff, 0, DefaultKey, 0));
+		}
+		m_previewing = false;
+	}
 	if (m_selectClick)
 	{
 		// The press only changed the selection: do not open the instrument
@@ -221,6 +248,21 @@ void TrackLabelButton::mouseReleaseEvent( QMouseEvent *_me )
 	}
 	QToolButton::mouseReleaseEvent( _me );
 	_me->ignore();
+}
+
+
+void TrackLabelButton::wheelEvent(QWheelEvent* we)
+{
+	// FL: Shift+wheel over a channel button moves the selected channels
+	const int delta = we->angleDelta().y() != 0 ? we->angleDelta().y() : we->angleDelta().x();
+	if (dynamic_cast<PatternEditor*>(m_trackView->trackContainerView()) && we->modifiers() == Qt::ShiftModifier
+		&& delta != 0)
+	{
+		ChannelCommands::move(ChannelCommands::targets(), delta > 0);
+		we->accept();
+		return;
+	}
+	QToolButton::wheelEvent(we);
 }
 
 

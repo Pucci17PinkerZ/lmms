@@ -48,6 +48,9 @@ public:
 
 	bool isSelected(const Track* track) const;
 	void toggle(Track* track);
+	void setSelected(Track* track, bool selected);
+	//! FL: clicking a channel selects it alone (and makes it the current one)
+	void selectOnly(Track* track);
 	//! Select every visible track between the last clicked one and `track`
 	void selectRange(Track* track, PatternEditor* editor);
 	void clear();
@@ -57,7 +60,7 @@ public:
 	QList<Track*> tracks(PatternEditor* editor) const;
 
 	//! The channel the user works on: the last one clicked (FL: the selected channel)
-	Track* current() const { return m_current; }
+	Track* current() const;
 	void setCurrent(Track* track);
 	//! What a channel command acts on: the selection, or the current channel if none
 	QList<Track*> targets(PatternEditor* editor) const;

@@ -78,8 +78,10 @@ SET(LMMS_SRCS
 
 	gui/editors/AutomationEditor.cpp
 	gui/editors/Editor.cpp
+	gui/editors/ChannelCommands.cpp
 	gui/editors/ChannelGroups.cpp
 	gui/editors/ChannelMenu.cpp
+	gui/editors/ChannelSelector.cpp
 	gui/editors/GraphBars.cpp
 	gui/editors/GraphEditor.cpp
 	gui/editors/GraphGesture.cpp

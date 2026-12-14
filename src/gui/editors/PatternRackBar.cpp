@@ -47,6 +47,7 @@
 #include "PatternEditor.h"
 #include "TrackView.h"
 #include "InstrumentTrack.h"
+#include "ChannelCommands.h"
 #include "PatternStore.h"
 #include "Plugin.h"
 #include "PluginFactory.h"
@@ -115,12 +116,12 @@ PatternRackBar::PatternRackBar(PatternStore* ps, QWidget* parent) :
 		auto up = new QAction(host);
 		up->setShortcut(keySequence(Qt::ALT, Qt::Key_Up));
 		up->setShortcutContext(Qt::WidgetWithChildrenShortcut);
-		connect(up, &QAction::triggered, this, [this]() { moveSelected(true); });
+		connect(up, &QAction::triggered, this, []() { ChannelCommands::move(ChannelCommands::targets(), true); });
 		host->addAction(up);
 		auto down = new QAction(host);
 		down->setShortcut(keySequence(Qt::ALT, Qt::Key_Down));
 		down->setShortcutContext(Qt::WidgetWithChildrenShortcut);
-		connect(down, &QAction::triggered, this, [this]() { moveSelected(false); });
+		connect(down, &QAction::triggered, this, []() { ChannelCommands::move(ChannelCommands::targets(), false); });
 		host->addAction(down);
 	}
 
@@ -159,115 +160,20 @@ void PatternRackBar::fillSelectionMenu()
 		a->setEnabled(count > 0);
 		return a;
 	};
-	add(tr("Clone selected (%1)").arg(count), [this]() { cloneSelected(); });
-	add(tr("Delete selected (%1)").arg(count), [this]() { deleteSelected(); });
-	add(tr("Move selected up (Alt+Up)"), [this]() { moveSelected(true); });
-	add(tr("Move selected down (Alt+Down)"), [this]() { moveSelected(false); });
+	const auto selected = [editor]() { return TrackSelection::inst()->tracks(editor); };
+	add(tr("Clone selected (%1)").arg(count), [selected]() { ChannelCommands::clone(selected()); });
+	add(tr("Delete selected (%1)").arg(count) + "\tAlt+Del", [this, selected]() { ChannelCommands::remove(selected(), this); });
+	add(tr("Move selected up") + "\tAlt+Up", [selected]() { ChannelCommands::move(selected(), true); });
+	add(tr("Move selected down") + "\tAlt+Down", [selected]() { ChannelCommands::move(selected(), false); });
 	m_selectionMenu->addSeparator();
-	add(tr("Color selected: gradient"), [this]() { colorSelected(true); });
-	add(tr("Color selected: random"), [this]() { colorSelected(false); });
+	add(tr("Color selected: gradient"), [selected]() { ChannelCommands::color(selected(), true); });
+	add(tr("Color selected: random"), [selected]() { ChannelCommands::color(selected(), false); });
 	m_selectionMenu->addSeparator();
-	add(tr("Group selected..."), [this]() { groupSelected(); });
+	add(tr("Group selected...") + "\tAlt+G", [this, selected]() { ChannelCommands::group(selected(), this); });
 	add(tr("Remove selected from their group"), [this, editor]() {
 		for (Track* t : TrackSelection::inst()->tracks(editor)) { t->setChannelGroup({}); }
 		Engine::getSong()->setModified();
 	});
-}
-
-
-void PatternRackBar::cloneSelected()
-{
-	auto editor = getGUI()->patternEditor()->m_editor;
-	for (Track* t : TrackSelection::inst()->tracks(editor)) { t->clone(); }
-	Engine::getSong()->setModified();
-}
-
-
-void PatternRackBar::deleteSelected()
-{
-	auto editor = getGUI()->patternEditor()->m_editor;
-	const QList<Track*> tracks = TrackSelection::inst()->tracks(editor);
-	if (tracks.isEmpty()) { return; }
-	if (QMessageBox::question(this, tr("Delete tracks"),
-		tr("Delete the %1 selected tracks and their notes?").arg(tracks.size())) != QMessageBox::Yes)
-	{
-		return;
-	}
-	for (Track* t : tracks)
-	{
-		for (TrackView* view : editor->trackViews())
-		{
-			if (view->getTrack() == t) { editor->deleteTrackView(view); break; }
-		}
-	}
-	TrackSelection::inst()->clear();
-	Engine::getSong()->setModified();
-}
-
-
-void PatternRackBar::moveSelected(bool up)
-{
-	auto editor = getGUI()->patternEditor()->m_editor;
-	QList<Track*> tracks = TrackSelection::inst()->tracks(editor);
-	if (!up) { std::reverse(tracks.begin(), tracks.end()); }
-	// A selected track stays in place at the edge, and so does every selected track
-	// stacked right behind it: the selection keeps its order (FL "Move selected up/down")
-	QList<const TrackView*> blocked;
-	for (Track* t : tracks)
-	{
-		for (TrackView* view : editor->trackViews())
-		{
-			if (view->getTrack() != t) { continue; }
-			const TrackView* neighbour = editor->shownNeighbour(view, up);
-			if (!neighbour || blocked.contains(neighbour)) { blocked.append(view); break; }
-			if (up) { editor->moveTrackViewUp(view); }
-			else { editor->moveTrackViewDown(view); }
-			break;
-		}
-	}
-	Engine::getSong()->setModified();
-}
-
-
-void PatternRackBar::colorSelected(bool gradient)
-{
-	auto editor = getGUI()->patternEditor()->m_editor;
-	const QList<Track*> tracks = TrackSelection::inst()->tracks(editor);
-	const int n = tracks.size();
-	for (int i = 0; i < n; ++i)
-	{
-		QColor c;
-		if (gradient)
-		{
-			// From red to violet across the selection (same lightness as the palette)
-			const QColor a = patternColor(0), b = patternColor(8);
-			const double k = n > 1 ? static_cast<double>(i) / (n - 1) : 0.0;
-			c = QColor::fromHsvF(a.hsvHueF() + (b.hsvHueF() - a.hsvHueF()) * k,
-				a.hsvSaturationF(), a.valueF());
-		}
-		else
-		{
-			c = patternColor(QRandomGenerator::global()->bounded(PatternColorCount));
-		}
-		tracks[i]->addJournalCheckPoint();
-		tracks[i]->setColor(c);
-	}
-	Engine::getSong()->setModified();
-}
-
-
-void PatternRackBar::groupSelected()
-{
-	auto editor = getGUI()->patternEditor()->m_editor;
-	const QList<Track*> tracks = TrackSelection::inst()->tracks(editor);
-	if (tracks.isEmpty()) { return; }
-	bool ok = false;
-	const QString name = QInputDialog::getItem(this, tr("Group selected tracks"),
-		tr("Group name (new or existing):"), ChannelGroups::inst()->groups(), 0, true, &ok).trimmed();
-	if (!ok || name.isEmpty()) { return; }
-	for (Track* t : tracks) { t->setChannelGroup(name); }
-	Engine::getSong()->setModified();
-	refreshGroups();
 }
 
 

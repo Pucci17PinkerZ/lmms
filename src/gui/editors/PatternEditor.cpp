@@ -25,6 +25,7 @@
 #include "PatternEditor.h"
 
 #include <QAction>
+#include <functional>
 #include <QVBoxLayout>
 
 #include "ClipView.h"
@@ -33,7 +34,9 @@
 #include "DeprecationHelper.h"
 #include "embed.h"
 #include "GraphEditor.h"
+#include "KeyboardMode.h"
 #include "MainWindow.h"
+#include "ChannelCommands.h"
 #include "ChannelGroups.h"
 #include "PatternColorButton.h"
 #include "PatternRackBar.h"
@@ -335,6 +338,36 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	channelKey(keySequence(Qt::CTRL, Qt::Key_V), [](const QList<Track*>& t) { StepEdit::paste(t); });
 	channelKey(keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Left), [](const QList<Track*>& t) { StepEdit::rotate(t, -1); });
 	channelKey(keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Right), [](const QList<Track*>& t) { StepEdit::rotate(t, 1); });
+	channelKey(keySequence(Qt::ALT, Qt::Key_Delete), [this](const QList<Track*>& t) { ChannelCommands::remove(t, this); });
+	channelKey(keySequence(Qt::ALT, Qt::Key_G), [this](const QList<Track*>& t) { ChannelCommands::group(t, this); });
+
+	// FL: arrows choose the channel above / below, Shift adds it to the selection
+	const auto localKey = [this](const QKeySequence& keys, std::function<void()> fn) {
+		auto action = new QAction(this);
+		action->setShortcut(keys);
+		action->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+		connect(action, &QAction::triggered, this, fn);
+		addAction(action);
+		return action;
+	};
+	localKey(QKeySequence(Qt::Key_Up), []() { ChannelCommands::selectNeighbour(true, false); });
+	localKey(QKeySequence(Qt::Key_Down), []() { ChannelCommands::selectNeighbour(false, false); });
+	localKey(keySequence(Qt::SHIFT, Qt::Key_Up), []() { ChannelCommands::selectNeighbour(true, true); });
+	localKey(keySequence(Qt::SHIFT, Qt::Key_Down), []() { ChannelCommands::selectNeighbour(false, true); });
+
+	// FL: 1..9, 0 mute the first ten channels, when the typing keyboard is not a piano (Ctrl+T)
+	QList<QAction*> muteKeys;
+	const Qt::Key digits[10] = {Qt::Key_1, Qt::Key_2, Qt::Key_3, Qt::Key_4, Qt::Key_5, Qt::Key_6, Qt::Key_7,
+		Qt::Key_8, Qt::Key_9, Qt::Key_0};
+	for (int i = 0; i < 10; ++i)
+	{
+		muteKeys.append(localKey(QKeySequence(digits[i]), [i]() { ChannelCommands::toggleMute(i); }));
+	}
+	const auto enableMuteKeys = [muteKeys](bool typingToPiano) {
+		for (QAction* a : muteKeys) { a->setEnabled(!typingToPiano); }
+	};
+	enableMuteKeys(KeyboardMode::inst()->typingToPiano());
+	connect(KeyboardMode::inst(), &KeyboardMode::changed, this, enableMuteKeys);
 
 	setAcceptDrops(true);
 	m_toolBar->setAcceptDrops(true);

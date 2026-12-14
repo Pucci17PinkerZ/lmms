@@ -210,6 +210,9 @@ InstrumentTrack::~InstrumentTrack()
 		autoAssignMidiDevice(false);
 		s_autoAssignedTrack = nullptr;
 	}
+	// The pointer is set even when no MIDI device exists (m_hasAutoMidiDev false): never
+	// leave it on a deleted track, the next new track would call it (crash on a new project)
+	if (s_autoAssignedTrack == this) { s_autoAssignedTrack = nullptr; }
 
 	// kill all running notes and the iph
 	silenceAllNotes( true );

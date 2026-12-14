@@ -161,6 +161,21 @@ void FadeButton::paintEvent(QPaintEvent * _pe)
 	p.setPen(m_inactiveColor.lighter(130));
 	p.drawLine(0, 0, 0, h-1);
 	p.drawLine(0, 0, w, 0);
+
+	if (m_selectedOutline)
+	{
+		// FL: the selector is the border, the activity the inside
+		p.setPen(m_normalColor);
+		p.drawRect(rect().adjusted(0, 0, -1, -1));
+	}
+}
+
+
+void FadeButton::setSelectedOutline(bool selected)
+{
+	if (selected == m_selectedOutline) { return; }
+	m_selectedOutline = selected;
+	update();
 }
 
 

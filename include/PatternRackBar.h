@@ -59,13 +59,6 @@ private:
 	void fillSelectionMenu();
 	void refreshGroups();
 
-	// Group actions on the selected tracks (FL channel rack menu)
-	void cloneSelected();
-	void deleteSelected();
-	void moveSelected(bool up);
-	void colorSelected(bool gradient);
-	void groupSelected();
-
 	PatternStore* m_ps;
 	QMenu* m_addMenu;
 	QMenu* m_removeMenu;
