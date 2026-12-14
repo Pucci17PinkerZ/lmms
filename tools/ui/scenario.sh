@@ -238,6 +238,14 @@ scn_mute() {            # fl-v1.2: FL mute LED gestures (Ctrl+click solo, right-
 	xdotool mousemove 909 182 keydown alt click 1 keyup alt; sleep 0.5; shot mute_alt_group     # Kick + Hat muted
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector mute"
+scn_rackmenu() {        # fl-v1.2: FL Channel Rack menu (top left), sort by name, Ctrl+L free mixer track
+	start "$DEMO"
+	click 882 127; sleep 0.6; shot rack_menu
+	xdotool key Down Down Down Right Down Return; sleep 0.8   # Sort by > Name (greyed entries are skipped)
+	shot rack_sorted
+	click 1192 246; click 1200 450; key ctrl+l; sleep 0.8; shot rack_ctrl_l                    # 3rd channel -> free mixer track
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector mute rackmenu"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

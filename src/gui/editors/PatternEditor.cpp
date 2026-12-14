@@ -25,6 +25,8 @@
 #include "PatternEditor.h"
 
 #include <QAction>
+#include <QMenu>
+#include <QToolButton>
 #include <functional>
 #include <QVBoxLayout>
 
@@ -37,6 +39,7 @@
 #include "KeyboardMode.h"
 #include "MainWindow.h"
 #include "ChannelCommands.h"
+#include "ChannelRackTools.h"
 #include "ChannelGroups.h"
 #include "PatternColorButton.h"
 #include "PatternRackBar.h"
@@ -339,6 +342,7 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	channelKey(keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Left), [](const QList<Track*>& t) { StepEdit::rotate(t, -1); });
 	channelKey(keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Right), [](const QList<Track*>& t) { StepEdit::rotate(t, 1); });
 	channelKey(keySequence(Qt::ALT, Qt::Key_Delete), [this](const QList<Track*>& t) { ChannelCommands::remove(t, this); });
+	channelKey(keySequence(Qt::CTRL, Qt::Key_L), [](const QList<Track*>& t) { ChannelRackTools::assignFreeMixerTracks(t); });
 	channelKey(keySequence(Qt::ALT, Qt::Key_G), [this](const QList<Track*>& t) { ChannelCommands::group(t, this); });
 
 	// FL: arrows choose the channel above / below, Shift adds it to the selection
@@ -416,6 +420,18 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	stretch->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 	trackAndStepActionsToolBar->addWidget(stretch);
 
+
+	// FL: the Channel Rack menu, top left of the window (rule R3)
+	auto rackMenu = new QMenu(this);
+	rackMenu->setObjectName("channelRackMenu");
+	connect(rackMenu, &QMenu::aboutToShow, this, [this, rackMenu]() { ChannelRackTools::fillMenu(rackMenu, this); });
+	auto rackMenuButton = new QToolButton(m_toolBar);
+	rackMenuButton->setObjectName("channelRackMenuButton");
+	rackMenuButton->setIcon(embed::getIconPixmap("menu"));
+	rackMenuButton->setToolTip(tr("Channel rack menu: add, select unused, sort, transpose, free mixer tracks"));
+	rackMenuButton->setPopupMode(QToolButton::InstantPopup);
+	rackMenuButton->setMenu(rackMenu);
+	m_toolBar->insertWidget(m_toolBar->actions().value(0), rackMenuButton);
 
 	// FL graph editor (Ctrl+K): note, velocity, pan, fine pitch and shift of each step,
 	// right under the chosen track
