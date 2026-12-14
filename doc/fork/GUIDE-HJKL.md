@@ -78,7 +78,7 @@ molette = le plus petit pas. `Ctrl+Z` annule le geste entier.
 
 ## Mixer : vues et déplacements
 
-Menu **Mixer** (en haut à gauche du mixer) > **Layout** : Compact, Wide, Extra wide, Extra large, et
+Menu **Mixer** (icône ≡ dans la barre de titre du panneau Mixer) > **Layout** : Compact, Wide, Extra wide, Extra large, et
 leurs vues **Alt** (noms sous les faders). En Extra wide / Extra large, les effets de chaque piste sont
 listés dessous : clic = ouvrir, clic droit = monter / descendre / supprimer, « + » = ajouter.
 Déplacer la piste choisie : `Alt+←/→`, `Shift+←/→`, ou `Shift+molette` sur la piste (pas sur le fader :

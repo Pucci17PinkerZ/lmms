@@ -124,3 +124,49 @@ Chaque étape cite sa règle de `doc/fork/FL-REFERENCE.md`.
 - Pas encore : barre d'outils éditable, éditeur de valeurs par pas, tailles du mixer,
   historique / F3 dans le navigateur, niveau d'animations, menu de fenêtre unifié (R3).
   Liste complète et chiffrée : `doc/fork/RAPPORT-fl-v1.0.0.md` §2 et §5.
+
+---
+
+# ROADMAP — fl-v1.1.0 (relecture de la v1.0, Graph Editor, mixer)
+
+Choix de Pucci (2026-12-11) : relire la v1.0, puis l'éditeur de valeurs par pas et les tailles du
+mixer, « le plus proche possible de FL, en suivant le manuel de A à Z ». Pages du manuel :
+`channelrack` §6 (Graph Editor), §9 (menu du bouton de canal), §13 (Stepsequencer) ; `mixer`
+(Reorder Mixer Tracks, Mixer layout menu) ; `mixer_mixermenu` (Layout : Move left / right).
+
+## Lot 0 — Relecture de fl-v1.0.0
+- [x] 0.1 Relecture du diff fl-v0.4.0..fl-v1.0.0 (7 500 lignes de code, hors ADS) : 10 bugs confirmés.
+- [x] 0.2 Corrections + test `ChannelGroupTest` + scénario `fixes` (un geste par bug).
+- [x] 0.3 Nouveau bug trouvé en livraison : plantage sur `Ctrl+N` avec la fenêtre `F4` ouverte (fermeture
+  pendant la destruction du projet) -> fermeture mise en file d'attente.
+
+## Lot 1 — Graph Editor (R8)
+- [x] 1.1 Panneau sous la piste choisie, colonnes alignées sur les pas (`TrackContainerView` : « footer »).
+- [x] 1.2 Ouverture : `Ctrl+K`, bouton de la barre du Pattern Editor, clic droit sur le nom > Graph editor.
+- [x] 1.3 Onglets Note, Velocity, Pan, Fine pitch, Shift (`StepProperties`).
+- [x] 1.4 Gestes du manuel (`GraphGesture`) : glisser, Ctrl = tout suit, clic droit glissé = rampe, Alt = défaut ;
+  molette ; une annulation par geste.
+- [x] 1.5 Shift : un pas décalé reste son pas (`MidiClip::noteAtStep`).
+- [x] 1.6 Menu du canal au clic droit (Piano roll, Graph editor, Rename, Fill each 2 / 4 / 8 steps).
+- [x] 1.7 Test `StepPropertiesTest`, scénario `graph_editor`.
+
+## Lot 2 — Mixer (R11, R3)
+- [x] 2.1 Menu Mixer : dans la barre de titre du panneau (mode panneaux), en haut à gauche (fenêtre classique).
+- [x] 2.2 Layout : 8 vues (Compact, Wide, Extra wide, Extra large, + Alt), gardées dans les réglages.
+- [x] 2.3 Extra wide / Extra large : effets listés sous chaque piste (ouvrir, monter / descendre, supprimer, ajouter).
+- [x] 2.4 Déplacer : `Alt+←/→` (existait), `Shift+←/→`, `Shift+molette` ; menu Mixer.
+- [x] 2.5 Scénario `mixer`.
+
+## Lot 3 — Livraison
+- [x] 3.1 Portes : build, 10/10 tests, thème 0 FAIL, rendu audio identique à fl-v1.0.0, mode classique, scénarios.
+- [x] 3.2 CHANGELOG, guide des touches, Astuces, README, FL-REFERENCE, rapport `RAPPORT-fl-v1.1.0.md`.
+- [ ] 3.3 Tag `fl-v1.1.0`, push, installation sur le PC : **sur accord de Pucci**.
+
+## Écarts fl-v1.1.0 (à savoir)
+- Graph Editor : pas d'onglets **Release**, **Mod X**, **Mod Y**, **Rep** (les notes LMMS n'ont pas ces
+  données ; il faudrait toucher au moteur). Pas d'option « Mute removed steps ».
+- Shift : 12 crans par pas (la résolution LMMS est de 12 ticks par double croche).
+- Mixer : les noms exacts des 8 vues ne sont pas dans le texte du manuel (seulement « de Compact à
+  Extra large » et les vues « Alt ») ; pas de « Replace » dans le menu d'un effet (LMMS ne sait pas remplacer).
+- Menu Mixer en mode panneaux : à droite de la barre de titre (place imposée par ADS), pas tout à gauche.
+- `Shift+molette` sur le fader et le potard d'envoi : garde le pas grossier de LMMS (pas de déplacement).

@@ -33,7 +33,8 @@ Rapport complet : `doc/fork/RAPPORT-fl-v1.1.0.md`. Scénarios : `tools/ui/scenar
   Rename, Fill each 2 / 4 / 8 steps). Le double-clic renomme toujours.
 
 **Lot 2 — Mixer (manuel FL : Mixer, menu Layout)**
-- Menu **Mixer** en haut à gauche du mixer (règle R3) : **Layout** = 8 vues, **Compact**, **Wide**,
+- Menu **Mixer** (icône ≡ dans la barre de titre du panneau Mixer ; en haut à gauche en fenêtre classique,
+  règle R3) : **Layout** = 8 vues, **Compact**, **Wide**,
   **Extra wide**, **Extra large**, chacune en variante **Alt** (noms sous les faders). Vue gardée dans les réglages.
 - Pistes plus larges, nom écrit en travers quand il y a la place ; en Extra wide / Extra large, **les effets de
   chaque piste listés dessous** : clic = ouvrir, clic droit = monter / descendre / supprimer, « + » = ajouter.

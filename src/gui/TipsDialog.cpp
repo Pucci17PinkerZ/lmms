@@ -256,7 +256,7 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			   "Alt+click: back to default. Click another track name: it follows."),
 			{"pattern.graphEditor"}, {tr("Right drag"), "Alt+Click"}},
 		{windows, tr("Mixer views, Compact to Extra large"),
-			tr("The Mixer menu, top left of the mixer > Layout: wider tracks, names under the faders (Alt views), "
+			tr("The Mixer menu (the menu icon in the mixer title bar) > Layout: wider tracks, names under the faders (Alt views), "
 			   "the effects of each track listed under it. Alt+Left / Alt+Right or Shift+wheel on a track moves it."),
 			{}, {"Alt+Right", tr("Shift+Wheel")}},
 		{edit, tr("Knobs: the same gestures everywhere"),
