@@ -242,10 +242,16 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			tr("F4: new empty pattern (with its name). F2: rename the pattern, press F2 again to try the next "
 			   "color. Alt+C: clone the pattern."),
 			{"pattern.new", "pattern.rename", "pattern.clone"}, {}},
-		{edit, tr("Select tracks, act on all of them"),
-			tr("In the pattern editor, Ctrl+click a track name to select it (green bar), Shift+click for a range. "
-			   "The Selection button clones, deletes, colors or moves them (Alt+Up / Alt+Down)."),
-			{}, {"Ctrl+Click", "Shift+Click"}},
+		{edit, tr("Select channels, act on all of them"),
+			tr("The small light right before the steps selects a channel: click = this one, right-click = add, "
+			   "right-drag = several, double-click = all. Ctrl+click a channel name to hear it. The menu at the top "
+			   "left of the pattern editor clones, sorts, transposes, routes to free mixer tracks (Ctrl+L)."),
+			{}, {tr("Right click"), "Ctrl+L"}},
+		{edit, tr("Steps, the FL way"),
+			tr("Left click turns a step on, right click turns it off, drag to do several. Ctrl+C / Ctrl+V copy the "
+			   "steps of a channel to another, Shift+Ctrl+Left / Right rotate them. Right-click a channel name > "
+			   "Advanced fill for Euclidean rhythms."),
+			{}, {tr("Right click"), "Ctrl+V"}},
 		{edit, tr("Channel groups"),
 			tr("Selection > Group selected: put tracks in a group (Drums, Leads...). The Group list, or PgUp / "
 			   "PgDn, shows one group only. New instruments go into the group on screen."),

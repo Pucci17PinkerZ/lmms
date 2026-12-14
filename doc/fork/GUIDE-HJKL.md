@@ -1,4 +1,4 @@
-# Guide des touches (fl-v1.1.0)
+# Guide des touches (fl-v1.2.0)
 
 Ce qui change à l'écran, et les touches. Tout se modifie dans **Settings > Keyboard shortcuts**.
 
@@ -43,6 +43,8 @@ Ce qui change à l'écran, et les touches. Tout se modifie dans **Settings > Key
 | `Alt+C` | Cloner le pattern |
 | `F8` | Ajouter un instrument (liste sous la souris) |
 | `Ctrl+K` | Graph Editor (valeurs par pas) sous la piste choisie du Pattern Editor ; encore = fermer |
+| `F4` / `Shift+F4` | Pattern vide suivant / premier pattern vide (un nouveau s'il n'y en a pas), puis son nom |
+| `Shift+Ctrl+Inser` | Insérer un pattern vide avant le pattern courant |
 | `F12` | Fermer toutes les fenêtres (la Playlist reste) |
 | `Alt+F12` | Fermer les fenêtres de plugins |
 
@@ -62,12 +64,20 @@ Glisser ; `Ctrl` ou `Shift` = fin ; `Alt+clic` ou clic du milieu = défaut ; cli
 
 ## Pattern Editor : sélection et groupes
 
-`Ctrl+clic` sur un nom = sélectionner (barre verte), `Shift+clic` = plage. Bouton **Selection** :
-cloner, supprimer, monter / descendre (`Alt+haut/bas`), colorer, grouper. Liste **Group** ou
-`PgUp` / `PgDn` : n'afficher qu'un groupe.
+**Sélecteur** (le voyant juste avant les pas) : clic = ce canal seul, clic droit = ajouter / retirer,
+clic droit glissé = plusieurs, double-clic = tous. Clic sur un nom = ce canal seul (et son instrument
+s'ouvre) ; **`Ctrl+clic` = écouter** ; `Shift+clic` = plage ; `Shift+molette` = déplacer la sélection.
+`↑` / `↓` = canal voisin, `Shift+↑/↓` = étendre. Bouton **Selection** ou menu ≡ : cloner, supprimer
+(`Alt+Suppr`), monter / descendre (`Alt+↑/↓`), trier, colorer, grouper (`Alt+G`), transposer, pistes de
+mixer libres (`Ctrl+L`). Liste **Group** ou `PgUp` / `PgDn` : n'afficher qu'un groupe.
+Clavier-piano coupé (`Ctrl+T`) : `1`…`9`, `0` coupent les 10 premiers canaux.
 
-**Clic droit sur un nom** : menu du canal (Piano roll, Graph editor, Rename, Fill each 2 / 4 / 8 steps).
-Double-clic : renommer.
+**Pas** : clic gauche = allumer, clic droit = éteindre, glisser = plusieurs. `Ctrl+C` / `Ctrl+X` /
+`Ctrl+V` = copier / couper / coller les pas ; `Shift+Ctrl+←/→` = rotation ; `Shift+Ctrl+↑/↓` = déplacer
+le pattern courant. **Muet** : `Ctrl+clic` = solo, `Alt+clic` = le groupe, clic droit = menu.
+
+**Clic droit sur un nom** : menu du canal (Piano roll, Graph editor, Rename, Insert, Replace, Clone,
+Delete, Cut / Copy / Paste, Fill each 2 / 4 / 8 steps, Advanced fill, Rotate). Double-clic : renommer.
 
 ## Pattern Editor : Graph Editor (`Ctrl+K`)
 

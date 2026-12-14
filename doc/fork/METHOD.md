@@ -23,10 +23,10 @@ copie texte `~/fl-manual/txt/`).
 | Porte | Commande / preuve |
 |---|---|
 | Build sans erreur | `cmake --build build -j12` |
-| Tests unitaires | `QT_QPA_PLATFORM=offscreen ctest` dans `build/tests` : tous (10 en fl-v1.1) |
+| Tests unitaires | `QT_QPA_PLATFORM=offscreen ctest` dans `build/tests` : tous (14 en fl-v1.2) |
 | Audio inchangé | `lmms render` des démos = rendu de la version précédente, octet par octet (référence : build de l'ancien tag dans un dossier à part) |
 | Thème | `build_theme.py --check` + `lint_theme.py` : 0 FAIL, pas de nouvel avertissement |
-| Scénario écran | `tools/ui/scenario.sh` : chaque fonction a un scénario xdotool + capture (`LMMS_UI_DISPLAY=n` : autre écran virtuel ; `LMMS_UI_GDB=1` : sous gdb) |
+| Scénario écran | `tools/ui/scenario.sh` : chaque fonction a un scénario xdotool + capture (`LMMS_UI_DISPLAY=n` : autre écran virtuel ; `LMMS_UI_GDB=1` : sous gdb ; `LMMS_UI_PRELOAD=lib.so` : bibliothèque préchargée, p. ex. un traceur de plantage) |
 | Mode classique | `ui/docking=0` + thème `default` : démarre et s'affiche |
 | Persistance | quitter / relancer : réglages et disposition retrouvés |
 

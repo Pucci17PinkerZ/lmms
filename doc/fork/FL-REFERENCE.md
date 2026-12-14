@@ -105,20 +105,20 @@ logique pour un humain**. Chaque nouvelle fonction du fork se compare d'abord à
 
 ---
 
-## 2. Où en est le fork (fl-v1.1.0)
+## 2. Où en est le fork (fl-v1.2.0)
 
 Détail point par point : `doc/fork/RAPPORT-fl-v1.0.0.md` (60 points) et `doc/fork/RAPPORT-fl-v1.1.0.md`.
 
 | Règle | État | Détail |
 |---|---|---|
 | R1 hint bar | Fait | Nom, valeur, gestes possibles du contrôle survolé |
-| R2 gestes communs | Fait | Alt+clic défaut, Ctrl fin, clic milieu défaut, clic droit menu |
-| R3 menu de fenêtre | Partiel | Mixer : menu propre (barre de titre du panneau) ; autres éditeurs : menu d'onglets ADS |
+| R2 gestes communs | Fait | Alt+clic défaut, Ctrl fin, clic milieu défaut, clic droit menu ; pas : clic droit = éteindre |
+| R3 menu de fenêtre | Partiel | Mixer et Channel Rack : menu propre ; menu Patterns ; Playlist et Piano roll : pas encore |
 | R4 outils + lettres | Fait | Ctrl+T, lettres P B D T C E Z Y, Gomme / Muet (clic ou glisser), Pinceau, menu d'outils milieu + droit |
 | R5 touches F | Fait | F2 F4 F5-F9, Alt+F8, F12 / Alt+F12, Ctrl+Shift+H, Alt+1..4, glisser sur [1]-[4] |
 | R6 dispositions | Fait | 4 dispositions + My layout, flottants, sauvegarde |
-| R7 patterns | Fait | F4, F2 + cycle de couleur, Alt+C, couleur auto |
-| R8 Channel Rack | Fait | +/−, sélection, actions groupées, groupes, **Graph Editor** (`Ctrl+K`), menu du canal au clic droit |
+| R7 patterns | Fait | F4 / Shift+F4 (pattern vide), F2 + cycle de couleur, Alt+C, menu Patterns complet |
+| R8 Channel Rack | Fait | sélecteur, pas clic gauche / droit, menus du rack et du canal, tri, Ctrl+L, remplissage euclidien, Graph Editor ; reste : zip |
 | R9 liens | Partiel | Couleur + nom instrument → canal de mixer ; pas encore playlist ↔ instrument |
 | R10 navigateur | Partiel | Arbre, catégorie Projet, favoris LMMS, Ctrl+F ; pas d'historique ni F3 |
 | R11 mixer | Presque | F2, Ctrl+clic Muet = solo, 8 vues (Compact → Extra large + Alt), effets sous les pistes, Alt / Shift + flèches, Shift+molette ; pas de verrou Shift+clic |

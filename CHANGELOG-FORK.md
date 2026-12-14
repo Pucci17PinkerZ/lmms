@@ -3,6 +3,44 @@
 Versions du fork, indépendantes de la version LMMS (1.3.0-alpha).
 Tags git : `fl-v<version>`.
 
+## fl-v1.2.0 — 2026-12-14 — Channel Rack comme FL, menu Patterns, un plantage d'origine LMMS corrigé
+
+Inventaire de tout ce qui reste pour coller au manuel : `doc/fork/RESTE-A-FAIRE.md`.
+Rapport : `doc/fork/RAPPORT-fl-v1.2.0.md`. Scénarios : `steps selector mute rackmenu chanmenu patterns`.
+
+**Pas (manuel, Stepsequencer)**
+- Clic gauche = allumer, **clic droit = éteindre**, glisser = tous les pas survolés (réglage
+  Settings > Controls > Mouse ; coupé = comportement LMMS).
+- `Ctrl+C` / `Ctrl+X` / `Ctrl+V` : copier / couper / coller les pas ; `Shift+Ctrl+←/→` : rotation des pas.
+
+**Sélection des canaux (manuel, Channel Selector)**
+- Le voyant juste avant les pas est le **sélecteur** : clic = ce canal seul, clic droit = ajouter / retirer,
+  clic droit glissé = plusieurs, double-clic = tous ; son bord s'allume quand le canal est choisi.
+- Bouton de canal : clic = sélectionne ce canal, **`Ctrl+clic` = écouter** sans ouvrir (avant : sélection),
+  `Shift+clic` = plage, `Shift+molette` = déplacer les canaux choisis.
+- `↑` / `↓` canal voisin, `Shift+↑/↓` étendre ; `Alt+Suppr` supprimer ; `Alt+G` grouper ;
+  `1`…`9`, `0` couper les 10 premiers canaux (clavier-piano coupé).
+
+**Muet / solo (manuel, Mute Control)**
+- `Ctrl+clic` sur Muet = solo ; `Alt+clic` = couper / rétablir le groupe ; clic droit = menu (Solo d'abord).
+
+**Menus**
+- **Menu du Channel Rack** (≡ en haut à gauche du Pattern Editor) : Add one, canaux inutilisés, cloner,
+  supprimer, monter / descendre, **trier** (couleur, nom, piste de mixer, type), grouper, colorer,
+  couper / rétablir, **transposer**, **pistes de mixer libres** (`Ctrl+L`).
+- **Menu du canal** (clic droit sur le nom) au complet : Piano roll, Graph editor, Rename, **Insert**,
+  **Replace**, Clone, Delete, Cut / Copy / Paste, Fill each 2 / 4 / 8, **Advanced fill**, Rotate.
+- **Advanced fill** : anneau de pas, rotation, Manual / Fill every / **Euclidean**, longueur, nombre de pas,
+  Dice, Play / stop, Solo, Reset, All.
+- **Menu Patterns** (barre de menus) : premier / suivant vide (`Shift+F4` / `F4`), insérer
+  (`Shift+Ctrl+Inser`), déplacer (`Shift+Ctrl+↑/↓` dans le Pattern Editor), supprimer, couleur au hasard,
+  transposer, sélectionner dans la Playlist, séparer par canal. `F4` va au pattern vide suivant (comme FL).
+
+**Correction**
+- Plantage au hasard sur `Ctrl+N` (nouveau projet) : un pointeur de LMMS restait sur une piste détruite
+  quand aucun périphérique MIDI n'existe (`InstrumentTrack`, bug d'origine LMMS). C'était la vraie cause du
+  plantage noté en v1.1 ; la fermeture différée de la fenêtre `F4` reste une sécurité.
+
 ## fl-v1.1.0 — 2026-12-13 — relecture de la v1.0, Graph Editor, vues du mixer
 
 Rapport complet : `doc/fork/RAPPORT-fl-v1.1.0.md`. Scénarios : `tools/ui/scenario.sh fixes graph_editor mixer`.

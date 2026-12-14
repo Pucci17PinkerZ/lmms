@@ -177,3 +177,28 @@ mixer, « le plus proche possible de FL, en suivant le manuel de A à Z ». Page
   (répétition du pas). C'est une exception voulue à la règle « moteur intact » : prévoir une porte audio
   renforcée (rendus identiques quand ces valeurs restent à leur défaut, anciens projets inchangés).
 - Gardé : clic droit sur le nom d'une piste du Pattern Editor = menu du canal FL.
+
+---
+
+# ROADMAP — fl-v1.2.0 (Channel Rack comme FL, menu Patterns)
+
+Demande de Pucci (2026-12-14) : « une to-do list de tout ce qu'il reste à faire, puis en production ».
+Inventaire : `doc/fork/RESTE-A-FAIRE.md` (sections A à J, plan v1.2 à v1.7). Cette version = A et B.
+
+- [x] Lot 1 — Pas : clic gauche allume, clic droit éteint, glisser ; copier / couper / coller, rotation (StepPainter, StepEdit)
+- [x] Lot 2 — Sélection : sélecteur FL (voyant avant les pas), Ctrl+clic = écoute, flèches, Shift+molette,
+  Alt+Suppr, Alt+G, chiffres = muet (ChannelSelector, ChannelCommands) ; plantage d'origine LMMS corrigé
+- [x] Lot 3 — Muet : Ctrl+clic solo, Alt+clic groupe, clic droit menu (MuteGestures)
+- [x] Lot 4 — Menu du Channel Rack : canaux inutilisés, tri, transposer, Ctrl+L (ChannelRackTools)
+- [x] Lot 5 — Menu du canal complet, Advanced fill euclidien (ChannelMenu, AdvancedFillDialog, StepRing, StepFill)
+- [x] Lot 6 — Menu Patterns (PatternCommands)
+- [x] Lot 7 — Portes, documentation
+- [ ] Tag `fl-v1.2.0`, push : sur accord de Pucci
+
+## Écarts fl-v1.2.0 (à savoir)
+- Compacter (« zip ») un canal : pas encore (la ligne d'un canal LMMS ne sait pas rétrécir proprement).
+- `Ctrl+1`…`0` (solo des 10 premiers canaux) et `Ctrl+4` (pattern vide sans nommer) : touches déjà prises
+  par LMMS (fenêtres) ; les actions existent sans touche ou pas encore.
+- `Shift+clic` sur Muet (verrouiller l'état) : demande de changer le solo de LMMS.
+- `Shift+Ctrl+↑/↓` (déplacer un pattern) : seulement dans le Pattern Editor (le Piano Roll garde ces touches).
+- Ctrl+clic sur le nom d'un canal = écouter (FL) : la sélection se fait maintenant au sélecteur.

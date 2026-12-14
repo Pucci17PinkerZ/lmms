@@ -12,7 +12,7 @@ Performance, scripts Python, Patcher, DirectWave, extraction de stems, vidéo, p
 
 | Version | Contenu | État |
 |---|---|---|
-| fl-v1.2 | Channel Rack comme FL (A) + menu Patterns (B) | à faire en premier |
+| fl-v1.2 | Channel Rack comme FL (A) + menu Patterns (B) | fait (reste : zip, verrou, solo `Ctrl+chiffre`) |
 | fl-v1.3 | ⚙ Notes FL : Release, Mod X, Mod Y, Rep, pas retirés muets (C) | ensuite |
 | fl-v1.4 | Mixer complet (D) | |
 | fl-v1.5 | Playlist (E) | |
@@ -23,45 +23,46 @@ Performance, scripts Python, Patcher, DirectWave, extraction de stems, vidéo, p
 ## A. Channel Rack / Pattern Editor (`channelrack`, raccourcis « Channel Rack »)
 
 Pas (Stepsequencer, §13) :
-- [ ] Clic gauche = allumer, **clic droit = éteindre** (aujourd'hui : le clic gauche bascule, le clic droit ouvre un menu)
-- [ ] Glisser sur les pas : allumer (gauche) ou éteindre (droit) tous les pas survolés
-- [ ] Réglage « Utiliser les deux boutons dans le Step sequencer » (coupé = comportement LMMS)
-- [ ] `Ctrl+C` / `Ctrl+X` / `Ctrl+V` : copier / couper / coller les pas du canal choisi
-- [ ] `Shift+Ctrl+←/→` : décaler les pas (rotation)
+- [x] Clic gauche = allumer, **clic droit = éteindre** (aujourd'hui : le clic gauche bascule, le clic droit ouvre un menu)
+- [x] Glisser sur les pas : allumer (gauche) ou éteindre (droit) tous les pas survolés
+- [x] Réglage « Utiliser les deux boutons dans le Step sequencer » (coupé = comportement LMMS)
+- [x] `Ctrl+C` / `Ctrl+X` / `Ctrl+V` : copier / couper / coller les pas du canal choisi
+- [x] `Shift+Ctrl+←/→` : décaler les pas (rotation)
 
 Sélection et ordre des canaux (§10, raccourcis) :
-- [ ] Le sélecteur (barre verte à gauche) devient cliquable : clic gauche = ce canal seul,
+- [x] Le sélecteur (barre verte à gauche) devient cliquable : clic gauche = ce canal seul,
       clic droit = ajouter / retirer, clic droit glissé = plusieurs, double-clic = tous
-- [ ] `↑` / `↓` : canal au-dessus / en dessous ; `Shift+↑/↓` : étendre la sélection
-- [ ] `Shift+molette` sur le bouton d'un canal : le déplacer
-- [ ] `Alt+Suppr` supprimer la sélection, `Alt+G` grouper la sélection (raccourcis manquants)
-- [ ] `1`…`9`, `0` : couper les 10 premiers canaux ; `Ctrl+1`…`0` : les mettre en solo
-      (⚠ seulement quand le clavier-piano est coupé, `Ctrl+T`)
+- [x] `↑` / `↓` : canal au-dessus / en dessous ; `Shift+↑/↓` : étendre la sélection
+- [x] `Shift+molette` sur le bouton d'un canal : le déplacer
+- [x] `Alt+Suppr` supprimer la sélection, `Alt+G` grouper la sélection (raccourcis manquants)
+- [x] `1`…`9`, `0` : couper les 10 premiers canaux (clavier-piano coupé, `Ctrl+T`)
+- [ ] `Ctrl+1`…`0` : solo (⚠ `Ctrl+1`…`7` ouvrent les fenêtres LMMS : touches à choisir)
 
 Muet / solo (§12) :
-- [ ] Clic droit sur Muet = menu (Solo) ; `Alt+clic` = muet / solo du groupe ; `Shift+clic` = verrouiller l'état
+- [x] Clic droit sur Muet = menu (Solo) ; `Ctrl+clic` = solo ; `Alt+clic` = muet du groupe
+- [ ] `Shift+clic` = verrouiller l'état (demande de toucher au solo de LMMS)
 
 Menu du Channel Rack (§1, « Channel options ») :
-- [ ] Sélectionner les canaux inutilisés
-- [ ] Trier par couleur, nom, piste de mixer, type
-- [ ] Transposer la sélection (demi-tons)
-- [ ] Couper / rétablir la sélection
-- [ ] `Ctrl+L` : envoyer la sélection vers des pistes de mixer libres
+- [x] Sélectionner les canaux inutilisés
+- [x] Trier par couleur, nom, piste de mixer, type
+- [x] Transposer la sélection (demi-tons)
+- [x] Couper / rétablir la sélection
+- [x] `Ctrl+L` : envoyer la sélection vers des pistes de mixer libres
 - [ ] Compacter (« zip ») `Alt+Z`, décompacter `Alt+U`, tout décompacter
 - [ ] `Shift+molette` sur la barre de titre : pattern suivant / précédent
 
 Menu du bouton de canal (§9) — déjà : Piano roll, Graph editor, Rename, Fill each 2/4/8 :
-- [ ] Insérer (un instrument avant), Remplacer (l'instrument), Cloner, Supprimer
-- [ ] Couper / copier / coller les pas, Rotation gauche / droite
-- [ ] Outil de remplissage avancé (`stepsequencer_advancedfilltool`) : « tous les N », **euclidien**,
+- [x] Insérer (un instrument avant), Remplacer (l'instrument), Cloner, Supprimer
+- [x] Couper / copier / coller les pas, Rotation gauche / droite
+- [x] Outil de remplissage avancé (`stepsequencer_advancedfilltool`) : « tous les N », **euclidien**,
       longueur de séquence, aperçu
-- [ ] `Ctrl+clic` sur le bouton de canal : écouter le son sans ouvrir l'instrument
+- [x] `Ctrl+clic` sur le bouton de canal : écouter le son sans ouvrir l'instrument
 
 ## B. Patterns (`menu_patterns`, panneau Pattern)
-- [ ] `Shift+F4` premier pattern vide ; `Ctrl+4` pattern vide suivant sans nommer
-- [ ] Insérer un pattern `Shift+Ctrl+Inser`, supprimer, monter / descendre `Shift+Ctrl+↑/↓`
-- [ ] Couleur aléatoire ; « Sélectionner dans la Playlist »
-- [ ] Séparer par canal (un pattern par instrument)
+- [x] `Shift+F4` premier pattern vide ; `Ctrl+4` pattern vide suivant sans nommer
+- [x] Insérer un pattern `Shift+Ctrl+Inser`, supprimer, monter / descendre `Shift+Ctrl+↑/↓` (dans le Pattern Editor)
+- [x] Couleur aléatoire ; « Sélectionner dans la Playlist »
+- [x] Séparer par canal (un pattern par instrument)
 
 ## C. ⚙ Notes FL (chantier moteur choisi par Pucci)
 - [ ] Release : vélocité de relâchement par note (envoyée aux instruments MIDI)
