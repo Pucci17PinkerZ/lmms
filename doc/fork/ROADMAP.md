@@ -193,7 +193,7 @@ Inventaire : `doc/fork/RESTE-A-FAIRE.md` (sections A à J, plan v1.2 à v1.7). C
 - [x] Lot 5 — Menu du canal complet, Advanced fill euclidien (ChannelMenu, AdvancedFillDialog, StepRing, StepFill)
 - [x] Lot 6 — Menu Patterns (PatternCommands)
 - [x] Lot 7 — Portes, documentation
-- [ ] Tag `fl-v1.2.0`, push : sur accord de Pucci
+- [x] Tag `fl-v1.2.0`, push (accord de Pucci le 2026-12-14)
 
 ## Écarts fl-v1.2.0 (à savoir)
 - Compacter (« zip ») un canal : pas encore (la ligne d'un canal LMMS ne sait pas rétrécir proprement).
