@@ -72,6 +72,7 @@ SET(LMMS_SRCS
 	gui/clips/ClipBrush.cpp
 	gui/clips/ClipView.cpp
 	gui/clips/MidiClipView.cpp
+	gui/clips/StepPainter.cpp
 	gui/clips/PatternClipView.cpp
 	gui/clips/SampleClipView.cpp
 
@@ -90,6 +91,7 @@ SET(LMMS_SRCS
 	gui/editors/PositionLine.cpp
 	gui/editors/Rubberband.cpp
 	gui/editors/SongEditor.cpp
+	gui/editors/StepEdit.cpp
 	gui/editors/StepProperties.cpp
 	gui/editors/StepRecorderWidget.cpp
 	gui/editors/TimeLineWidget.cpp

@@ -27,6 +27,7 @@
 
 #include <QStaticText>
 #include "ClipView.h"
+#include "StepPainter.h"
 #include "embed.h"
 
 namespace lmms
@@ -91,7 +92,10 @@ protected slots:
 
 protected:
 	void constructContextMenu( QMenu * ) override;
+	void contextMenuEvent( QContextMenuEvent * cme ) override;
 	void mousePressEvent( QMouseEvent * _me ) override;
+	void mouseMoveEvent( QMouseEvent * me ) override;
+	void mouseReleaseEvent( QMouseEvent * me ) override;
 	void mouseDoubleClickEvent( QMouseEvent * _me ) override;
 	void paintEvent( QPaintEvent * pe ) override;
 	void wheelEvent( QWheelEvent * _we ) override;
@@ -116,6 +120,13 @@ private:
 
 	bool m_legacySEPattern;
 	int m_stepRadius = 0;
+
+	//! FL step gestures (left on, right off, drag); see StepPainter
+	StepPainter m_stepPainter;
+	//! Step under x in the pattern editor, -1 if none (clamp: nearest step at the ends)
+	int stepAt(int x, bool clamp = false);
+	//! Inside the band of step buttons of a beat clip shown as steps
+	bool overSteps(const QPoint& pos);
 
 	bool isResizableBeforeStart() override { return false; }
 	

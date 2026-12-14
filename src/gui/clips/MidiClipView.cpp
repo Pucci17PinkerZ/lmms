@@ -26,6 +26,8 @@
 #include "MainWindow.h"
 #include "MidiClipView.h"
 
+#include <cmath>
+
 
 #include <algorithm>
 #include <QApplication>
@@ -67,6 +69,12 @@ MidiClipView::MidiClipView( MidiClip* clip, TrackView* parent ) :
 	update();
 
 	setStyle( QApplication::style() );
+
+	// Pattern editor: the hint bar tells the FL step gestures
+	if (fixedClips() && StepPainter::bothButtons())
+	{
+		setProperty("hintGestures", tr("Left: on | Right: off | Drag: paint | Wheel: velocity"));
+	}
 }
 
 
@@ -424,6 +432,14 @@ void MidiClipView::mousePressEvent( QMouseEvent * _me )
 {
 	const auto pos = position(_me);
 
+	// FL: left click turns a step on, right click turns it off, dragging paints (StepPainter)
+	if (overSteps(pos) && m_stepPainter.press(m_clip, stepAt(pos.x()), _me->button()))
+	{
+		update();
+		_me->accept();
+		return;
+	}
+
 	bool displayPattern = fixedClips() || (pixelsPerBar() >= 96 && m_legacySEPattern);
 	if (_me->button() == Qt::LeftButton && m_clip->m_clipType == MidiClip::Type::BeatClip && displayPattern
 		&& pos.y() > BeatStepButtonOffset && pos.y() < BeatStepButtonOffset + m_stepBtnOff.height())
@@ -475,6 +491,70 @@ void MidiClipView::mousePressEvent( QMouseEvent * _me )
 		ClipView::mousePressEvent( _me );
 	}
 }
+
+void MidiClipView::mouseMoveEvent(QMouseEvent* me)
+{
+	if (m_stepPainter.active())
+	{
+		m_stepPainter.moveTo(stepAt(position(me).x(), true));
+		update();
+		return;
+	}
+	ClipView::mouseMoveEvent(me);
+}
+
+
+
+
+void MidiClipView::mouseReleaseEvent(QMouseEvent* me)
+{
+	if (m_stepPainter.active())
+	{
+		m_stepPainter.release();
+		update();
+		return;
+	}
+	ClipView::mouseReleaseEvent(me);
+}
+
+
+
+
+void MidiClipView::contextMenuEvent(QContextMenuEvent* cme)
+{
+	// FL: on the steps, the right button turns steps off (the channel menu is on its name)
+	if (StepPainter::bothButtons() && overSteps(cme->pos()))
+	{
+		cme->accept();
+		return;
+	}
+	ClipView::contextMenuEvent(cme);
+}
+
+
+
+
+int MidiClipView::stepAt(int x, bool clamp)
+{
+	const int steps = std::max(1, m_clip->m_steps);
+	const float tmp = ((static_cast<float>(x) - BORDER_WIDTH) * steps) / static_cast<float>(width() - BORDER_WIDTH * 2);
+	const int step = static_cast<int>(std::floor(tmp));
+	if (clamp) { return std::clamp(step, 0, steps - 1); }
+	return step >= 0 && step < steps ? step : -1;
+}
+
+
+
+
+bool MidiClipView::overSteps(const QPoint& pos)
+{
+	const bool displayPattern = fixedClips() || (pixelsPerBar() >= 96 && m_legacySEPattern);
+	return m_clip->m_clipType == MidiClip::Type::BeatClip && displayPattern
+		&& pos.y() > BeatStepButtonOffset && pos.y() < BeatStepButtonOffset + m_stepBtnOff.height();
+}
+
+
+
 
 void MidiClipView::mouseDoubleClickEvent(QMouseEvent *_me)
 {

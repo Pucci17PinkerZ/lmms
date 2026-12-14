@@ -56,13 +56,21 @@ public:
 	//! Selected tracks still alive, in pattern editor order
 	QList<Track*> tracks(PatternEditor* editor) const;
 
+	//! The channel the user works on: the last one clicked (FL: the selected channel)
+	Track* current() const { return m_current; }
+	void setCurrent(Track* track);
+	//! What a channel command acts on: the selection, or the current channel if none
+	QList<Track*> targets(PatternEditor* editor) const;
+
 signals:
 	void changed();
+	void currentChanged();
 
 private:
 	TrackSelection() = default;
 	QList<QPointer<Track>> m_tracks;
 	QPointer<Track> m_last;
+	QPointer<Track> m_current;
 };
 
 } // namespace lmms::gui

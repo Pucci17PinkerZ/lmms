@@ -58,7 +58,7 @@ public:
 	void loadSettings(const QDomElement& element) override;
 
 	//! A track was clicked (FL: the selected channel); the graph editor follows it
-	void focusTrack(lmms::Track* track) { emit trackFocused(track); }
+	void focusTrack(lmms::Track* track);
 
 signals:
 	void trackFocused(lmms::Track* track);

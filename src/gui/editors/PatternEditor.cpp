@@ -41,8 +41,10 @@
 #include "PatternTrack.h"
 #include "ShortcutManager.h"
 #include "Song.h"
+#include "StepEdit.h"
 #include "StringPairDrag.h"
 #include "TimeLineWidget.h"
+#include "TrackSelection.h"
 #include "TrackView.h"
 
 #include "MidiClip.h"
@@ -197,6 +199,15 @@ void PatternEditor::resizeEvent(QResizeEvent* re)
 }
 
 
+void PatternEditor::focusTrack(Track* track)
+{
+	TrackSelection::inst()->setCurrent(track);
+	emit trackFocused(track);
+}
+
+
+
+
 void PatternEditor::updatePosition()
 {
 	//realignTracks();
@@ -309,6 +320,21 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	prevGroup->setShortcutContext(Qt::WidgetWithChildrenShortcut);
 	connect(prevGroup, &QAction::triggered, ChannelGroups::inst(), &ChannelGroups::previous);
 	addAction(prevGroup);
+
+	// FL channel keys, for the selected channels (or the one clicked last): copy, cut and
+	// paste the steps, rotate them. Only while the pattern editor has the focus.
+	const auto channelKey = [this](const QKeySequence& keys, auto command) {
+		auto action = new QAction(this);
+		action->setShortcut(keys);
+		action->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+		connect(action, &QAction::triggered, this, [this, command]() { command(TrackSelection::inst()->targets(m_editor)); });
+		addAction(action);
+	};
+	channelKey(keySequence(Qt::CTRL, Qt::Key_C), [](const QList<Track*>& t) { StepEdit::copy(t); });
+	channelKey(keySequence(Qt::CTRL, Qt::Key_X), [](const QList<Track*>& t) { StepEdit::cut(t); });
+	channelKey(keySequence(Qt::CTRL, Qt::Key_V), [](const QList<Track*>& t) { StepEdit::paste(t); });
+	channelKey(keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Left), [](const QList<Track*>& t) { StepEdit::rotate(t, -1); });
+	channelKey(keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Right), [](const QList<Track*>& t) { StepEdit::rotate(t, 1); });
 
 	setAcceptDrops(true);
 	m_toolBar->setAcceptDrops(true);

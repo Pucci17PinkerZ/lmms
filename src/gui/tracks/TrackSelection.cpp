@@ -67,7 +67,7 @@ void TrackSelection::selectRange(Track* track, PatternEditor* editor)
 		const bool edge = (t == track || t == m_last);
 		if (edge || inside)
 		{
-			if (view->isVisible() && !isSelected(t)) { m_tracks.append(t); }
+			if (!view->isFilteredOut() && !isSelected(t)) { m_tracks.append(t); }
 		}
 		if (edge && track != m_last) { inside = !inside; }
 	}
@@ -90,10 +90,30 @@ void TrackSelection::selectAll(PatternEditor* editor)
 	{
 		for (TrackView* view : editor->trackViews())
 		{
-			if (view->isVisible()) { m_tracks.append(view->getTrack()); }
+			if (!view->isFilteredOut()) { m_tracks.append(view->getTrack()); }
 		}
 	}
 	emit changed();
+}
+
+
+void TrackSelection::setCurrent(Track* track)
+{
+	if (m_current == track) { return; }
+	m_current = track;
+	emit currentChanged();
+}
+
+
+QList<Track*> TrackSelection::targets(PatternEditor* editor) const
+{
+	QList<Track*> out = tracks(editor);
+	if (!out.isEmpty() || !m_current || !editor) { return out; }
+	for (TrackView* view : editor->trackViews())
+	{
+		if (view->getTrack() == m_current) { out.append(m_current); }
+	}
+	return out;
 }
 
 

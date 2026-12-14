@@ -191,6 +191,21 @@ scn_mixer() {           # fl-v1.1 lot 2: mixer menu, the 8 layout views, effects
 	start "$DEMO" 'mixerlayout="2,1"'; shot mixer_saved_view
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer"
+scn_steps() {           # fl-v1.2: FL step gestures, copy / paste / rotate the steps of a channel
+	start "$DEMO"
+	shot steps_before
+	# Kick row (y 182): step n (0-based) at x = 1218 + 24.4 n; steps 0, 7, 10 are lit
+	click 1267 182                                                           # left: step 2 on
+	click 1218 182 3                                                         # right: step 0 off
+	xdotool mousemove 1511 182 mousedown 1 mousemove 1540 182 mousemove 1584 182 mouseup 1; sleep 0.4   # drag on: 12-15
+	xdotool mousemove 1389 182 mousedown 3 mousemove 1430 182 mousemove 1462 182 mouseup 3; sleep 0.4   # right drag off: 7-10
+	shot steps_paint
+	click 985 182; xdotool key Escape; click 1200 450; key ctrl+c            # Kick is the current channel
+	click 985 214; xdotool key Escape; click 1200 450; key ctrl+v            # paste on the Snare
+	shot steps_paste
+	key shift+ctrl+Right; shot steps_rotate
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

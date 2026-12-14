@@ -25,6 +25,7 @@
 
 #include <QButtonGroup>
 #include <QGridLayout>
+#include <QCheckBox>
 #include <QLabel>
 #include <QPainter>
 #include <QtMath>
@@ -32,6 +33,7 @@
 #include <QVBoxLayout>
 
 #include "ControlStyle.h"
+#include "StepPainter.h"
 #include "embed.h"
 #include "FlSettingsDialog.h"
 
@@ -136,6 +138,16 @@ public:
 			connect(b, &QToolButton::clicked, this, [look]() { ControlStyle::setFaderLook(look); });
 		}
 		layout->addLayout(faders);
+
+		auto t3 = new QLabel(tr("Mouse"), this);
+		t3->setObjectName("settingsTitle");
+		layout->addWidget(t3);
+		// FL General settings: "Use both mouse buttons in step sequencer"
+		auto bothButtons = new QCheckBox(tr("Step sequencer: left click turns steps on, right click turns "
+			"them off, drag to paint (FL). Off: a left click switches a step (LMMS)."), this);
+		bothButtons->setChecked(StepPainter::bothButtons());
+		connect(bothButtons, &QCheckBox::toggled, this, [](bool on) { StepPainter::setBothButtons(on); });
+		layout->addWidget(bothButtons);
 		layout->addStretch();
 	}
 

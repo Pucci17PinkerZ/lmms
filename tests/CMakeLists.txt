@@ -13,6 +13,7 @@ set(LMMS_TESTS
 	src/core/TimelineTest.cpp
 	src/tracks/AutomationTrackTest.cpp
 	src/tracks/ChannelGroupTest.cpp
+	src/tracks/StepEditTest.cpp
 	src/tracks/StepPropertiesTest.cpp
 )
 
