@@ -133,6 +133,7 @@ SET(LMMS_SRCS
 	gui/tracks/TrackContentWidget.cpp
 	gui/tracks/TrackLabelButton.cpp
 	gui/tracks/TrackOperationsWidget.cpp
+	gui/tracks/MuteGestures.cpp
 	gui/tracks/TrackSelection.cpp
 	gui/tracks/TrackRenameLineEdit.cpp
 	gui/tracks/TrackGrip.cpp

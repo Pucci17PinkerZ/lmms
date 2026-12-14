@@ -225,6 +225,19 @@ scn_selector() {        # fl-v1.2: FL channel selector LED, arrows, Ctrl+click p
 	key ctrl+t; click 1200 450; key 1; shot sel_mute                         # typing off: 1 mutes channel 1
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector"
+scn_mute() {            # fl-v1.2: FL mute LED gestures (Ctrl+click solo, right-click menu, Alt+click group)
+	start "$DEMO"
+	# Pattern editor mute buttons at x 909; rows Kick 182, Snare 214, Hat 246, Open Hat 278
+	xdotool mousemove 909 214 keydown ctrl click 1 keyup ctrl; sleep 0.5; shot mute_ctrl_solo   # Snare solo
+	xdotool mousemove 909 214 keydown ctrl click 1 keyup ctrl; sleep 0.5; shot mute_unsolo         # unsolo
+	click 909 182 3; sleep 0.5; shot mute_menu; xdotool key Escape; sleep 0.3
+	click 1192 182 3; click 1192 246 3                                                   # Kick + Hat
+	click 1052 584; for i in 1 2 3 4 5 6 7 8 9; do xdotool key Down; done; xdotool key Return; sleep 0.8
+	DLG=$(xdotool search --name "Group selected tracks" | tail -1); xdotool windowfocus "$DLG"; sleep 0.3
+	xdotool key ctrl+a; xdotool type --delay 40 "Drums"; xdotool key Return; sleep 0.6
+	xdotool mousemove 909 182 keydown alt click 1 keyup alt; sleep 0.5; shot mute_alt_group     # Kick + Hat muted
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector mute"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

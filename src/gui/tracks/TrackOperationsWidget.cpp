@@ -48,6 +48,7 @@
 #include "Track.h"
 #include "TrackContainerView.h"
 #include "TrackGrip.h"
+#include "MuteGestures.h"
 #include "TrackSelection.h"
 #include "TrackView.h"
 
@@ -106,6 +107,8 @@ TrackOperationsWidget::TrackOperationsWidget( TrackView * parent ) :
 	operationsLayout->addWidget(m_trackOps);
 	operationsLayout->addWidget(m_muteBtn);
 	operationsLayout->addWidget(m_soloBtn);
+	// FL: Ctrl+click on mute = solo, Alt+click = the group, right-click = menu with Solo
+	new MuteGestures(m_trackView->getTrack(), m_muteBtn, m_soloBtn);
 
 	layout->addWidget(operationsWidget, 0, Qt::AlignTop | Qt::AlignLeading);
 
