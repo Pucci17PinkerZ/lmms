@@ -25,7 +25,15 @@ start() {
   <ui welcomedone="1" ${2:-}/>
 </lmms>
 XML
-	(./build/lmms -c "$WORK/lmmsrc.xml" ${1:-} > "$WORK/lmms.log" 2>&1 &)
+	# LMMS_UI_GDB=1: run LMMS under gdb (address randomization kept), a crash leaves
+	# its backtrace in $WORK/lmms.log
+	if [ -n "${LMMS_UI_GDB:-}" ]; then
+		(gdb -batch -ex "set disable-randomization off" -ex run -ex bt \
+			--args ./build/lmms -c "$WORK/lmmsrc.xml" ${1:-} > "$WORK/lmms.log" 2>&1 &)
+		sleep 6
+	else
+		(./build/lmms -c "$WORK/lmmsrc.xml" ${1:-} > "$WORK/lmms.log" 2>&1 &)
+	fi
 	sleep 8
 	WIN=$(xdotool search --name " - LMMS " | tail -1)
 	xdotool windowsize "$WIN" 1600 1000; sleep 1; xdotool windowfocus "$WIN"; sleep 0.5
@@ -132,7 +140,7 @@ scn_fixes() {           # fl-v1.1 review: each fixed bug replayed
 	shot fix_f4_prompt
 	xdotool search --name "Project not saved" >/dev/null && { click 900 482; sleep 2; }   # Discard
 	shot fix_f4_new_project
-	pgrep -x lmms >/dev/null && echo "  ok: lmms still running" || echo "  FAIL: LMMS CRASHED"
+	pgrep -x lmms >/dev/null && echo "  ok: lmms still running" || echo "  FAIL: LMMS CRASHED (log: $WORK/lmms.log)"
 	xdotool search --onlyvisible --name "Pattern name and color" >/dev/null \
 		&& echo "  FAIL: rename window still open" || echo "  ok: rename window closed with its pattern"
 }
@@ -163,12 +171,12 @@ scn_graph_editor() {    # fl-v1.1 lot 1: graph editor under the Kick (Ctrl+K), t
 }
 
 mixer_view() {          # mixer menu > layout view number $1 (1 Compact ... 8 Extra large Alt)
-	click 292 621; for i in $(seq "$1"); do xdotool key Down; done; xdotool key Return; sleep 0.8
+	click 1562 624; for i in $(seq "$1"); do xdotool key Down; done; xdotool key Return; sleep 0.8   # menu in the panel title bar
 }
 scn_mixer() {           # fl-v1.1 lot 2: mixer menu, the 8 layout views, effects list, moves
 	start "$DEMO"
 	shot mixer_compact
-	click 292 621; sleep 0.5; shot mixer_menu; xdotool key Escape; sleep 0.3
+	click 1562 624; sleep 0.5; shot mixer_menu; xdotool key Escape; sleep 0.3
 	mixer_view 2; shot mixer_compact_alt
 	mixer_view 3; shot mixer_wide
 	mixer_view 5; shot mixer_xwide
@@ -176,7 +184,7 @@ scn_mixer() {           # fl-v1.1 lot 2: mixer menu, the 8 layout views, effects
 	click 407 938; sleep 1.5; shot mixer_add_dialog                          # Kick: "+" slot
 	xdotool key Return; sleep 1.5                                             # modal selector: first effect
 	shot mixer_fx_added
-	xdotool mousemove 407 731 keydown shift click 5 keyup shift; sleep 0.6; shot mixer_shift_wheel   # Kick moves right
+	xdotool mousemove 407 711 keydown shift click 5 keyup shift; sleep 0.6; shot mixer_shift_wheel   # Kick moves right
 	mixer_view 8; shot mixer_xlarge_alt
 	xdotool mousemove 407 945; sleep 0.6; shot mixer_fx_hint                      # hint bar on the effect
 	# The view chosen in the menu comes back at the next start (user settings)

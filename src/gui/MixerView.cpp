@@ -25,6 +25,7 @@
 #include "MixerView.h"
 #include "MixerMenuButton.h"
 
+#include <QAction>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QLayout>
@@ -35,6 +36,10 @@
 #include <QKeyEvent>
 #include <QStackedLayout>
 #include <QStackedWidget>
+
+#include <DockAreaTitleBar.h>
+#include <DockAreaWidget.h>
+#include <DockWidget.h>
 
 #include "EffectRackView.h"
 #include "Engine.h"
@@ -84,7 +89,8 @@ MixerView::MixerView(Mixer* mixer) :
 	topBar->setAttribute(Qt::WA_StyledBackground); // the theme paints it
 	auto topLayout = new QHBoxLayout{topBar};
 	topLayout->setContentsMargins(2, 2, 2, 2);
-	topLayout->addWidget(new MixerMenuButton{this});
+	auto menuButton = new MixerMenuButton{this};
+	topLayout->addWidget(menuButton);
 	topLayout->addStretch();
 	outer->addWidget(topBar);
 
@@ -93,7 +99,7 @@ MixerView::MixerView(Mixer* mixer) :
 	outer->addLayout(ml, 1);
 
 	// Set margins
-	ml->setContentsMargins(0, 2, 0, 0);
+	ml->setContentsMargins(0, 4, 0, 0);
 
 	// Channel area
 	m_channelAreaWidget = new QWidget;
@@ -188,6 +194,18 @@ MixerView::MixerView(Mixer* mixer) :
 	{
 		parentWidget()->setAttribute(Qt::WA_DeleteOnClose, false);
 		parentWidget()->move(5, 310);
+	}
+	else if (auto dock = DockLayout::dockOf(this))
+	{
+		// In a dock panel the mixer menu goes into the panel's title bar: the tracks
+		// keep all their height. The bar above them is for the classic window only.
+		auto menuAction = new QAction(embed::getIconPixmap("menu"), menuButton->text(), dock);
+		menuAction->setObjectName("mixerMenuAction");
+		menuAction->setToolTip(menuButton->toolTip());
+		menuAction->setMenu(menuButton->menu());
+		dock->setTitleBarActions({menuAction});
+		if (auto area = dock->dockAreaWidget()) { area->titleBar()->updateDockWidgetActionsButtons(); }
+		topBar->hide();
 	}
 
 	// we want to receive dataChanged-signals in order to update

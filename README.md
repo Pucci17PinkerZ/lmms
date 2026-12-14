@@ -25,7 +25,7 @@
 	</p>
 </div>
 
-> ## Fork "LMMS FL" — fl-v1.0.0
+> ## Fork "LMMS FL" — fl-v1.1.0
 >
 > Ce fork (branche `flstudio`) donne à LMMS un **look inspiré de FL Studio** et le
 > rend **facile à personnaliser**. Le moteur audio n'est pas modifié.
@@ -43,6 +43,9 @@
 > - **v1.0 (manuel FL)** : mêmes gestes partout (`Alt+clic`, `Ctrl+T` + lettres `P B D T C E Z Y`),
 >   Channel Rack complet (sélection, groupes, `F4` / `F2` / `Alt+C`), instrument ↔ mixer reliés,
 >   catégorie Projet, `F8` / `F12`, My layout, réglages de thème A/B, haute visibilité.
+> - **v1.1** : **Graph Editor** sous la piste (`Ctrl+K` : note, vélocité, pan, fine pitch, shift par pas,
+>   gestes du manuel FL), menu du canal au clic droit, **8 vues du mixer** (Compact à Extra large + Alt,
+>   effets sous les pistes), déplacer une piste (`Alt` / `Shift` + flèches, `Shift+molette`), 10 bugs de la v1.0 corrigés.
 > - **Hint bar**, couleurs testées en daltonisme simulé, méthode UI
 >   ([doc/fork/UI-METHOD.md](doc/fork/UI-METHOD.md)), démos musicales ([tools/music/](tools/music/README.md)).
 >

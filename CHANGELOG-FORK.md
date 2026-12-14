@@ -3,6 +3,43 @@
 Versions du fork, indépendantes de la version LMMS (1.3.0-alpha).
 Tags git : `fl-v<version>`.
 
+## fl-v1.1.0 — 2026-12-13 — relecture de la v1.0, Graph Editor, vues du mixer
+
+Rapport complet : `doc/fork/RAPPORT-fl-v1.1.0.md`. Scénarios : `tools/ui/scenario.sh fixes graph_editor mixer`.
+
+**Lot 0 — Relecture de fl-v1.0.0 (10 bugs corrigés)**
+- Potards / faders : après `Alt+clic`, la valeur ne saute plus si la souris bouge encore.
+- Piano Roll : l'outil **Pinceau** montre son icône sous le curseur ; **clic droit = effacer** avec le Pinceau aussi.
+- Fenêtre `F2` / `F4` : plus de plantage si le pattern disparaît (nouveau projet) ; elle se ferme toute seule.
+- Monter / descendre la sélection (`Alt+haut/bas`) : l'ordre ne s'inverse plus au bord.
+- Filtre de groupe : glisser une piste la met au bon endroit, la liste ne clignote plus.
+- Charger un preset ne change plus le groupe de la piste (le groupe appartient au projet).
+- Taille de l'interface : lue dans le bon fichier de réglages (build de dev, portable, `-c`).
+- Piano Roll : une note tenue est relâchée même si `Ctrl+T` coupe le clavier-piano entre-temps.
+- La Playlist reste au centre au chargement d'un projet (vérification corrigée).
+- Thème : les curseurs teinte / saturation / luminosité / contraste s'appliquent aussi au clavier, à la molette, au clic.
+
+**Lot 1 — Graph Editor (manuel FL : Channel Rack > Graph Editor)**
+- `Ctrl+K`, le bouton de la barre du Pattern Editor, ou **clic droit sur le nom d'une piste > Graph editor** :
+  un panneau **sous la piste**, une barre par pas, alignée sur les pas.
+- Onglets **Note**, **Velocity**, **Pan**, **Fine pitch** (± 100 cents), **Shift** (retard dans le pas,
+  100 % = 99 % d'un pas comme dans FL).
+- Gestes du manuel : **glisser** = régler (les colonnes survolées suivent la souris), **Ctrl** = toutes les
+  barres suivent celle qu'on tient, **clic droit glissé** = rampe, **Alt+clic / Alt+glisser** = valeur par défaut.
+  Molette = le plus petit pas. Une annulation par geste.
+- Il suit la piste cliquée et le pattern affiché ; il se cache avec le filtre de groupe.
+- Barre d'aide : onglet, pas survolé et sa valeur (« Step 8: A4 »), gestes.
+- **Clic droit sur le nom** d'une piste du Pattern Editor : menu du canal FL (Piano roll, Graph editor,
+  Rename, Fill each 2 / 4 / 8 steps). Le double-clic renomme toujours.
+
+**Lot 2 — Mixer (manuel FL : Mixer, menu Layout)**
+- Menu **Mixer** en haut à gauche du mixer (règle R3) : **Layout** = 8 vues, **Compact**, **Wide**,
+  **Extra wide**, **Extra large**, chacune en variante **Alt** (noms sous les faders). Vue gardée dans les réglages.
+- Pistes plus larges, nom écrit en travers quand il y a la place ; en Extra wide / Extra large, **les effets de
+  chaque piste listés dessous** : clic = ouvrir, clic droit = monter / descendre / supprimer, « + » = ajouter.
+- Déplacer la piste choisie : `Alt+←/→` (déjà là), `Shift+←/→` (menu Layout du manuel), **`Shift+molette`**
+  sur la piste ; aussi dans le menu Mixer. La barre d'aide d'une piste annonce ces gestes.
+
 ## fl-v1.0.0 — 2026-12-01 — mise à jour majeure (base : manuel FL Studio)
 
 Méthode : `doc/fork/METHOD.md` (cycle en 7 étapes, portes de qualité, checklist).

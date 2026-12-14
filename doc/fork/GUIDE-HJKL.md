@@ -1,4 +1,4 @@
-# Guide des touches (fl-v1.0.0)
+# Guide des touches (fl-v1.1.0)
 
 Ce qui change à l'écran, et les touches. Tout se modifie dans **Settings > Keyboard shortcuts**.
 
@@ -42,6 +42,7 @@ Ce qui change à l'écran, et les touches. Tout se modifie dans **Settings > Key
 | `F2` | Renommer le pattern ; `F2` encore = couleur suivante (dans le Mixer : renommer le canal) |
 | `Alt+C` | Cloner le pattern |
 | `F8` | Ajouter un instrument (liste sous la souris) |
+| `Ctrl+K` | Graph Editor (valeurs par pas) sous la piste choisie du Pattern Editor ; encore = fermer |
 | `F12` | Fermer toutes les fenêtres (la Playlist reste) |
 | `Alt+F12` | Fermer les fenêtres de plugins |
 
@@ -64,6 +65,24 @@ Glisser ; `Ctrl` ou `Shift` = fin ; `Alt+clic` ou clic du milieu = défaut ; cli
 `Ctrl+clic` sur un nom = sélectionner (barre verte), `Shift+clic` = plage. Bouton **Selection** :
 cloner, supprimer, monter / descendre (`Alt+haut/bas`), colorer, grouper. Liste **Group** ou
 `PgUp` / `PgDn` : n'afficher qu'un groupe.
+
+**Clic droit sur un nom** : menu du canal (Piano roll, Graph editor, Rename, Fill each 2 / 4 / 8 steps).
+Double-clic : renommer.
+
+## Pattern Editor : Graph Editor (`Ctrl+K`)
+
+Sous la piste choisie (cliquer un autre nom : il le suit). Onglets **Note**, **Velocity**, **Pan**,
+**Fine pitch** (± 100 cents), **Shift** (retard dans le pas). Glisser = régler ; `Ctrl+glisser` = toutes
+les barres suivent ; clic droit glissé = rampe ; `Alt+clic` ou `Alt+glisser` = valeur par défaut ;
+molette = le plus petit pas. `Ctrl+Z` annule le geste entier.
+
+## Mixer : vues et déplacements
+
+Menu **Mixer** (en haut à gauche du mixer) > **Layout** : Compact, Wide, Extra wide, Extra large, et
+leurs vues **Alt** (noms sous les faders). En Extra wide / Extra large, les effets de chaque piste sont
+listés dessous : clic = ouvrir, clic droit = monter / descendre / supprimer, « + » = ajouter.
+Déplacer la piste choisie : `Alt+←/→`, `Shift+←/→`, ou `Shift+molette` sur la piste (pas sur le fader :
+il garde sa molette).
 
 ## Outils (Piano Roll, touches LMMS)
 

@@ -250,6 +250,15 @@ QList<TipsDialog::Tip> TipsDialog::tips()
 			tr("Selection > Group selected: put tracks in a group (Drums, Leads...). The Group list, or PgUp / "
 			   "PgDn, shows one group only. New instruments go into the group on screen."),
 			{}, {"PgUp", "PgDn"}},
+		{edit, tr("Graph editor: a value for each step"),
+			tr("Ctrl+K, or right-click a track name > Graph editor, opens it under the track: Note, Velocity, "
+			   "Pan, Fine pitch, Shift. Drag to set, Ctrl+drag: all bars follow, right-drag: a ramp, "
+			   "Alt+click: back to default. Click another track name: it follows."),
+			{"pattern.graphEditor"}, {tr("Right drag"), "Alt+Click"}},
+		{windows, tr("Mixer views, Compact to Extra large"),
+			tr("The Mixer menu, top left of the mixer > Layout: wider tracks, names under the faders (Alt views), "
+			   "the effects of each track listed under it. Alt+Left / Alt+Right or Shift+wheel on a track moves it."),
+			{}, {"Alt+Right", tr("Shift+Wheel")}},
 		{edit, tr("Knobs: the same gestures everywhere"),
 			tr("Drag to change, hold Ctrl (or Shift) for fine changes, Alt+click or middle click for the "
 			   "default value, right-click for the menu. The hint bar lists them."),

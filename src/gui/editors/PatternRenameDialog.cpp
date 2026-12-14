@@ -73,8 +73,10 @@ PatternRenameDialog::PatternRenameDialog(Track* patternTrack, QWidget* parent) :
 	}
 	updateSwatch();
 
-	// The pattern disappears (new project, track deleted): nothing left to rename
-	connect(patternTrack, &QObject::destroyed, this, &QDialog::reject);
+	// The pattern disappears (new project, track deleted): nothing left to rename.
+	// Queued: closing the window moves the focus, which must not happen in the middle of
+	// the project being cleared (other windows would see half-deleted tracks).
+	connect(patternTrack, &QObject::destroyed, this, &QDialog::reject, Qt::QueuedConnection);
 	connect(m_swatch, &QToolButton::clicked, this, &PatternRenameDialog::nextColor);
 	connect(m_name, &QLineEdit::returnPressed, this, &QDialog::accept);
 	connect(this, &QDialog::accepted, this, &PatternRenameDialog::apply);
