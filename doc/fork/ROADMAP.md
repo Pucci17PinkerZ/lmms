@@ -160,7 +160,7 @@ mixer, « le plus proche possible de FL, en suivant le manuel de A à Z ». Page
 ## Lot 3 — Livraison
 - [x] 3.1 Portes : build, 10/10 tests, thème 0 FAIL, rendu audio identique à fl-v1.0.0, mode classique, scénarios.
 - [x] 3.2 CHANGELOG, guide des touches, Astuces, README, FL-REFERENCE, rapport `RAPPORT-fl-v1.1.0.md`.
-- [ ] 3.3 Tag `fl-v1.1.0`, push, installation sur le PC : **sur accord de Pucci**.
+- [x] 3.3 Tag `fl-v1.1.0`, push (accord de Pucci le 2026-12-14). Installation sur le PC : Hermes.
 
 ## Écarts fl-v1.1.0 (à savoir)
 - Graph Editor : pas d'onglets **Release**, **Mod X**, **Mod Y**, **Rep** (les notes LMMS n'ont pas ces
@@ -170,3 +170,10 @@ mixer, « le plus proche possible de FL, en suivant le manuel de A à Z ». Page
   Extra large » et les vues « Alt ») ; pas de « Replace » dans le menu d'un effet (LMMS ne sait pas remplacer).
 - Menu Mixer en mode panneaux : à droite de la barre de titre (place imposée par ADS), pas tout à gauche.
 - `Shift+molette` sur le fader et le potard d'envoi : garde le pas grossier de LMMS (pas de déplacement).
+
+## Suite décidée par Pucci (2026-12-14)
+- Prochain chantier : étudier une modification du **moteur** pour donner aux notes les valeurs FL
+  qui manquent au Graph Editor : **Release** (vélocité de relâchement), **Mod X**, **Mod Y**, **Rep**
+  (répétition du pas). C'est une exception voulue à la règle « moteur intact » : prévoir une porte audio
+  renforcée (rendus identiques quand ces valeurs restent à leur défaut, anciens projets inchangés).
+- Gardé : clic droit sur le nom d'une piste du Pattern Editor = menu du canal FL.

@@ -105,5 +105,8 @@ obsolète, écran virtuel configurable pour les scénarios (`LMMS_UI_DISPLAY`), 
 
 ## 7. Écarts et questions
 
-Écarts : voir `doc/fork/ROADMAP.md`, section « Écarts fl-v1.1.0 ». Les questions qui demandent un
-choix de Pucci sont posées à la fin de la session (rien n'est poussé avant sa réponse).
+Écarts : voir `doc/fork/ROADMAP.md`, section « Écarts fl-v1.1.0 ».
+
+Décisions de Pucci en fin de session (2026-12-14) : fusionner dans `flstudio` avec le tag
+`fl-v1.1.0` ; garder le menu du canal au clic droit ; prévoir un chantier moteur pour Release,
+Mod X, Mod Y et Rep (section « Suite » du ROADMAP).
