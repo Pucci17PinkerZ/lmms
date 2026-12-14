@@ -22,6 +22,7 @@
 
 #include "StepEdit.h"
 
+#include <algorithm>
 #include <memory>
 #include <vector>
 
@@ -112,6 +113,29 @@ void paste(const QList<Track*>& tracks)
 		// Enough steps for the pasted ones (never fewer than the clip had)
 		while (clip->steps() < copied.steps) { clip->addSteps(); }
 		for (const auto& note : copied.notes) { clip->addNote(*note, false); }
+		changed(clip);
+	}
+}
+
+
+void rotateNotes(const QList<Track*>& tracks, int direction)
+{
+	for (Track* track : tracks)
+	{
+		MidiClip* clip = currentClip(track);
+		if (!clip) { continue; }
+		const tick_t stepLength = TimePos::stepPosition(1).getTicks();
+		const tick_t loop = std::max<tick_t>(stepLength, clip->length().getTicks());
+		bool moved = false;
+		for (Note* note : clip->notes())
+		{
+			if (note->type() == Note::Type::Step) { continue; }
+			if (!moved) { clip->addJournalCheckPoint(); moved = true; }
+			note->setPos(TimePos((note->pos().getTicks() + direction * stepLength + loop) % loop));
+		}
+		if (!moved) { continue; }
+		clip->rearrangeAllNotes();
+		emit clip->dataChanged();
 		changed(clip);
 	}
 }

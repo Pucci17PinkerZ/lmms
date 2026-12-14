@@ -48,6 +48,10 @@ LMMS_EXPORT bool hasCopy();
 //! the last one coming back at the start
 LMMS_EXPORT void rotate(const QList<Track*>& tracks, int direction);
 
+//! Channel menu "Rotate left / right": the piano roll notes move one step, wrapping
+//! around the clip; step notes stay (FL manual)
+LMMS_EXPORT void rotateNotes(const QList<Track*>& tracks, int direction);
+
 //! The clip of the current pattern for an instrument track, nullptr otherwise
 LMMS_EXPORT MidiClip* currentClip(Track* track);
 

@@ -76,6 +76,7 @@ SET(LMMS_SRCS
 	gui/clips/PatternClipView.cpp
 	gui/clips/SampleClipView.cpp
 
+	gui/editors/AdvancedFillDialog.cpp
 	gui/editors/AutomationEditor.cpp
 	gui/editors/Editor.cpp
 	gui/editors/ChannelCommands.cpp
@@ -95,8 +96,10 @@ SET(LMMS_SRCS
 	gui/editors/Rubberband.cpp
 	gui/editors/SongEditor.cpp
 	gui/editors/StepEdit.cpp
+	gui/editors/StepFill.cpp
 	gui/editors/StepProperties.cpp
 	gui/editors/StepRecorderWidget.cpp
+	gui/editors/StepRing.cpp
 	gui/editors/TimeLineWidget.cpp
 	gui/editors/TrackContainerView.cpp
 

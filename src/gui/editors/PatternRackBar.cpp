@@ -177,7 +177,7 @@ void PatternRackBar::fillSelectionMenu()
 }
 
 
-void PatternRackBar::fillInstrumentMenu(QMenu* menu, PatternStore* ps)
+void PatternRackBar::fillInstrumentMenu(QMenu* menu, PatternStore* ps, std::function<void(const QString&)> onPick)
 {
 	// Native instruments (plugins with sub-plugins, like LADSPA, are in the browser)
 	auto descs = getPluginFactory()->descriptors(Plugin::Type::Instrument);
@@ -187,7 +187,10 @@ void PatternRackBar::fillInstrumentMenu(QMenu* menu, PatternStore* ps)
 		if (desc->subPluginFeatures) { continue; }
 		const QString name = desc->name;
 		QAction* a = menu->addAction(desc->logo ? desc->logo->pixmap() : QPixmap(),
-			desc->displayName, menu, [ps, name]() { addInstrument(ps, name); });
+			desc->displayName, menu, [ps, name, onPick]() {
+				if (onPick) { onPick(name); }
+				else { addInstrument(ps, name); }
+			});
 		a->setToolTip(tr(desc->description));
 	}
 }
@@ -223,14 +226,15 @@ void PatternRackBar::fillRemoveMenu()
 }
 
 
-void PatternRackBar::addInstrument(PatternStore* ps, const QString& plugin)
+InstrumentTrack* PatternRackBar::addInstrument(PatternStore* ps, const QString& plugin)
 {
 	auto track = dynamic_cast<InstrumentTrack*>(Track::create(Track::Type::Instrument, ps));
-	if (!track) { return; }
+	if (!track) { return nullptr; }
 	// FL: a new channel goes into the group on screen
 	track->setChannelGroup(ChannelGroups::inst()->current());
 	track->loadInstrument(plugin);
 	Engine::getSong()->setModified();
+	return track;
 }
 
 

@@ -246,6 +246,17 @@ scn_rackmenu() {        # fl-v1.2: FL Channel Rack menu (top left), sort by name
 	click 1192 246; click 1200 450; key ctrl+l; sleep 0.8; shot rack_ctrl_l                    # 3rd channel -> free mixer track
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector mute rackmenu"
+scn_chanmenu() {        # fl-v1.2: FL channel button menu (insert, replace, cut/copy/paste, advanced fill)
+	start "$DEMO"
+	click 985 182 3; sleep 0.6; shot chan_menu; xdotool key Escape; sleep 0.3
+	click 985 182 3; for i in $(seq 13); do xdotool key Down; done; xdotool key Return; sleep 1.5   # Advanced fill...
+	shot chan_fill_dialog
+	click 954 384; xdotool key Down Down Return; sleep 0.5                    # Sequence: Euclidean
+	xdotool mousemove 952 448 click --repeat 3 1; xdotool type "5"; xdotool key Tab; sleep 0.6   # 5 steps
+	shot chan_fill_euclid
+	click 888 574; sleep 0.6; shot chan_fill_done                             # OK
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector mute rackmenu chanmenu"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

@@ -25,12 +25,14 @@
 #define LMMS_GUI_PATTERN_RACK_BAR_H
 
 #include <QWidget>
+#include <functional>
 
 class QComboBox;
 class QMenu;
 
 namespace lmms
 {
+class InstrumentTrack;
 class PatternStore;
 class Track;
 }
@@ -47,9 +49,11 @@ public:
 	PatternRackBar(PatternStore* ps, QWidget* parent);
 
 	//! New instrument track in the pattern editor, playing `plugin`
-	static void addInstrument(PatternStore* ps, const QString& plugin);
+	static InstrumentTrack* addInstrument(PatternStore* ps, const QString& plugin);
 	//! The native instruments, as actions adding one to the pattern editor
-	static void fillInstrumentMenu(QMenu* menu, PatternStore* ps);
+	//! (or calling `onPick` with the plugin name instead, e.g. to insert or replace)
+	static void fillInstrumentMenu(QMenu* menu, PatternStore* ps,
+		std::function<void(const QString&)> onPick = {});
 	//! Remove `track` (asks first if the user wants the warning)
 	static void removeTrack(Track* track, QWidget* parent);
 
