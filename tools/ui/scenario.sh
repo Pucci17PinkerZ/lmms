@@ -257,6 +257,11 @@ scn_chanmenu() {        # fl-v1.2: FL channel button menu (insert, replace, cut/
 	click 888 574; sleep 0.6; shot chan_fill_done                             # OK
 }
 
-ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector mute rackmenu chanmenu"
+scn_patterns() {        # fl-v1.2: FL Patterns menu (menu bar)
+	start "$DEMO"
+	click 160 10; sleep 0.6; shot patterns_menu; xdotool key Escape
+}
+
+ALL="gestures tools_playlist tools_pianoroll channel_rack channel_groups project_browser comfort audit fixes graph_editor mixer steps selector mute rackmenu chanmenu patterns"
 for s in ${@:-$ALL}; do echo "scenario $s"; "scn_$s"; done
 pkill -x lmms

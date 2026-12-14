@@ -14,6 +14,7 @@ set(LMMS_TESTS
 	src/tracks/AutomationTrackTest.cpp
 	src/tracks/ChannelGroupTest.cpp
 	src/tracks/InstrumentTrackLifetimeTest.cpp
+	src/tracks/PatternCommandsTest.cpp
 	src/tracks/StepEditTest.cpp
 	src/tracks/StepFillTest.cpp
 	src/tracks/StepPropertiesTest.cpp

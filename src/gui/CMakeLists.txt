@@ -88,6 +88,7 @@ SET(LMMS_SRCS
 	gui/editors/GraphEditor.cpp
 	gui/editors/GraphGesture.cpp
 	gui/editors/PatternColorButton.cpp
+	gui/editors/PatternCommands.cpp
 	gui/editors/PatternEditor.cpp
 	gui/editors/PatternRackBar.cpp
 	gui/editors/PatternRenameDialog.cpp

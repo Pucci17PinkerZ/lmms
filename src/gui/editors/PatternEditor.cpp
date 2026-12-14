@@ -40,6 +40,7 @@
 #include "MainWindow.h"
 #include "ChannelCommands.h"
 #include "ChannelRackTools.h"
+#include "PatternCommands.h"
 #include "ChannelGroups.h"
 #include "PatternColorButton.h"
 #include "PatternRackBar.h"
@@ -358,6 +359,9 @@ PatternEditorWindow::PatternEditorWindow(PatternStore* ps) :
 	localKey(QKeySequence(Qt::Key_Down), []() { ChannelCommands::selectNeighbour(false, false); });
 	localKey(keySequence(Qt::SHIFT, Qt::Key_Up), []() { ChannelCommands::selectNeighbour(true, true); });
 	localKey(keySequence(Qt::SHIFT, Qt::Key_Down), []() { ChannelCommands::selectNeighbour(false, true); });
+	// FL Patterns menu: Shift+Ctrl+Up / Down move the current pattern (here: the piano roll keeps those keys)
+	localKey(keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Up), []() { PatternCommands::moveCurrent(true); });
+	localKey(keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Down), []() { PatternCommands::moveCurrent(false); });
 
 	// FL: 1..9, 0 mute the first ten channels, when the typing keyboard is not a piano (Ctrl+T)
 	QList<QAction*> muteKeys;

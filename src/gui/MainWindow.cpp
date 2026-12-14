@@ -70,6 +70,7 @@
 #include "MicrotunerConfig.h"
 #include "PatternEditor.h"
 #include "PatternRackBar.h"
+#include "PatternCommands.h"
 #include "PatternRenameDialog.h"
 #include "PianoRoll.h"
 #include "PianoView.h"
@@ -423,6 +424,11 @@ void MainWindow::finalize()
 		this, SLOT(showSettingsDialog()));
 
 	connect(edit_menu, SIGNAL(aboutToShow()), this, SLOT(updateUndoRedoButtons()));
+
+	// FL: the Patterns menu, between Edit and View
+	auto patternsMenu = new QMenu(this);
+	menuBar()->addMenu(patternsMenu)->setText(tr("&Patterns"));
+	connect(patternsMenu, &QMenu::aboutToShow, this, [this, patternsMenu]() { PatternCommands::fillMenu(patternsMenu, this); });
 
 	m_viewMenu = new QMenu( this );
 	menuBar()->addMenu( m_viewMenu )->setText( tr( "&View" ) );
@@ -790,10 +796,14 @@ void MainWindow::registerWindowShortcuts()
 		}, embed::getIconPixmap("typing_piano"));
 	// Patterns, FL keys: F4 new (with name), F2 name + color, Alt+C clone
 	const QString pat = tr("Patterns");
-	sm->add("pattern.new", tr("New empty pattern"), pat, QKeySequence(Qt::Key_F4), this, [this]() {
-		Engine::getSong()->addPatternTrack();
-		PatternRenameDialog::openForCurrentPattern(this);
+	// FL F4: the next empty pattern (a new one if none), then its name and color
+	sm->add("pattern.new", tr("Next empty pattern"), pat, QKeySequence(Qt::Key_F4), this, [this]() {
+		PatternCommands::findEmpty(false, true, this);
 	}, embed::getIconPixmap("add_pattern_track"));
+	sm->add("pattern.firstEmpty", tr("First empty pattern"), pat, keySequence(Qt::SHIFT, Qt::Key_F4), this,
+		[this]() { PatternCommands::findEmpty(true, true, this); });
+	sm->add("pattern.insert", tr("Insert a pattern before the current one"), pat,
+		keySequence(Qt::SHIFT, Qt::CTRL, Qt::Key_Insert), this, []() { PatternCommands::insertOne(); });
 	sm->add("pattern.rename", tr("Rename / recolor pattern (F2 again: next color)"), pat, QKeySequence(Qt::Key_F2),
 		this, [this]() {
 			// F2 again in the rename window: next color (FL)
